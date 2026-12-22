@@ -1,0 +1,14 @@
+{
+  "name": "portable-trust-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sovereign contract and review ledger with a plain-English Simple Contract mode (salted name hashes), optional simulated 2-of-3 USDT escrow capped at 100 USDT, local Ed25519 signing, OpenTimestamps proofs, chained review notes, and optional IPFS pinning.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

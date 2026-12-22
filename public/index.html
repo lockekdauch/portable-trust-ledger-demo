@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="A sovereign contract and review ledger with a plain-English Simple Contract mode, local Ed25519 signatures, and OpenTimestamps proofs.">
+  <title>Portable Trust Ledger</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">PTL</div>
+        <div>
+          <h1>Portable Trust Ledger</h1>
+          <p class="tagline">Simple contracts in plain English. Salted names, signed in your browser, anchored with OpenTimestamps.</p>
+        </div>
+      </div>
+      <div class="header-badges" aria-label="Properties">
+        <span class="badge">No database</span>
+        <span class="badge">Names stay private</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="wrap tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="tab-simple" aria-controls="panel-simple" aria-selected="true" data-tab="simple">
+      <span class="tab-num">01</span> Simple Contract <span class="tab-sub">(plain English)</span>
+    </button>
+    <button type="button" role="tab" id="tab-verify" aria-controls="panel-verify" aria-selected="false" tabindex="-1" data-tab="verify">
+      <span class="tab-num">02</span> Review &amp; Verify
+    </button>
+    <span class="tab-divider" role="presentation" aria-hidden="true">Advanced</span>
+    <button type="button" role="tab" id="tab-identity" aria-controls="panel-identity" aria-selected="false" tabindex="-1" data-tab="identity">
+      <span class="tab-num">03</span> Keys <span class="tab-sub">(Ed25519)</span>
+    </button>
+    <button type="button" role="tab" id="tab-create" aria-controls="panel-create" aria-selected="false" tabindex="-1" data-tab="create">
+      <span class="tab-num">04</span> Create &amp; Timestamp <span class="tab-sub">(raw bundle)</span>
+    </button>
+  </nav>
+
+  <main class="wrap main">
+    <!-- Simple Contract ------------------------------------------------------>
+    <section role="tabpanel" id="panel-simple" aria-labelledby="tab-simple" tabindex="0">
+      <div class="panel-head">
+        <h2>Simple contract in plain English</h2>
+        <p>No keys to manage. Type both real names and the deal; the app generates a random salt for each party, signs automatically with a one-off Ed25519 key, and gets an OpenTimestamps receipt for the hash.</p>
+      </div>
+
+      <form id="simple-form" class="card form-card" autocomplete="off" novalidate>
+        <div class="grid two">
+          <label class="field">
+            <span>Your real name</span>
+            <input id="simple-your-name" type="text" placeholder="e.g. Alice Rivera" maxlength="120" required>
+          </label>
+          <label class="field">
+            <span>Counterparty's real name</span>
+            <input id="simple-counterparty-name" type="text" placeholder="e.g. Bob Chen" maxlength="120" required>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Contract terms <em>(plain text — shown and hashed exactly as written)</em></span>
+          <textarea id="simple-terms" rows="5" placeholder="e.g. Deliver the three logo files by Friday 5 pm and pay $500 on delivery." required></textarea>
+        </label>
+
+        <div class="grid two">
+          <label class="field">
+            <span>Date <em>(optional — defaults to now)</em></span>
+            <input id="simple-date" type="date">
+          </label>
+          <label class="field">
+            <span>Note <em>(optional)</em></span>
+            <input id="simple-note" type="text" placeholder="e.g. paid on delivery" maxlength="200">
+          </label>
+        </div>
+
+        <label class="escrow-toggle">
+          <input type="checkbox" id="escrow-enabled">
+          <span><strong>Add USDT Multi-Sig Escrow (2-of-3)</strong> <em>optional · simulation only</em></span>
+        </label>
+
+        <div class="escrow-fields" id="escrow-fields" hidden>
+          <div class="grid two">
+            <label class="field">
+              <span>Escrow amount (USDT)</span>
+              <input id="escrow-amount" type="number" min="1" max="100" step="0.01" inputmode="decimal" placeholder="100.00">
+              <small class="hint">Pilot cap: max 100 USDT per escrow contract.</small>
+            </label>
+            <label class="field">
+              <span>Network <em>(display only for MVP)</em></span>
+              <select id="escrow-network">
+                <option value="Polygon" selected>Polygon</option>
+                <option value="Arbitrum">Arbitrum</option>
+                <option value="Ethereum">Ethereum</option>
+                <option value="Tron">Tron</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid three">
+            <label class="field">
+              <span>Party A address <em>(depositor/payer)</em></span>
+              <input id="escrow-party-a" class="mono" type="text" autocomplete="off" spellcheck="false" placeholder="0x… or T…">
+            </label>
+            <label class="field">
+              <span>Party B address <em>(payee/recipient)</em></span>
+              <input id="escrow-party-b" class="mono" type="text" autocomplete="off" spellcheck="false" placeholder="0x… or T…">
+            </label>
+            <label class="field">
+              <span>Arbiter address <em>(neutral 3rd signer)</em></span>
+              <input id="escrow-arbiter" class="mono" type="text" autocomplete="off" spellcheck="false" placeholder="0x… or T…">
+            </label>
+          </div>
+          <p class="warn">DEMO SIMULATION — no wallets, tokens or real funds are touched. The escrow record is bound to the contract SHA-256 and sign-offs use local Ed25519 keys.</p>
+        </div>
+
+        <p class="hint">Real names and salts never leave this browser and never enter the Public Proof Bundle. Only salted SHA-256 hashes of the names are published, alongside the terms, timestamp and note.</p>
+
+        <div class="btn-row">
+          <button type="submit" class="btn primary" id="btn-get-receipt">Get Chain Receipt (OpenTimestamps)</button>
+        </div>
+      </form>
+
+      <article class="card result-card receipt-card" id="simple-result" hidden>
+        <div class="card-head">
+          <h3>Contract receipt</h3>
+          <span class="chip chip-none" id="simple-status">Not timestamped</span>
+        </div>
+
+        <div class="receipt-section">
+          <h4>Contract terms</h4>
+          <p id="receipt-terms" class="statement"></p>
+        </div>
+
+        <dl class="meta">
+          <div><dt>Contract SHA-256</dt><dd id="receipt-digest" class="mono break">—</dd></div>
+          <div><dt>Your party hash</dt><dd id="receipt-hash-you" class="mono break">—</dd></div>
+          <div><dt>Counterparty hash</dt><dd id="receipt-hash-they" class="mono break">—</dd></div>
+          <div><dt>Timestamp</dt><dd id="receipt-timestamp">—</dd></div>
+          <div id="receipt-note-row" hidden><dt>Note</dt><dd id="receipt-note">—</dd></div>
+          <div><dt>Signature</dt><dd id="receipt-signature" class="mono break">—</dd></div>
+        </dl>
+
+        <p class="hint">Each party hash is <code>SHA-256(real name + ":" + random 16-byte salt)</code>. The salts live only in My Private Receipt.</p>
+
+        <div class="ots-block">
+          <div class="card-head">
+            <h4>OpenTimestamps</h4>
+          </div>
+          <p class="hint" id="simple-ots-detail">Not timestamped yet.</p>
+          <ul class="attestations" id="simple-attestations"></ul>
+        </div>
+
+        <div class="escrow-block" id="simple-escrow" hidden>
+          <div class="card-head">
+            <h4>USDT multi-sig escrow (2-of-3)</h4>
+            <span class="chip chip-none" id="simple-escrow-status">—</span>
+          </div>
+          <p class="escrow-sim">SIMULATION · No real funds</p>
+          <dl class="meta">
+            <div><dt>Amount</dt><dd id="simple-escrow-amount">—</dd></div>
+            <div><dt>Network</dt><dd id="simple-escrow-network">—</dd></div>
+            <div><dt>Escrow ID</dt><dd id="simple-escrow-id" class="mono break">—</dd></div>
+            <div><dt>Threshold</dt><dd id="simple-escrow-threshold">2 of 3 signatures</dd></div>
+            <div><dt>Contract SHA-256</dt><dd id="simple-escrow-contract" class="mono break">—</dd></div>
+          </dl>
+
+          <p class="hint" id="simple-escrow-count">RELEASE 0/2 · REFUND 0/2</p>
+          <ul class="signer-list" id="simple-escrow-signers"></ul>
+
+          <div class="escrow-controls">
+            <label class="field">
+              <span>Signing as</span>
+              <select id="escrow-signer">
+                <option value="party_a">Party A (depositor)</option>
+                <option value="party_b">Party B (payee)</option>
+                <option value="arbiter">Arbiter (neutral)</option>
+              </select>
+            </label>
+            <div class="btn-row">
+              <button type="button" class="btn small" id="btn-escrow-fund">Mark Funded</button>
+              <button type="button" class="btn small" id="btn-escrow-release">Approve Release (to Party B)</button>
+              <button type="button" class="btn small" id="btn-escrow-refund">Approve Refund (to Party A)</button>
+            </div>
+          </div>
+          <p class="hint" id="simple-escrow-hint">Mark Funded is a Party A action. Release and Refund each need two different signers.</p>
+
+          <div class="escrow-settlement" id="simple-escrow-settlement" hidden>
+            <div class="card-head">
+              <h4>Escrow settlement receipt</h4>
+              <span class="chip chip-none" id="simple-settlement-status">—</span>
+            </div>
+            <dl class="meta">
+              <div><dt>Action</dt><dd id="simple-settlement-action">—</dd></div>
+              <div><dt>Settlement SHA-256</dt><dd id="simple-settlement-digest" class="mono break">—</dd></div>
+              <div><dt>Settled at</dt><dd id="simple-settlement-time">—</dd></div>
+            </dl>
+            <div class="ots-block">
+              <div class="card-head">
+                <h4>OpenTimestamps</h4>
+                <span class="chip chip-none" id="escrow-ots-status">No proof</span>
+              </div>
+              <p class="hint" id="escrow-ots-detail">Timestamp the settlement receipt to add an external proof.</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn" id="btn-escrow-timestamp">Timestamp settlement (OpenTimestamps)</button>
+              <button type="button" class="btn primary" id="btn-download-settlement">Download Escrow Settlement (.json + .ots)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="btn-download-public" disabled>Download Public Proof Bundle (.json + .ots)</button>
+          <button type="button" class="btn" id="btn-download-private" disabled>Download My Private Receipt (.json)</button>
+        </div>
+        <p class="warn">My Private Receipt contains both real names and salts — keep it private. The Public Proof Bundle is safe to share: it holds only the salted hashes, terms, timestamp, note, signature and proof.</p>
+      </article>
+
+      <article class="card note-card">
+        <h3>How Human Mode works</h3>
+        <div class="steps">
+          <div class="step"><span class="step-num">1</span><p><strong>Names stay secret.</strong> Each real name is combined with its own random 16-byte salt and hashed with SHA-256. The public record only sees the two hashes.</p></div>
+          <div class="step"><span class="step-num">2</span><p><strong>One click, signed and timestamped.</strong> The contract record (both party hashes, the exact terms, timestamp and note) is hashed with SHA-256, signed automatically with a one-off Ed25519 key, and its digest is sent to OpenTimestamps calendars.</p></div>
+          <div class="step"><span class="step-num">3</span><p><strong>Two files.</strong> Share the <em>Public Proof Bundle</em> (terms + hashes + proof). Keep <em>My Private Receipt</em> (real names + salts) to prove later that a party hash is yours.</p></div>
+          <div class="step"><span class="step-num">4</span><p><strong>Optional escrow (simulation).</strong> Tick the USDT escrow box to attach a 2-of-3 escrow capped at 100 USDT, bound to the contract SHA-256 and settled by local sign-offs. No wallets or real funds are ever touched.</p></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Review & Verify ------------------------------------------------------>
+    <section role="tabpanel" id="panel-verify" aria-labelledby="tab-verify" tabindex="0" hidden>
+      <div class="panel-head">
+        <h2>Review &amp; verify</h2>
+        <p>Drop or paste a Simple Contract receipt, or a raw signed bundle. Everything is checked locally except the OpenTimestamps Bitcoin lookup and an IPFS gateway fetch. No account, no upload to a database.</p>
+      </div>
+
+      <div class="grid two">
+        <article class="card">
+          <h3>Load a receipt or signed bundle</h3>
+
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop a contract receipt, signed bundle JSON, or .ots proof, or browse for files">
+            <p><strong>Drop</strong> a receipt, bundle JSON or <strong>browse</strong>.</p>
+            <p class="muted">Drop the .ots proof (or mock receipt) at the same time if you have it.</p>
+            <input type="file" id="file-input" accept=".json,.ots,application/json,application/octet-stream" multiple hidden>
+          </div>
+
+          <label class="field">
+            <span>…or paste receipt / bundle JSON</span>
+            <textarea id="verify-json" rows="9" class="mono" placeholder='{"format":"ptl-simple-contract-v1",…}  or  {"bundle_version":1,…}'></textarea>
+          </label>
+
+          <label class="field">
+            <span>…or fetch a raw bundle from IPFS by CID <em>(optional)</em></span>
+            <span class="inline">
+              <input id="verify-cid" class="mono" placeholder="Qm…, bafy…, or local ptlmock… CID" spellcheck="false" autocomplete="off">
+              <button type="button" class="btn small" id="btn-fetch-ipfs">Fetch &amp; verify</button>
+            </span>
+          </label>
+          <p class="hint bad-text" id="ipfs-fetch-note" hidden></p>
+
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="btn-verify">Verify</button>
+            <button type="button" class="btn" id="btn-clear-verify">Clear</button>
+          </div>
+
+          <p class="hint" id="verify-files">No files loaded.</p>
+        </article>
+
+        <article class="card result-card" id="verify-result" hidden>
+          <div class="card-head">
+            <h3>Signed bundle result</h3>
+            <span class="chip chip-none" id="bundle-verdict">—</span>
+          </div>
+
+          <p class="error-text" id="v-error" hidden></p>
+
+          <dl class="meta">
+            <div><dt>Signature</dt><dd id="v-signature">—</dd></div>
+            <div><dt>SHA-256</dt><dd id="v-digest" class="mono break">—</dd></div>
+            <div><dt>Type</dt><dd id="v-type">—</dd></div>
+            <div><dt>Timestamp</dt><dd id="v-timestamp">—</dd></div>
+            <div><dt>Signer</dt><dd id="v-signer" class="mono break pre">—</dd></div>
+            <div><dt>Counterparty</dt><dd id="v-counterparty" class="mono break">—</dd></div>
+            <div><dt>Key mode</dt><dd id="v-keymode">—</dd></div>
+            <div><dt>IPFS</dt><dd id="v-ipfs" class="mono break">—</dd></div>
+          </dl>
+
+          <div class="ots-block">
+            <div class="card-head">
+              <h4>OpenTimestamps</h4>
+              <span class="chip chip-none" id="v-ots-status">No proof</span>
+            </div>
+            <p id="v-ots-detail" class="muted">Add a .ots proof to check its Bitcoin anchor.</p>
+            <ul id="v-attestations" class="attestations"></ul>
+          </div>
+
+          <details>
+            <summary>Statement</summary>
+            <p id="v-statement" class="statement"></p>
+          </details>
+
+          <details>
+            <summary>Canonical payload</summary>
+            <pre id="v-canonical" class="mono code-block"></pre>
+          </details>
+        </article>
+      </div>
+
+      <article class="card review-card" id="review-card">
+        <div class="card-head">
+          <h3>Review contract terms</h3>
+          <span class="chip chip-none" id="review-verdict">No contract</span>
+        </div>
+
+        <p class="muted" id="review-empty">Drop or paste a Simple Contract <strong>Public Proof Bundle</strong> (or <strong>My Private Receipt</strong>) above. The terms appear here in plain English and are checked against the OpenTimestamps receipt.</p>
+
+        <div id="review-body" hidden>
+          <p class="statement review-summary" id="review-summary"></p>
+
+          <div class="receipt-section">
+            <h4>Contract terms</h4>
+            <p class="statement terms-exact" id="review-terms"></p>
+          </div>
+
+          <p class="error-text" id="review-error" hidden></p>
+
+          <dl class="meta">
+            <div><dt>Contract SHA-256</dt><dd id="review-digest" class="mono break">—</dd></div>
+            <div><dt>Hash check</dt><dd id="review-hash">—</dd></div>
+            <div><dt>Party A hash</dt><dd id="review-party-a" class="mono break">—</dd></div>
+            <div><dt>Party B hash</dt><dd id="review-party-b" class="mono break">—</dd></div>
+            <div><dt>Signature</dt><dd id="review-signature">—</dd></div>
+            <div><dt>Timestamp</dt><dd id="review-timestamp">—</dd></div>
+            <div id="review-note-row"><dt>Note</dt><dd id="review-note">—</dd></div>
+            <div id="review-source-row" hidden><dt>Loaded from</dt><dd id="review-source">—</dd></div>
+          </dl>
+
+          <div class="ots-block">
+            <div class="card-head">
+              <h4>OpenTimestamps receipt</h4>
+              <span class="chip chip-none" id="review-ots-status">No proof</span>
+            </div>
+            <p id="review-ots-detail" class="muted">Add a .ots proof or mock receipt with the contract to check external anchoring.</p>
+            <ul id="review-ots-attestations" class="attestations"></ul>
+          </div>
+
+          <div class="review-block escrow-block" id="review-escrow" hidden>
+            <div class="card-head">
+              <h4>USDT multi-sig escrow (2-of-3)</h4>
+              <span class="chip chip-none" id="review-escrow-status">—</span>
+            </div>
+            <p class="warn" id="review-escrow-warning">DEMO SIMULATION — verify on-chain before sending real USDT</p>
+            <p class="error-text" id="review-escrow-cap" hidden>Exceeds 100 USDT pilot cap</p>
+            <dl class="meta">
+              <div><dt>Amount</dt><dd id="review-escrow-amount">—</dd></div>
+              <div><dt>Network</dt><dd id="review-escrow-network">—</dd></div>
+              <div><dt>Escrow ID</dt><dd id="review-escrow-id" class="mono break">—</dd></div>
+              <div><dt>Threshold</dt><dd id="review-escrow-threshold">2 of 3 signatures</dd></div>
+              <div><dt>Contract SHA-256</dt><dd id="review-escrow-contract" class="mono break">—</dd></div>
+            </dl>
+            <p class="hint" id="review-escrow-count">RELEASE 0/2 · REFUND 0/2</p>
+            <ul class="signer-list" id="review-escrow-signers"></ul>
+            <p class="hint bad-text" id="review-escrow-error" hidden></p>
+            <div id="review-escrow-settlement" hidden>
+              <div class="card-head">
+                <h4>Escrow settlement receipt</h4>
+                <span class="chip chip-none" id="review-settlement-status">—</span>
+              </div>
+              <dl class="meta">
+                <div><dt>Action</dt><dd id="review-settlement-action">—</dd></div>
+                <div><dt>Settlement SHA-256</dt><dd id="review-settlement-digest" class="mono break">—</dd></div>
+                <div><dt>Settled at</dt><dd id="review-settlement-time">—</dd></div>
+              </dl>
+              <p class="hint" id="review-settlement-ots"></p>
+            </div>
+          </div>
+
+          <div class="review-block" id="review-claim-block">
+            <h4>Does this hash belong to you?</h4>
+            <p class="muted">Type your real name and the salt from your Private Receipt. They are hashed only in this browser — nothing is sent anywhere.</p>
+            <div class="grid two">
+              <label class="field">
+                <span>Your name</span>
+                <input id="claim-name" type="text" autocomplete="off" placeholder="Exactly as written in the contract">
+              </label>
+              <label class="field">
+                <span>Your salt <em>(32 hex characters)</em></span>
+                <input id="claim-salt" class="mono" type="text" autocomplete="off" spellcheck="false" placeholder="From My Private Receipt">
+              </label>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn" id="btn-claim">Check my name &amp; salt</button>
+            </div>
+            <p class="claim-result" id="claim-result" hidden></p>
+          </div>
+
+          <div class="review-block" id="review-note-block">
+            <h4>Add review / status note</h4>
+            <p class="muted">Record what happened — <strong>Fulfilled</strong>, <strong>Disputed</strong>, or <strong>Neutral</strong>. The note is hashed, signed with a fresh one-time Ed25519 key, and chained to this contract's SHA-256 and to any earlier review for it.</p>
+            <div class="grid two">
+              <label class="field">
+                <span>Status</span>
+                <select id="review-status">
+                  <option value="Neutral" selected>Neutral</option>
+                  <option value="Fulfilled">Fulfilled</option>
+                  <option value="Disputed">Disputed</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Status note <em>(optional)</em></span>
+                <input id="review-status-note" type="text" maxlength="400" placeholder="e.g. Delivered on time, paid in full.">
+              </label>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn primary" id="btn-add-review">Add review / status note</button>
+              <button type="button" class="btn" id="btn-download-review" hidden>Download review JSON</button>
+            </div>
+            <p class="hint" id="review-result-note" hidden></p>
+            <div id="review-chain-block" hidden>
+              <h4 class="review-heading">Review chain for this contract</h4>
+              <ol class="chain-list" id="review-chain"></ol>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Advanced: Keys ------------------------------------------------------->
+    <section role="tabpanel" id="panel-identity" aria-labelledby="tab-identity" tabindex="0" hidden>
+      <div class="panel-head">
+        <h2>Advanced · your keys, your identity</h2>
+        <p>An Ed25519 public key is your portable ID. The private key is generated in this browser and never sent to the server. Simple Contract mode does not need anything on this tab.</p>
+      </div>
+
+      <div class="grid two">
+        <article class="card">
+          <div class="card-head">
+            <h3>Active key</h3>
+            <span class="chip chip-none" id="identity-status">No key</span>
+          </div>
+
+          <div id="identity-empty">
+            <p class="muted">Generate a key pair to sign contracts and reviews. It is stored in this browser's localStorage, unencrypted, for demo purposes.</p>
+            <button type="button" class="btn primary" id="btn-generate">Generate key pair</button>
+          </div>
+
+          <div id="identity-details" hidden>
+            <label class="field-label" for="pubkey-display">Public key — portable ID</label>
+            <textarea id="pubkey-display" class="mono key-box" readonly rows="3"></textarea>
+
+            <dl class="meta">
+              <div><dt>Fingerprint</dt><dd id="fingerprint" class="mono">—</dd></div>
+              <div><dt>Created</dt><dd id="created-at">—</dd></div>
+              <div><dt>Storage</dt><dd>localStorage · unencrypted</dd></div>
+            </dl>
+
+            <div class="btn-row">
+              <button type="button" class="btn" id="btn-copy-pub">Copy public key</button>
+              <button type="button" class="btn danger" id="btn-forget">Forget key</button>
+            </div>
+
+            <p class="warn">Demo wallet: anyone with access to this browser profile can use this key. Do not use it for real value.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h3>One-time use key</h3>
+            <span class="chip chip-none" id="ephemeral-status">Not run</span>
+          </div>
+          <p class="muted">Generates a non-extractable Ed25519 key, signs and verifies a self-test payload, then drops the private key reference immediately. Use the same mode in the Create tab for a one-off signature.</p>
+          <button type="button" class="btn" id="btn-ephemeral">Run one-time sign &amp; verify</button>
+
+          <div id="ephemeral-result" hidden>
+            <dl class="meta">
+              <div><dt>Public key</dt><dd id="ephemeral-pub" class="mono break">—</dd></div>
+              <div><dt>Signature</dt><dd id="ephemeral-sig" class="mono break">—</dd></div>
+              <div><dt>Self-test</dt><dd id="ephemeral-ok">—</dd></div>
+            </dl>
+            <p class="ok-note" id="ephemeral-wiped"></p>
+          </div>
+        </article>
+      </div>
+
+      <article class="card note-card">
+        <h3>How it works</h3>
+        <div class="steps">
+          <div class="step"><span class="step-num">1</span><p><strong>Sign locally.</strong> The canonical JSON payload is hashed with SHA-256 and signed with Ed25519 inside this tab.</p></div>
+          <div class="step"><span class="step-num">2</span><p><strong>Publish the hash.</strong> Only the 32-byte digest goes to public OpenTimestamps calendars. The statement stays private.</p></div>
+          <div class="step"><span class="step-num">3</span><p><strong>Verify anywhere.</strong> Anyone can recompute the hash, check the signature, and inspect the Bitcoin anchor.</p></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Advanced: Create & Timestamp (raw bundle) ---------------------------->
+    <section role="tabpanel" id="panel-create" aria-labelledby="tab-create" tabindex="0" hidden>
+      <div class="panel-head">
+        <h2>Advanced · create &amp; timestamp a raw bundle</h2>
+        <p>Write the record, sign it locally, then publish its hash. The signed bundle is the portable artifact. For everyday contracts use Simple Contract instead.</p>
+      </div>
+
+      <form id="create-form" class="card form-card" autocomplete="off">
+        <div class="grid two">
+          <label class="field">
+            <span>Type</span>
+            <select id="type">
+              <option value="contract">Contract</option>
+              <option value="review">Review</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Timestamp <em>(stored as UTC)</em></span>
+            <span class="inline">
+              <input type="datetime-local" id="timestamp" required>
+              <button type="button" class="btn small" id="btn-now">Now</button>
+            </span>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Counterparty public key <em>(optional, base64url or hex)</em></span>
+          <input id="counterparty" class="mono" placeholder="Paste the other party's portable ID">
+        </label>
+
+        <label class="field">
+          <span>Statement</span>
+          <textarea id="statement" rows="6" placeholder="Describe the agreement, deliverable, or review…" required></textarea>
+        </label>
+
+        <fieldset class="field key-choice">
+          <legend>Signing key</legend>
+          <label><input type="radio" name="keymode" value="persistent" checked> <span>Active key</span> <span class="muted" id="persistent-hint"></span></label>
+          <label><input type="radio" name="keymode" value="ephemeral"> <span>One-time use key</span> <span class="muted">— generated for this signature, then wiped</span></label>
+        </fieldset>
+
+        <div class="btn-row">
+          <button type="submit" class="btn primary" id="btn-sign">Sign &amp; hash locally</button>
+        </div>
+      </form>
+
+      <article class="card result-card" id="create-result" hidden>
+        <div class="card-head">
+          <h3>Signed bundle</h3>
+          <span class="chip chip-none" id="stamp-status">Not stamped</span>
+        </div>
+
+        <dl class="meta">
+          <div><dt>SHA-256</dt><dd id="r-digest" class="mono break">—</dd></div>
+          <div><dt>Signature</dt><dd id="r-signature" class="mono break">—</dd></div>
+          <div><dt>Key mode</dt><dd id="r-keymode">—</dd></div>
+          <div><dt>Signer</dt><dd id="r-public" class="mono break">—</dd></div>
+          <div><dt>Fingerprint</dt><dd id="r-fingerprint" class="mono">—</dd></div>
+        </dl>
+
+        <details>
+          <summary>Canonical payload</summary>
+          <pre id="canonical-preview" class="mono code-block"></pre>
+        </details>
+
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="btn-publish">Publish to OpenTimestamps</button>
+          <button type="button" class="btn" id="btn-pin">Pin to IPFS</button>
+          <button type="button" class="btn" id="btn-download-bundle">Download bundle</button>
+          <button type="button" class="btn" id="btn-download-ots" disabled>Download .ots proof</button>
+          <button type="button" class="btn" id="btn-copy-bundle">Copy JSON</button>
+        </div>
+
+        <p class="hint" id="publish-note">Publishing sends only the SHA-256 digest to public OpenTimestamps calendars. The statement stays private.</p>
+        <div class="attempts" id="attempts" hidden></div>
+
+        <div class="ipfs-block">
+          <div class="card-head">
+            <h4>IPFS pin</h4>
+            <span class="chip chip-none" id="pin-status">Not pinned</span>
+          </div>
+          <p class="hint" id="pin-detail">Pin the signed bundle to IPFS so a verifier can fetch it by CID. Only the signed bundle — never a private key or the active key — is sent to the pinning service.</p>
+          <dl class="meta" id="pin-meta" hidden>
+            <div><dt>CID</dt><dd id="pin-cid" class="mono break">—</dd></div>
+            <div><dt>Gateway</dt><dd id="pin-gateway" class="break">—</dd></div>
+          </dl>
+          <label class="pin-option" id="pin-include-row" hidden>
+            <input type="checkbox" id="pin-include" checked>
+            <span>Include <code>ipfs_cid</code> in the downloaded bundle metadata. It is not part of the signed canonical payload.</span>
+          </label>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Portable Trust Ledger · local-first demo · no central database</p>
+      <p class="muted">Ed25519 signatures, salted hashes and SHA-256 hashing happen in your browser. OpenTimestamps calendars only see a digest.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
