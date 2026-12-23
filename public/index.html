@@ -33,12 +33,15 @@
     <button type="button" role="tab" id="tab-verify" aria-controls="panel-verify" aria-selected="false" tabindex="-1" data-tab="verify">
       <span class="tab-num">02</span> Review &amp; Verify
     </button>
+    <button type="button" role="tab" id="tab-why" aria-controls="panel-why" aria-selected="false" tabindex="-1" data-tab="why">
+      <span class="tab-num">03</span> Why PTL <span class="tab-sub">(MMA)</span>
+    </button>
     <span class="tab-divider" role="presentation" aria-hidden="true">Advanced</span>
     <button type="button" role="tab" id="tab-identity" aria-controls="panel-identity" aria-selected="false" tabindex="-1" data-tab="identity">
-      <span class="tab-num">03</span> Keys <span class="tab-sub">(Ed25519)</span>
+      <span class="tab-num">04</span> Keys <span class="tab-sub">(Ed25519)</span>
     </button>
     <button type="button" role="tab" id="tab-create" aria-controls="panel-create" aria-selected="false" tabindex="-1" data-tab="create">
-      <span class="tab-num">04</span> Create &amp; Timestamp <span class="tab-sub">(raw bundle)</span>
+      <span class="tab-num">05</span> Create &amp; Timestamp <span class="tab-sub">(raw bundle)</span>
     </button>
   </nav>
 
@@ -543,6 +546,104 @@
             </div>
           </div>
         </div>
+      </article>
+    </section>
+
+    <!-- Why PTL (MMA) -------------------------------------------------------->
+    <section role="tabpanel" id="panel-why" aria-labelledby="tab-why" tabindex="0" hidden>
+      <div class="panel-head">
+        <h2>Why PTL (MMA)</h2>
+        <p>A traditional fight contract records a deal on paper or in a promoter's portal. Portable Trust Ledger adds a tamper-evident verification layer: structured bout terms, salted party hashes instead of exposed IDs, and a standalone proof bundle that can be checked later without this app.</p>
+      </div>
+
+      <article class="card why-table-card">
+        <div class="card-head">
+          <h3>Traditional contract vs. Portable Trust Ledger</h3>
+          <span class="chip chip-none">Comparison</span>
+        </div>
+
+        <div class="compare-scroll" role="region" aria-label="Traditional MMA contract and Portable Trust Ledger comparison" tabindex="0">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Dimension</th>
+                <th scope="col">Traditional MMA fight contract</th>
+                <th scope="col">Portable Trust Ledger (MMA)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Record &amp; Integrity</th>
+                <td class="compare-traditional" data-label="Traditional MMA fight contract">PDF or paper versions passed around by email. Integrity depends on trusting the custodian, and copies can drift or be edited without an independent anchor.</td>
+                <td class="compare-ptl" data-label="Portable Trust Ledger (MMA)">The exact terms are hashed with SHA-256 and the digest is submitted to OpenTimestamps across 4 public calendar pools. Anyone can recompute the hash and check the Bitcoin anchor.</td>
+              </tr>
+              <tr>
+                <th scope="row">Privacy vs. Verification</th>
+                <td class="compare-traditional" data-label="Traditional MMA fight contract">Full legal names, government IDs, addresses, and medical records are exposed to every party and platform that needs to verify the deal.</td>
+                <td class="compare-ptl" data-label="Portable Trust Ledger (MMA)">Salted party hashes (<code>SHA-256(name + ":" + salt)</code>) let reviewers verify the record without seeing identity documents. Real names and salts stay in <strong>My Private Receipt</strong>; the Public Proof Bundle shows only the hashes.</td>
+              </tr>
+              <tr>
+                <th scope="row">Escrow &amp; Payout Flow</th>
+                <td class="compare-traditional" data-label="Traditional MMA fight contract">Payouts often arrive after the fight through manual promoter accounting, with limited visibility into who approved what and when.</td>
+                <td class="compare-ptl" data-label="Portable Trust Ledger (MMA)">A 2-of-3 escrow workflow (Party A, Party B, Arbiter) is bound to the contract SHA-256, with Fund &rarr; Release / Refund sign-offs and a downloadable settlement receipt. <strong>Simulated in demo mode</strong> &mdash; no wallets, tokens, or real funds are touched.</td>
+              </tr>
+              <tr>
+                <th scope="row">Portability &amp; Auditability</th>
+                <td class="compare-traditional" data-label="Traditional MMA fight contract">Contracts live in platform-locked archives, promoter portals, or email threads, and access can disappear when a vendor or account changes.</td>
+                <td class="compare-ptl" data-label="Portable Trust Ledger (MMA)">The standalone <code>.json</code> + <code>.ots</code> <strong>Public Proof Bundle</strong> is not tied to this app. A verifier can recompute the SHA-256, check the Ed25519 signature, and validate the OpenTimestamps proof cold, without an account or database.</td>
+              </tr>
+              <tr>
+                <th scope="row">Legal Boundary</th>
+                <td class="compare-traditional" data-label="Traditional MMA fight contract">Enforceable through athletic commissions, courts, and formal bout agreements; remedies depend on the governing jurisdiction and filed paperwork.</td>
+                <td class="compare-ptl" data-label="Portable Trust Ledger (MMA)">A tamper-evident verification layer that sits alongside formal contracts and commission filings. It helps prove what was agreed and when, but it is not a substitute for a lawyer, a commission filing, or a court order.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="card why-flow-card">
+        <div class="card-head">
+          <h3>How a fighter or promoter uses it</h3>
+          <span class="chip chip-none">3 steps</span>
+        </div>
+        <ol class="why-flow">
+          <li class="why-flow-step">
+            <div class="why-flow-head">
+              <span class="step-num">1</span>
+              <h4>Draft Bout Terms</h4>
+            </div>
+            <p>Choose the <strong>MMA Fight Contract</strong> preset and fill in the event, weight class, bout format, purse, medical/cancellation terms, and ruleset. Fighter names become salted party hashes; the terms compile deterministically and are signed with a one-time Ed25519 key.</p>
+          </li>
+          <li class="why-flow-step">
+            <div class="why-flow-head">
+              <span class="step-num">2</span>
+              <h4>Anchor &amp; Export Bundle</h4>
+            </div>
+            <p>The contract SHA-256 is submitted to OpenTimestamps calendars. Download the shareable <strong>Public Proof Bundle</strong> (<code>.json</code> + <code>.ots</code> or labelled mock receipt) and keep <strong>My Private Receipt</strong> secret.</p>
+          </li>
+          <li class="why-flow-step">
+            <div class="why-flow-head">
+              <span class="step-num">3</span>
+              <h4>Verify Cold</h4>
+            </div>
+            <p>Drop the bundle into <strong>Review &amp; Verify</strong> from anywhere. The hash, Ed25519 signature, terms, and OpenTimestamps proof are checked locally, with no account and no central database.</p>
+          </li>
+        </ol>
+      </article>
+
+      <article class="card why-demo-card">
+        <div class="card-head">
+          <h3>Prototype / demo notice</h3>
+          <span class="chip chip-mock">Working prototype</span>
+        </div>
+        <p>Portable Trust Ledger is a <strong>working prototype and demo</strong>, not production legal or financial infrastructure. In demo mode:</p>
+        <ul class="why-demo-list">
+          <li><strong>IPFS pinning is mocked until <code>PINATA_JWT</code> is set.</strong> Without a Pinata JWT, the app derives a deterministic <code>ptlmock&hellip;</code> CID and keeps the bundle in the local server's in-memory store. It is not uploaded to public IPFS and will not resolve on public gateways.</li>
+          <li><strong>Escrow is simulated.</strong> The 2-of-3 USDT escrow is a local workflow with Ed25519 sign-offs bound to the contract SHA-256. No wallets, tokens, balances, or real funds are touched.</li>
+          <li><strong>Fresh OpenTimestamps proofs start as pending</strong> until a calendar batches the digest into Bitcoin. The signature and SHA-256 hash remain valid in the meantime.</li>
+          <li><strong>Not legal advice or a commission filing.</strong> Use the Public Proof Bundle alongside formal bout agreements and the rules of the relevant commission or jurisdiction.</li>
+        </ul>
       </article>
     </section>
 

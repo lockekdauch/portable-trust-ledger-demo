@@ -167,7 +167,8 @@ const panels = {
   simple: $('panel-simple'),
   identity: $('panel-identity'),
   create: $('panel-create'),
-  verify: $('panel-verify')
+  verify: $('panel-verify'),
+  why: $('panel-why')
 };
 
 function selectTab(name, focus = false) {

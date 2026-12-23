@@ -49,7 +49,7 @@ Without `PINATA_JWT` (or when Pinata is unreachable), **Pin to IPFS** falls back
 
 ## Using the tabs
 
-The tab bar starts with two everyday tabs and puts the raw tools under an **Advanced** divider.
+The tab bar starts with three everyday tabs and puts the raw tools under an **Advanced** divider.
 
 ### 01 Simple Contract (Human Mode, default)
 
@@ -107,14 +107,22 @@ Stale results are cleared before each new check, so an old verdict or proof stat
 
 Verification needs no account. Signature, hash, and name+salt checks are local; proof checking and real IPFS gateway fetches go through this local server.
 
-### Advanced · 03 Keys (Ed25519)
+### 03 Why PTL (MMA)
+
+A static comparison page (no data is uploaded or hashed) explaining the difference between a traditional MMA fight contract and Portable Trust Ledger:
+
+- A responsive comparison table covering **Record & Integrity** (PDF/paper vs. SHA-256 + OpenTimestamps across 4 public calendar pools), **Privacy vs. Verification** (exposed IDs vs. salted party hashes with salts kept in My Private Receipt), **Escrow & Payout Flow** (delayed post-fight payouts vs. the simulated 2-of-3 escrow workflow), **Portability & Auditability** (platform-locked archives vs. a standalone `.json` + `.ots` Public Proof Bundle verifiable cold), and **Legal Boundary** (commission/court enforcement vs. a tamper-evident verification layer alongside formal contracts).
+- A 3-step visual summary: **Draft Bout Terms → Anchor & Export Bundle → Verify Cold**.
+- A prototype/demo notice: mock IPFS CIDs until `PINATA_JWT` is set, simulated escrow with no real funds, and fresh OpenTimestamps proofs pending until Bitcoin-anchored.
+
+### Advanced · 04 Keys (Ed25519)
 
 Simple Contract mode does not need this tab.
 
 - **Generate key pair** creates an Ed25519 key and shows the public key as your portable ID, plus a short fingerprint.
 - **One-time use key** runs a self-test: it generates a non-extractable key, signs and verifies a payload, and drops the private key reference. Use the one-time mode in Create & Timestamp for raw one-off signatures.
 
-### Advanced · 04 Create & Timestamp (raw bundle)
+### Advanced · 05 Create & Timestamp (raw bundle)
 
 Fill in `type` (Contract or Review), optional `counterparty_pubkey`, `statement`, and `timestamp`. Pick the active key or a one-time use key, then **Sign & hash locally**.
 
@@ -360,7 +368,7 @@ Runs Node's built-in test runner covering canonical JSON, base64url helpers, pub
 server.mjs          static server + OTS, IPFS, and escrow validation endpoints (Node built-ins only)
 lib/ots.mjs         .ots wrapping, parsing, calendar submission, Bitcoin header check
 lib/ipfs.mjs        Pinata upload, local mock CID/store, gateway fetch
-public/index.html   tabbed UI: Simple Contract (with optional escrow), Review & Verify, Advanced (Keys, Create & Timestamp)
+public/index.html   tabbed UI: Simple Contract (with optional escrow and MMA preset), Review & Verify, Why PTL (MMA), Advanced (Keys, Create & Timestamp)
 public/styles.css   responsive light/dark styling
 public/js/app.js    UI wiring, simple-contract + escrow + review flow, verification, downloads, drag and drop
 public/js/simple.js Human Mode helpers: salts, salted party hashes, bundles, private receipts, review payloads
