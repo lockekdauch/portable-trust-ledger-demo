@@ -61,6 +61,8 @@ No keys to manage. Fill in **Your real name**, **Counterparty's real name**, **C
 
 The receipt card shows the exact terms, the contract SHA-256, both public party hashes, the timestamp, note, signature, and OpenTimestamps status/attestations. If a **Date** is picked, it is stored as `YYYY-MM-DDT12:00:00.000Z`; otherwise the current time is used. Terms are trimmed when the receipt is created and then hashed exactly as stored.
 
+**Preset: MMA Fight Contract.** The **Contract preset** selector switches the form from Standard contract to MMA Fight Contract. The existing name inputs are relabelled **Fighter A real name (you)** and **Fighter B real name (opponent)** and still feed the unchanged salted party-hash logic, so fighter names never enter the Public Proof Bundle or the compiled terms (the terms identify them as Party A / creator and Party B / counterparty). The preset adds structured fields for event name, fight date, location; weight class and weigh-in allowance; rounds, minutes per round, and title bout; show money, win bonus, and currency (`USD`, `USDT`, `EUR`, `GBP`); pre-fight medicals, missed weight penalty (% of show money), and cancellation / replacement clause; ruleset and jurisdiction. `compileMmaContractTerms` in `public/js/mma.js` compiles these deterministically (fixed section order, normalised whitespace, LF line endings, canonical money and percent formatting) into the read-only Contract Terms preview, and that exact text is hashed and signed. All other steps — canonical record, Ed25519 signature, SHA-256 digest, OpenTimestamps anchoring, downloads, escrow, and Review & Verify — are unchanged from the default mode.
+
 **Optional USDT Multi-Sig Escrow (2-of-3).** Tick **Add USDT Multi-Sig Escrow (2-of-3)** to reveal **Escrow Amount (USDT)** (`min="1"`, `max="100"`, `step="0.01"`), **Network** (`Polygon`, `Arbitrum`, `Ethereum`, `Tron` — display only), **Party A Address** (depositor/payer), **Party B Address** (payee/recipient), and **Arbiter Address** (neutral third signer). Generating or timestamping is blocked with a clear message when the amount is greater than 100 USDT, zero or negative, or has more than two decimals. The UI check is backed by `POST /api/escrow/validate`, which returns HTTP 400 for amounts outside `0 < amount_usdt <= 100`. The helper text states **Pilot cap: max 100 USDT per escrow contract.**
 
 When the contract is signed, the escrow record is embedded in the Public Proof Bundle as `escrow`, bound to the contract's `digest_sha256` via `contract_digest`. Its `escrow_id` is `SHA-256(canonicalJSON({amount_usdt, arbiter_address, contract_digest, network, party_a_address, party_b_address, threshold:"2"}))`, so changing the contract digest, amount, network, or any address gives a different escrow ID. The record and receipt card are labelled **SIMULATION · No real funds**.
@@ -350,7 +352,7 @@ The default bind address is `127.0.0.1`; override with `HOST`. The server serves
 npm test
 ```
 
-Runs Node's built-in test runner covering canonical JSON, base64url helpers, public key normalization, persistent and one-time Ed25519 signing, OpenTimestamps serialization/parsing (multi-branch trees, long varints, block-height attestations), invalid proof rejection, IPFS helpers (deterministic mock CIDs, CID input normalization, Pinata upload and failure fallback, private-key rejection, mock store, and gateway fallback), Human Mode helpers (16-byte salts, salted party hashes, canonical simple-contract records, public bundles free of names/salts, private receipts, master validation errors, and chained review payloads), and escrow helpers (100 USDT accept / 100.01 and 0 reject, deterministic escrow ID from contract digest + terms, record validation, 2-of-3 release and refund settlement, 1-of-3 never settling, duplicate/conflicting signers, and settlement digest stability).
+Runs Node's built-in test runner covering canonical JSON, base64url helpers, public key normalization, persistent and one-time Ed25519 signing, OpenTimestamps serialization/parsing (multi-branch trees, long varints, block-height attestations), invalid proof rejection, IPFS helpers (deterministic mock CIDs, CID input normalization, Pinata upload and failure fallback, private-key rejection, mock store, and gateway fallback), Human Mode helpers (16-byte salts, salted party hashes, canonical simple-contract records, public bundles free of names/salts, private receipts, master validation errors, and chained review payloads), the MMA Fight Contract preset (deterministic terms compilation, whitespace/CRLF/numeric normalisation, money and title-bout formatting, field validation, and unchanged record/bundle hashing without leaking fighter names), and escrow helpers (100 USDT accept / 100.01 and 0 reject, deterministic escrow ID from contract digest + terms, record validation, 2-of-3 release and refund settlement, 1-of-3 never settling, duplicate/conflicting signers, and settlement digest stability).
 
 ## Project layout
 
@@ -362,6 +364,7 @@ public/index.html   tabbed UI: Simple Contract (with optional escrow), Review & 
 public/styles.css   responsive light/dark styling
 public/js/app.js    UI wiring, simple-contract + escrow + review flow, verification, downloads, drag and drop
 public/js/simple.js Human Mode helpers: salts, salted party hashes, bundles, private receipts, review payloads
+public/js/mma.js   MMA Fight Contract preset: deterministic structured-field terms compiler
 public/js/escrow.js USDT 2-of-3 escrow helpers: cap validation, escrow ID, sign-offs, settlement receipt
 public/js/identity.js  key generation, storage, signing, ephemeral key handling
 public/js/canonical.js canonical JSON and encoding helpers
@@ -370,6 +373,7 @@ public/js/ipfs.js   browser calls to the local IPFS pin/fetch endpoints
 test/core.test.mjs  core unit tests
 test/ipfs.test.mjs  IPFS unit tests
 test/simple.test.mjs  Human Mode unit tests
+test/mma.test.mjs  MMA Fight Contract preset compiler tests
 test/escrow.test.mjs  USDT escrow cap and 2-of-3 threshold tests
 ```
 

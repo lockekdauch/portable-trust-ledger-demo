@@ -46,6 +46,7 @@ import {
   simpleRecordFromBundle,
   validateSimpleBundle
 } from './simple.js';
+import { MMA_PRESET, compileMmaContractTerms } from './mma.js';
 import {
   ESCROW_NETWORKS,
   ESCROW_SIGNER_LABELS,
@@ -313,6 +314,86 @@ $('btn-ephemeral').addEventListener('click', async () => {
 /* Simple Contract (Human Mode) ------------------------------------------- */
 
 const SIMPLE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const PRESET_COPY = {
+  standard: {
+    yourLabel: 'Your real name',
+    counterpartyLabel: "Counterparty's real name",
+    yourPlaceholder: 'e.g. Alice Rivera',
+    counterpartyPlaceholder: 'e.g. Bob Chen'
+  },
+  mma: {
+    yourLabel: 'Fighter A real name (you)',
+    counterpartyLabel: 'Fighter B real name (opponent)',
+    yourPlaceholder: 'e.g. Alex Silva',
+    counterpartyPlaceholder: 'e.g. Jordan Lee'
+  }
+};
+
+function isMmaPreset() {
+  return $('simple-preset').value === MMA_PRESET;
+}
+
+function readMmaForm() {
+  return {
+    eventName: $('mma-event-name').value,
+    fightDate: $('mma-fight-date').value,
+    location: $('mma-location').value,
+    weightClass: $('mma-weight-class').value,
+    weighInAllowance: $('mma-weigh-in-allowance').value,
+    rounds: $('mma-rounds').value,
+    roundMinutes: $('mma-round-minutes').value,
+    titleBout: $('mma-title-bout').checked,
+    showMoney: $('mma-show-money').value,
+    winBonus: $('mma-win-bonus').value,
+    currency: $('mma-currency').value,
+    preFightMedicals: $('mma-medicals').value,
+    missedWeightPenaltyPct: $('mma-weight-penalty').value,
+    cancellationClause: $('mma-cancellation').value,
+    ruleset: $('mma-ruleset').value,
+    jurisdiction: $('mma-jurisdiction').value
+  };
+}
+
+function updateMmaPreview() {
+  if (!isMmaPreset()) return;
+  const preview = $('simple-terms-preview');
+  const error = $('mma-preview-error');
+  try {
+    preview.value = compileMmaContractTerms(readMmaForm());
+    error.hidden = true;
+    error.textContent = '';
+  } catch (err) {
+    preview.value = '';
+    error.hidden = false;
+    error.textContent = err.message;
+  }
+}
+
+function applySimplePreset() {
+  const mma = isMmaPreset();
+  const copy = mma ? PRESET_COPY.mma : PRESET_COPY.standard;
+
+  $('simple-terms-field').hidden = mma;
+  $('simple-mma-fields').hidden = !mma;
+  $('simple-terms-preview-field').hidden = !mma;
+  $('mma-preview-error').hidden = true;
+  $('mma-preview-error').textContent = '';
+
+  $('simple-your-name-label').textContent = copy.yourLabel;
+  $('simple-counterparty-name-label').textContent = copy.counterpartyLabel;
+  $('simple-your-name').placeholder = copy.yourPlaceholder;
+  $('simple-counterparty-name').placeholder = copy.counterpartyPlaceholder;
+
+  if (mma) updateMmaPreview();
+}
+
+$('simple-preset').addEventListener('change', applySimplePreset);
+for (const field of $('simple-mma-fields').querySelectorAll('input, select, textarea')) {
+  field.addEventListener('input', updateMmaPreview);
+  field.addEventListener('change', updateMmaPreview);
+}
+applySimplePreset();
 
 $('escrow-enabled').addEventListener('change', () => {
   $('escrow-fields').hidden = !$('escrow-enabled').checked;
@@ -679,11 +760,17 @@ $('simple-form').addEventListener('submit', async (event) => {
       throw new Error('Web Crypto is not available. Use a current version of Chrome, Edge, Firefox, or Safari.');
     }
 
+    const mmaPreset = isMmaPreset();
     const yourName = $('simple-your-name').value.trim();
     const otherName = $('simple-counterparty-name').value.trim();
-    const terms = $('simple-terms').value.trim();
-    if (!yourName) throw new Error('Enter your real name.');
-    if (!otherName) throw new Error("Enter the counterparty's real name.");
+    if (!yourName) throw new Error(mmaPreset ? "Enter Fighter A's real name." : 'Enter your real name.');
+    if (!otherName) {
+      throw new Error(mmaPreset ? "Enter Fighter B's real name." : "Enter the counterparty's real name.");
+    }
+
+    const terms = mmaPreset
+      ? compileMmaContractTerms(readMmaForm())
+      : $('simple-terms').value.trim();
     if (!terms) throw new Error('Write the contract terms.');
 
     const dateValue = $('simple-date').value.trim();

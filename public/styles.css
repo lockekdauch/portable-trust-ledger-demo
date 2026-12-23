@@ -801,6 +801,66 @@ summary:hover {
 
 /* Human Mode: Simple Contract + Review --------------------------------- */
 
+/* MMA Fight Contract preset */
+.mma-fields {
+  margin-top: 18px;
+  border-left: 3px solid var(--gold);
+  padding-left: 16px;
+}
+
+.mma-group {
+  display: block;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px 14px;
+  background: color-mix(in srgb, var(--paper) 40%, transparent);
+}
+
+.mma-group > legend {
+  padding-inline: 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mma-group > .field {
+  margin-top: 14px;
+}
+
+.field > .mma-check-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  padding: 9px 12px;
+  background: color-mix(in srgb, var(--paper) 45%, var(--surface));
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.mma-check-row input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+
+.mma-preview {
+  min-height: 280px;
+  background: color-mix(in srgb, var(--paper-deep) 65%, var(--surface));
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre;
+}
+
 .tab-divider {
   display: inline-flex;
   align-items: center;

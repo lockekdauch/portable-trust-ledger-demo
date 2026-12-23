@@ -51,21 +51,138 @@
       </div>
 
       <form id="simple-form" class="card form-card" autocomplete="off" novalidate>
+        <label class="field">
+          <span>Contract preset</span>
+          <select id="simple-preset">
+            <option value="standard" selected>Standard contract (plain-text terms)</option>
+            <option value="mma-fight-contract">MMA Fight Contract</option>
+          </select>
+        </label>
+        <p class="hint" id="simple-preset-note">Standard mode: type any terms below. MMA mode: fill in the fight fields and they compile deterministically into the exact Contract Terms text that gets shown and hashed.</p>
+
         <div class="grid two">
           <label class="field">
-            <span>Your real name</span>
+            <span id="simple-your-name-label">Your real name</span>
             <input id="simple-your-name" type="text" placeholder="e.g. Alice Rivera" maxlength="120" required>
           </label>
           <label class="field">
-            <span>Counterparty's real name</span>
+            <span id="simple-counterparty-name-label">Counterparty's real name</span>
             <input id="simple-counterparty-name" type="text" placeholder="e.g. Bob Chen" maxlength="120" required>
           </label>
         </div>
 
-        <label class="field">
+        <label class="field" id="simple-terms-field">
           <span>Contract terms <em>(plain text — shown and hashed exactly as written)</em></span>
           <textarea id="simple-terms" rows="5" placeholder="e.g. Deliver the three logo files by Friday 5 pm and pay $500 on delivery." required></textarea>
         </label>
+
+        <div id="simple-mma-fields" class="mma-fields" hidden>
+          <div class="grid two">
+            <label class="field">
+              <span>Event name</span>
+              <input id="mma-event-name" type="text" maxlength="160" placeholder="e.g. Iron Fist Championship 12">
+            </label>
+            <label class="field">
+              <span>Fight date</span>
+              <input id="mma-fight-date" type="date">
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Location</span>
+            <input id="mma-location" type="text" maxlength="160" placeholder="e.g. Las Vegas, Nevada, USA">
+          </label>
+
+          <div class="grid two">
+            <label class="field">
+              <span>Weight class</span>
+              <input id="mma-weight-class" type="text" maxlength="80" placeholder="e.g. 155 lb Lightweight" value="155 lb Lightweight">
+            </label>
+            <label class="field">
+              <span>Weigh-in allowance</span>
+              <input id="mma-weigh-in-allowance" type="text" maxlength="80" placeholder="e.g. +1 lb non-title" value="+1 lb non-title">
+            </label>
+          </div>
+
+          <fieldset class="field mma-group">
+            <legend>Bout format</legend>
+            <div class="grid three">
+              <label class="field">
+                <span>Rounds</span>
+                <input id="mma-rounds" type="number" min="1" max="12" step="1" inputmode="numeric" value="3">
+              </label>
+              <label class="field">
+                <span>Minutes per round</span>
+                <input id="mma-round-minutes" type="number" min="1" max="60" step="1" inputmode="numeric" value="5">
+              </label>
+              <label class="field mma-check">
+                <span>Title bout</span>
+                <span class="mma-check-row">
+                  <input id="mma-title-bout" type="checkbox">
+                  <span>Championship / title bout</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field mma-group">
+            <legend>Purse &amp; win bonus</legend>
+            <div class="grid three">
+              <label class="field">
+                <span>Show money</span>
+                <input id="mma-show-money" type="number" min="0" step="0.01" inputmode="decimal" placeholder="25000.00">
+              </label>
+              <label class="field">
+                <span>Win bonus</span>
+                <input id="mma-win-bonus" type="number" min="0" step="0.01" inputmode="decimal" placeholder="25000.00">
+              </label>
+              <label class="field">
+                <span>Currency</span>
+                <select id="mma-currency">
+                  <option value="USD" selected>USD</option>
+                  <option value="USDT">USDT</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field mma-group">
+            <legend>Medical, safety &amp; cancellation</legend>
+            <div class="grid two">
+              <label class="field">
+                <span>Pre-fight medicals</span>
+                <textarea id="mma-medicals" rows="4">Pre-fight medical examination, bloodwork, eye exam, and brain imaging (MRI/MRA) completed and cleared by the commission physician before weigh-in.</textarea>
+              </label>
+              <label class="field">
+                <span>Cancellation / replacement clause</span>
+                <textarea id="mma-cancellation" rows="4">If a fighter withdraws, is medically unfit, or fails to make weight, the promoter may cancel the bout or offer a replacement opponent acceptable to the commission. A fighter who withdraws without documented medical cause or force majeure forfeits show money.</textarea>
+              </label>
+            </div>
+            <label class="field">
+              <span>Missed weight penalty <em>(% of show money)</em></span>
+              <input id="mma-weight-penalty" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="20">
+            </label>
+          </fieldset>
+
+          <div class="grid two">
+            <label class="field">
+              <span>Ruleset</span>
+              <input id="mma-ruleset" type="text" maxlength="120" value="Unified Rules of MMA">
+            </label>
+            <label class="field">
+              <span>Jurisdiction <em>(commission / athletic authority)</em></span>
+              <input id="mma-jurisdiction" type="text" maxlength="120" placeholder="e.g. Nevada State Athletic Commission">
+            </label>
+          </div>
+        </div>
+
+        <label class="field" id="simple-terms-preview-field" hidden>
+          <span>Contract terms <em>(compiled deterministically from the MMA fields — shown and hashed exactly as written)</em></span>
+          <textarea id="simple-terms-preview" class="mono mma-preview" rows="18" readonly placeholder="Complete the fight fields above to preview the compiled Contract Terms."></textarea>
+        </label>
+        <p class="hint bad-text" id="mma-preview-error" hidden></p>
 
         <div class="grid two">
           <label class="field">
@@ -221,6 +338,7 @@
 
       <article class="card note-card">
         <h3>How Human Mode works</h3>
+        <p class="muted">Pick the <strong>MMA Fight Contract</strong> preset to compile structured fight fields deterministically into the same plain-text Contract Terms; fighter names still go only through the salted party hashes, and the signature and timestamp flow is identical.</p>
         <div class="steps">
           <div class="step"><span class="step-num">1</span><p><strong>Names stay secret.</strong> Each real name is combined with its own random 16-byte salt and hashed with SHA-256. The public record only sees the two hashes.</p></div>
           <div class="step"><span class="step-num">2</span><p><strong>One click, signed and timestamped.</strong> The contract record (both party hashes, the exact terms, timestamp and note) is hashed with SHA-256, signed automatically with a one-off Ed25519 key, and its digest is sent to OpenTimestamps calendars.</p></div>
