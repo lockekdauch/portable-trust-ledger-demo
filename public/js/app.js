@@ -79,6 +79,7 @@ import {
   LEGAL_REVIEW_DISCLAIMER,
   MAX_BASELINE_BYTES,
   MAX_LEGAL_TEXT_BYTES,
+  REFERENCE_VERSION,
   appendReviewStage,
   buildFinalStampBundle,
   buildLegalLineage,
@@ -90,6 +91,26 @@ import {
   isReviewStageEntry,
   reviewChainStageStatus
 } from './legal-review.js';
+import {
+  DEFAULT_UI_MODE,
+  SIMPLE_REFERENCE_SCOPE,
+  SIMPLE_REVIEWS_KEY,
+  SIMPLE_STAMPED_BADGE,
+  SIMPLE_UNSTAMPED_BADGE,
+  UI_MODE_STORAGE_KEY,
+  aggregateSimpleReviews,
+  buildSimpleReportPdf,
+  normalizeUiMode,
+  parseStoredSimpleReviews,
+  parseStoredUiMode,
+  serializeSimpleReviews,
+  simpleComparisonTemplates,
+  simpleReviewTitle,
+  tabLabelForMode,
+  upsertSimpleReview,
+  visibleTabsForMode,
+  writeStoredUiMode
+} from './ui-mode.js';
 import {
   ESCROW_NETWORKS,
   ESCROW_SIGNER_LABELS,
@@ -124,6 +145,15 @@ const state = {
   pilot: null,
   developer: null,
   lastReview: null,
+  uiMode: DEFAULT_UI_MODE,
+  activeTab: 'simple',
+  simpleReview: {
+    screen: 'intake',
+    review: null,
+    stamped: null,
+    history: [],
+    runId: 0
+  },
   legal: {
     library: null,
     health: null,
@@ -218,6 +248,7 @@ function bundleBaseName(bundle) {
 /* Tabs ------------------------------------------------------------------ */
 
 const tabButtons = Array.from(document.querySelectorAll('.tabs [role="tab"]'));
+const tabNav = document.querySelector('.tabs');
 const panels = {
   simple: $('panel-simple'),
   bouts: $('panel-bouts'),
@@ -228,38 +259,107 @@ const panels = {
   developer: $('panel-developer')
 };
 
+function visibleTabButtons() {
+  if (!tabNav) return tabButtons.filter((button) => !button.hidden);
+  return Array.from(tabNav.querySelectorAll('[role="tab"]')).filter((button) => !button.hidden);
+}
+
 function selectTab(name, focus = false) {
+  const visible = visibleTabsForMode(state.uiMode);
+  const target = visible.includes(name) ? name : visible[0];
+  state.activeTab = target;
   for (const button of tabButtons) {
-    const selected = button.dataset.tab === name;
+    const isVisible = visible.includes(button.dataset.tab);
+    const selected = isVisible && button.dataset.tab === target;
+    button.hidden = !isVisible;
     button.setAttribute('aria-selected', String(selected));
     button.tabIndex = selected ? 0 : -1;
     if (selected && focus) button.focus();
   }
   for (const [key, panel] of Object.entries(panels)) {
-    panel.hidden = key !== name;
+    panel.hidden = key !== target;
   }
-  if (name === 'legal') {
+  if (target === 'legal') {
     if (!state.legal.library) void loadLegalReferenceLibrary();
-    else renderLegalReferenceBox();
+    if (state.uiMode === 'simple') {
+      renderSimpleCurrentScreen();
+      return;
+    }
+    renderLegalReferenceBox();
     renderLegalBoutOptions();
     updateLegalCounts();
     if (!state.legal.health) void loadLegalProviderHealth();
     else renderLegalProviderStatus();
     if (state.legal.review) void renderLegalStampStep();
   }
+  if (target === 'bouts' && state.uiMode === 'simple') {
+    renderSimpleReviews();
+  }
 }
 
-tabButtons.forEach((button, index) => {
+function applyUiModeUi() {
+  const mode = state.uiMode;
+  document.body.classList.toggle('ui-mode-simple', mode === 'simple');
+  document.body.classList.toggle('ui-mode-advanced', mode === 'advanced');
+  $('ui-mode-simple').setAttribute('aria-pressed', String(mode === 'simple'));
+  $('ui-mode-advanced').setAttribute('aria-pressed', String(mode === 'advanced'));
+
+  const order = visibleTabsForMode(mode);
+  for (const button of tabButtons) {
+    const visible = order.includes(button.dataset.tab);
+    button.hidden = !visible;
+    button.textContent = tabLabelForMode(button.dataset.tab, mode);
+    if (!visible) {
+      button.setAttribute('aria-selected', 'false');
+      button.tabIndex = -1;
+    }
+  }
+  if (tabNav) {
+    for (const tab of order) {
+      const button = tabButtons.find((item) => item.dataset.tab === tab);
+      if (button) tabNav.append(button);
+    }
+  }
+}
+
+function setUiMode(mode, { persist = true } = {}) {
+  const next = normalizeUiMode(mode);
+  state.uiMode = next;
+  if (persist) writeStoredUiMode(localStorage, next);
+  applyUiModeUi();
+  const allowed = visibleTabsForMode(next);
+  const target = allowed.includes(state.activeTab) ? state.activeTab : allowed[0];
+  if (next === 'simple') {
+    state.simpleReview.history = loadStoredSimpleReviews();
+    renderSimpleReviews();
+  } else {
+    renderBouts();
+  }
+  selectTab(target);
+  if (next === 'simple') renderSimpleCurrentScreen();
+}
+
+$('ui-mode-simple').addEventListener('click', () => {
+  if (state.uiMode !== 'simple') setUiMode('simple');
+});
+$('ui-mode-advanced').addEventListener('click', () => {
+  if (state.uiMode !== 'advanced') setUiMode('advanced');
+});
+
+tabButtons.forEach((button) => {
   button.addEventListener('click', () => selectTab(button.dataset.tab));
   button.addEventListener('keydown', (event) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
+    const visible = visibleTabButtons();
+    const index = visible.indexOf(button);
+    if (index < 0 || !visible.length) return;
     let next = index;
-    if (event.key === 'ArrowLeft') next = (index - 1 + tabButtons.length) % tabButtons.length;
-    if (event.key === 'ArrowRight') next = (index + 1) % tabButtons.length;
+    if (event.key === 'ArrowLeft') next = (index - 1 + visible.length) % visible.length;
+    if (event.key === 'ArrowRight') next = (index + 1) % visible.length;
     if (event.key === 'Home') next = 0;
-    if (event.key === 'End') next = tabButtons.length - 1;
-    selectTab(tabButtons[next].dataset.tab, true);
+    if (event.key === 'End') next = visible.length - 1;
+    selectTab(visible[next].dataset.tab, true);
   });
 });
 
@@ -318,6 +418,7 @@ async function refreshIdentity() {
     $('fingerprint').textContent = '—';
     $('created-at').textContent = '—';
     if (state.legal.review) void renderLegalStampStep();
+    renderSimpleStampIdentityGate();
     return;
   }
 
@@ -330,6 +431,7 @@ async function refreshIdentity() {
     $('fingerprint').textContent = '—';
   }
   if (state.legal.review) void renderLegalStampStep();
+  renderSimpleStampIdentityGate();
 }
 
 $('btn-generate').addEventListener('click', async () => {
@@ -1241,6 +1343,7 @@ function renderBouts() {
   $('bouts-table-wrap').hidden = !hasBouts;
   for (const record of state.bouts) list.append(buildBoutRow(record));
   renderLegalBoutOptions();
+  renderSimpleReviews();
 }
 
 function buildBoutFromSimple(simple, status) {
@@ -3101,6 +3204,746 @@ $('btn-download-review').addEventListener('click', () => {
   toast('Review JSON downloaded');
 });
 
+/* Simple mode: Review Contract & My Bouts (v0.2) ------------------------- */
+
+function loadStoredSimpleReviews() {
+  try {
+    return parseStoredSimpleReviews(localStorage.getItem(SIMPLE_REVIEWS_KEY));
+  } catch {
+    return [];
+  }
+}
+
+function persistSimpleReviews() {
+  try {
+    localStorage.setItem(SIMPLE_REVIEWS_KEY, serializeSimpleReviews(state.simpleReview.history));
+    return true;
+  } catch {
+    toast('Could not write reviews to browser storage — download the report or bundle to keep it.', true);
+    return false;
+  }
+}
+
+function showSimpleError(message) {
+  const el = $('simple-error');
+  el.hidden = false;
+  el.textContent = message;
+}
+
+function clearSimpleError() {
+  const el = $('simple-error');
+  el.hidden = true;
+  el.textContent = '';
+}
+
+function showSimpleStampError(message) {
+  const el = $('simple-stamp-error');
+  el.hidden = false;
+  el.textContent = message;
+}
+
+function clearSimpleStampError() {
+  const el = $('simple-stamp-error');
+  el.hidden = true;
+  el.textContent = '';
+}
+
+function updateSimpleCounts() {
+  const baselineBytes = legalByteLength($('simple-baseline-text').value);
+  const contractBytes = legalByteLength($('simple-contract-text').value);
+  const baselineEl = $('simple-baseline-count');
+  baselineEl.textContent = `${baselineBytes} / ${MAX_BASELINE_BYTES} bytes`;
+  baselineEl.className = baselineBytes > MAX_BASELINE_BYTES ? 'bad-text' : '';
+  const contractEl = $('simple-contract-count');
+  contractEl.textContent = `${contractBytes} / ${MAX_LEGAL_TEXT_BYTES} bytes`;
+  contractEl.className =
+    'hint legal-count' + (contractBytes > MAX_LEGAL_TEXT_BYTES ? ' bad-text' : '');
+}
+
+function clearSimpleIntake() {
+  state.simpleReview.runId = (state.simpleReview.runId || 0) + 1;
+  state.simpleReview.review = null;
+  state.simpleReview.stamped = null;
+  $('simple-contract-text').value = '';
+  $('simple-baseline-text').value = '';
+  $('simple-contract-file').value = '';
+  state.simpleReview.intakeSource = 'paste';
+  state.simpleReview.intakeFilename = null;
+  clearSimpleError();
+  clearSimpleStampError();
+  setChip($('simple-stage-chip'), 'none', 'Not reviewed');
+  updateSimpleCounts();
+  showSimpleScreen('intake', { scroll: false });
+}
+
+function simpleReviewRecord(review, stamped) {
+  return {
+    id: review.intakeDocSha256,
+    title: simpleReviewTitle(review.reviewedText, review.intakeFilename),
+    created_at: review.createdAt || new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    baselineTerms: review.baselineTerms,
+    baselineHash: review.baselineHash,
+    reviewedText: review.reviewedText,
+    intakeFilename: review.intakeFilename || null,
+    intakeSource: review.intakeSource || 'paste',
+    intakeDocSha256: review.intakeDocSha256,
+    review_report: review.review_report,
+    report_hash: review.report_hash,
+    referenceId: review.referenceId,
+    referenceVersion: review.referenceVersion,
+    referenceTitle: review.referenceTitle,
+    mode: 'heuristic',
+    requestedMode: 'heuristic',
+    warning: review.warning || '',
+    proposedRedlineHash: review.proposedRedlineHash || null,
+    redlineAccepted: false,
+    finalText: typeof review.finalText === 'string' ? review.finalText : null,
+    stamped: stamped
+      ? {
+          bundle: stamped.bundle,
+          lineage: stamped.lineage || null,
+          referenceTitle: stamped.referenceTitle || review.referenceTitle,
+          chainKey: stamped.chainKey || review.chainKey
+        }
+      : null
+  };
+}
+
+function reviewFromSimpleRecord(record) {
+  return {
+    uiMode: 'simple',
+    mode: 'heuristic',
+    requestedMode: 'heuristic',
+    warning: record.warning || '',
+    timing_ms: null,
+    review_report: record.review_report,
+    report_hash: record.report_hash,
+    baselineTerms: record.baselineTerms || '',
+    baselineHash: record.baselineHash || '',
+    reviewedText: record.reviewedText || '',
+    referenceId: record.referenceId || SIMPLE_REFERENCE_SCOPE,
+    referenceVersion: record.referenceVersion || REFERENCE_VERSION,
+    referenceTitle: record.referenceTitle || 'All 14 reference categories',
+    template: null,
+    selectedBoutId: '',
+    intakeDocSha256: record.intakeDocSha256 || record.id,
+    proposedRedlineHash: record.proposedRedlineHash || null,
+    redlineAccepted: false,
+    redlineStageLogged: false,
+    chainKey: record.intakeDocSha256 || record.id,
+    chainKeyIsBout: false,
+    chain: [],
+    intakeSource: record.intakeSource || 'paste',
+    intakeFilename: record.intakeFilename || null,
+    createdAt: record.created_at || record.updated_at || new Date().toISOString(),
+    finalText: typeof record.finalText === 'string' ? record.finalText : undefined,
+    finalTextDraft: typeof record.finalText === 'string' ? record.finalText : undefined
+  };
+}
+
+function stampedFromSimpleRecord(record, review) {
+  if (!record?.stamped?.bundle) return null;
+  return {
+    bundle: record.stamped.bundle,
+    lineage: record.stamped.lineage || null,
+    chainKey: record.stamped.chainKey || review.chainKey,
+    hasBout: false,
+    lineageSaved: false,
+    referenceTitle: record.stamped.referenceTitle || review.referenceTitle,
+    referenceLanguage: ''
+  };
+}
+
+function buildSimpleFlagItem(flag) {
+  const item = document.createElement('div');
+  const major = flag.severity === 'major';
+  item.className = `legal-flag legal-flag-${major ? 'major' : 'minor'}`;
+  item.dataset.severity = flag.severity || 'minor';
+  item.dataset.flagId = flag.id || '';
+
+  const head = document.createElement('div');
+  head.className = 'legal-flag-head';
+  const severity = document.createElement('span');
+  severity.className = `chip ${major ? 'chip-invalid' : 'chip-mock'}`;
+  severity.textContent = flag.severity || 'minor';
+  const clause = document.createElement('strong');
+  clause.textContent = flag.clause_ref || 'General';
+  const category = document.createElement('span');
+  category.className = 'legal-flag-category';
+  category.textContent = flag.reference_category || '';
+  const tags = document.createElement('span');
+  tags.className = 'legal-flag-tags';
+  const parts = [
+    `party impact: ${flag.party_impact || 'mutual'}`,
+    flag.asymmetry_flag ? 'asymmetric' : 'symmetric'
+  ];
+  if (flag.escalation_recommended) parts.push('escalation recommended');
+  tags.textContent = parts.join(' · ');
+  head.append(severity, clause, category, tags);
+  item.append(head);
+
+  const summary = document.createElement('p');
+  summary.className = 'legal-flag-summary';
+  summary.textContent = flag.summary || '';
+  item.append(summary);
+
+  if (flag.contract_excerpt) {
+    const p = document.createElement('p');
+    p.className = 'legal-flag-excerpt';
+    const label = document.createElement('span');
+    label.textContent = 'Contract:';
+    p.append(label, document.createTextNode(` ${flag.contract_excerpt}`));
+    item.append(p);
+  }
+  if (flag.reference_excerpt) {
+    const p = document.createElement('p');
+    p.className = 'legal-flag-excerpt';
+    const label = document.createElement('span');
+    label.textContent = 'Reference:';
+    p.append(label, document.createTextNode(` ${flag.reference_excerpt}`));
+    item.append(p);
+  }
+  return item;
+}
+
+function renderSimpleScreen2() {
+  const review = state.simpleReview.review;
+  if (!review) {
+    $('simple-screen-2').hidden = true;
+    return;
+  }
+  const report = review.review_report || {};
+  const flags = Array.isArray(report.flags) ? report.flags : [];
+  const major = flags.filter((flag) => flag.severity === 'major').length;
+  const minor = flags.filter((flag) => flag.severity === 'minor').length;
+  const truncated = flags.some((flag) => flag.id === 'TRUNCATED');
+
+  $('simple-report-disclaimer').textContent = report.disclaimer || LEGAL_REVIEW_DISCLAIMER;
+  setChip($('simple-report-mode-chip'), 'none', 'Heuristic · all 14 categories');
+  setChip(
+    $('simple-report-escalation-chip'),
+    report.escalation_required ? 'mock' : 'none',
+    report.escalation_required ? 'Escalation recommended' : 'Escalation: not triggered'
+  );
+  const categoriesCount = Array.isArray(report.compared_reference_ids)
+    ? report.compared_reference_ids.length
+    : 14;
+  $('simple-report-reference').textContent =
+    `All ${categoriesCount} reference categories (${report.reference_id || SIMPLE_REFERENCE_SCOPE}) · v${report.reference_version || review.referenceVersion || '—'}`;
+  $('simple-report-baseline-hash').textContent = review.baselineHash || '—';
+  $('simple-report-hash').textContent = review.report_hash || '—';
+  let summary = `${flags.length} flag${flags.length === 1 ? '' : 's'} · ${major} major · ${minor} minor`;
+  if (truncated) summary += ' · capped at 20 (TRUNCATED)';
+  $('simple-report-flag-summary').textContent = summary;
+
+  const container = $('simple-flags');
+  container.replaceChildren();
+  if (!flags.length) {
+    $('simple-flags-empty').hidden = false;
+  } else {
+    $('simple-flags-empty').hidden = true;
+    for (const flag of flags) container.append(buildSimpleFlagItem(flag));
+  }
+
+  const escalation = $('simple-escalation');
+  const escalationList = $('simple-escalation-list');
+  escalationList.replaceChildren();
+  if (report.escalation_required) {
+    escalation.hidden = false;
+    const multi = flags.some((flag) => flag.id === 'ESCALATION_MULTI_MAJOR');
+    $('simple-escalation-summary').textContent = multi
+      ? `${major} major deviations were flagged across ${categoriesCount} reference categories and an aggregate ESCALATION_MULTI_MAJOR flag was added. Attorney review is recommended before signing.`
+      : `${major} major deviation${major === 1 ? '' : 's'} flagged. Attorney review is recommended before signing.`;
+    for (const flag of flags) {
+      if (!(flag.severity === 'major' || flag.escalation_recommended || flag.id === 'ESCALATION_MULTI_MAJOR')) {
+        continue;
+      }
+      const item = document.createElement('li');
+      const where = flag.clause_ref || 'General';
+      const category = flag.reference_category ? ` [${flag.reference_category}]` : '';
+      item.textContent = `${where}${category} — ${flag.summary || ''}`;
+      escalationList.append(item);
+    }
+  } else {
+    escalation.hidden = true;
+    $('simple-escalation-summary').textContent = '';
+  }
+
+  const redline = typeof report.redline_draft === 'string' && report.redline_draft ? report.redline_draft : null;
+  if (redline) {
+    $('simple-redline').hidden = false;
+    $('simple-redline-empty').hidden = true;
+    $('simple-redline-text').textContent = redline;
+  } else {
+    $('simple-redline').hidden = true;
+    $('simple-redline-empty').hidden = false;
+  }
+  $('btn-simple-stamp-export').textContent = 'Stamp & Export';
+  $('btn-simple-stamp-export').disabled = false;
+}
+
+function renderSimpleStampIdentityGate() {
+  const gate = $('simple-stamp-gate');
+  const hint = $('simple-stamp-gate-hint');
+  const note = $('simple-stamp-identity-note');
+  const identityLine = $('simple-stamp-identity');
+  const button = $('btn-simple-stamp');
+  if (!gate || !button) return;
+  const identity = loadStoredIdentity();
+  const stamped = Boolean(state.simpleReview.stamped);
+  const gateText = 'Final Stamp requires a persistent identity. Generate one in Developer Tools → Keys first.';
+  gate.textContent = gateText;
+
+  if (!identity) {
+    gate.hidden = false;
+    hint.hidden = false;
+    note.className = 'hint';
+    note.textContent = '';
+    identityLine.hidden = true;
+    identityLine.textContent = '';
+    button.disabled = true;
+    button.textContent = 'Generate Final Stamp';
+    return;
+  }
+
+  gate.hidden = true;
+  hint.hidden = true;
+  note.className = 'hint';
+  note.textContent = stamped
+    ? 'Final Stamp created. The stamped final text is locked below so final_text_sha256 stays verifiable.'
+    : 'Final Stamp signs the lineage record with your persistent Ed25519 identity (ptl.identity.v1) and anchors the final contract text digest with OpenTimestamps.';
+  identityLine.hidden = false;
+  identityLine.className = 'hint legal-stamp-identity mono break';
+  identityLine.textContent = `Persistent public key: ${identity.publicKey}`;
+  button.disabled = stamped;
+  button.textContent = 'Generate Final Stamp';
+}
+
+async function updateSimpleFinalTextHash() {
+  const review = state.simpleReview.review;
+  if (!review) return;
+  const text = $('simple-final-text').value;
+  const sha = await legalSha256Text(text);
+  if (state.simpleReview.review !== review) return;
+  if ($('simple-final-text').value !== text) return;
+  $('simple-final-text-hash').textContent = state.simpleReview.stamped
+    ? `Final text SHA-256: ${sha} (stamped final text — locked)`
+    : `Final text SHA-256: ${sha} (recomputed when you generate the stamp)`;
+}
+
+function renderSimpleStamped() {
+  const stamped = state.simpleReview.stamped;
+  const review = state.simpleReview.review;
+  if (!stamped || !review) return;
+  const bundle = stamped.bundle;
+  const otsPending = bundle.ots_status === 'pending';
+  setChip(
+    $('simple-stamped-chip'),
+    otsPending ? 'verified' : 'mock',
+    otsPending ? 'Stamped · OTS pending' : 'Stamped · mock OTS'
+  );
+  $('simple-stamped-hash').textContent = bundle.final_stamped_hash || '—';
+  $('simple-stamped-text-hash').textContent = bundle.final_text_sha256 || '—';
+  $('simple-stamped-report-hash').textContent = bundle.review_report_hash || '—';
+  $('simple-stamped-baseline-hash').textContent = bundle.baseline_hash || '—';
+  $('simple-stamped-reference').textContent =
+    `${stamped.referenceTitle || review.referenceTitle} · v${bundle.reference_version || review.referenceVersion}`;
+  $('simple-stamped-signature').textContent = bundle.final_signature || '—';
+  $('simple-stamped-pubkey').textContent = bundle.public_key || '—';
+  $('simple-stamped-ots').textContent = bundle.ots_ref || '—';
+  $('simple-stamped-at').textContent = `${fmtDate(bundle.stamped_at)} (${bundle.stamped_at})`;
+  $('simple-stamped-lineage-note').textContent =
+    'Saved to My Bouts as a past review. The Final Stamp Bundle download includes the signed bundle (.json), the OpenTimestamps proof (.ots) when available, and this report (PDF).';
+  $('simple-stamped-disclaimer').textContent = `${LEGAL_REVIEW_DISCLAIMER} ${FINAL_STAMP_DISCLAIMER}`;
+  $('simple-stamped').hidden = false;
+}
+
+function renderSimpleScreen3() {
+  const review = state.simpleReview.review;
+  if (!review) {
+    $('simple-screen-3').hidden = true;
+    return;
+  }
+  const stamped = state.simpleReview.stamped;
+  clearSimpleStampError();
+  const area = $('simple-final-text');
+  if (typeof review.finalTextDraft !== 'string') {
+    review.finalTextDraft =
+      typeof review.finalText === 'string' ? review.finalText : review.reviewedText;
+  }
+  if (area.value !== review.finalTextDraft) area.value = review.finalTextDraft;
+  area.disabled = Boolean(stamped);
+  setChip($('simple-stamp-chip'), stamped ? 'verified' : 'none', stamped ? 'Stamped' : 'Not stamped');
+  renderSimpleStampIdentityGate();
+  void updateSimpleFinalTextHash();
+  if (stamped) renderSimpleStamped();
+  else $('simple-stamped').hidden = true;
+}
+
+function showSimpleScreen(screen, { scroll = true } = {}) {
+  state.simpleReview.screen = screen;
+  $('simple-screen-1').hidden = screen !== 'intake';
+  $('simple-screen-2').hidden = screen !== 'report';
+  $('simple-screen-3').hidden = screen !== 'stamp';
+  if (screen === 'report') renderSimpleScreen2();
+  if (screen === 'stamp') renderSimpleScreen3();
+  if (scroll && state.uiMode === 'simple' && state.activeTab === 'legal') {
+    $('panel-legal').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function renderSimpleCurrentScreen() {
+  const screen = state.simpleReview.screen || 'intake';
+  if (screen === 'report' && state.simpleReview.review) renderSimpleScreen2();
+  else if (screen === 'stamp' && state.simpleReview.review) renderSimpleScreen3();
+  else {
+    $('simple-screen-1').hidden = false;
+    $('simple-screen-2').hidden = true;
+    $('simple-screen-3').hidden = true;
+  }
+}
+
+function renderSimpleReviews() {
+  const list = $('simple-reviews-list');
+  if (!list) return;
+  const history = Array.isArray(state.simpleReview.history) ? state.simpleReview.history : [];
+  $('simple-reviews-count').textContent = `${history.length} review${history.length === 1 ? '' : 's'}`;
+  $('simple-reviews-empty').hidden = history.length > 0;
+  list.replaceChildren();
+  for (const record of history) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'simple-review-row';
+    row.dataset.simpleReviewId = record.id;
+
+    const body = document.createElement('span');
+    body.className = 'simple-review-row-body';
+    const title = document.createElement('span');
+    title.className = 'simple-review-title';
+    title.textContent = record.title || simpleReviewTitle(record.reviewedText, record.intakeFilename);
+    const report = record.review_report || {};
+    const flagCount = Array.isArray(report.flags) ? report.flags.length : 0;
+    const meta = document.createElement('span');
+    meta.className = 'simple-review-meta';
+    meta.textContent =
+      `${fmtDate(record.updated_at || record.created_at)} · ${flagCount} flag${flagCount === 1 ? '' : 's'} · ` +
+      `${report.escalation_required ? 'escalation recommended' : 'no escalation'}`;
+    body.append(title, meta);
+
+    const stamped = Boolean(record.stamped?.bundle);
+    const badge = document.createElement('span');
+    badge.className = `simple-review-badge${stamped ? '' : ' is-pending'}`;
+    badge.textContent = stamped ? SIMPLE_STAMPED_BADGE : SIMPLE_UNSTAMPED_BADGE;
+    row.append(body, badge);
+    list.append(row);
+  }
+}
+
+function openSimpleReviewFromHistory(record) {
+  const review = reviewFromSimpleRecord(record);
+  state.simpleReview.review = review;
+  state.simpleReview.stamped = stampedFromSimpleRecord(record, review);
+  showSimpleScreen('report', { scroll: false });
+  if (state.activeTab !== 'legal') selectTab('legal');
+  else renderSimpleScreen2();
+  $('panel-legal').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function runSimpleReviewFlow() {
+  clearSimpleError();
+  const library = await loadLegalReferenceLibrary();
+  if (!library) {
+    showSimpleError('Reference library is not available. Reload the page and try again.');
+    return;
+  }
+  const templates = simpleComparisonTemplates(library);
+  if (!templates.length) {
+    showSimpleError('Reference library has no comparable categories. Reload the page and try again.');
+    return;
+  }
+
+  const legalText = $('simple-contract-text').value;
+  const baselineTerms = $('simple-baseline-text').value.trim();
+  if (!legalText.trim()) {
+    showSimpleError('Paste contract text or load a .txt / .md file before running the review.');
+    $('simple-contract-text').focus();
+    return;
+  }
+  if (!baselineTerms) {
+    showSimpleError('Write what you agreed to before running the review. It is stored and hashed as an audit record.');
+    $('simple-baseline-text').focus();
+    return;
+  }
+  if (legalByteLength(legalText) > MAX_LEGAL_TEXT_BYTES) {
+    showSimpleError(`The contract text exceeds the ${MAX_LEGAL_TEXT_BYTES}-byte limit. Shorten it or split it and try again.`);
+    return;
+  }
+  if (legalByteLength(baselineTerms) > MAX_BASELINE_BYTES) {
+    showSimpleError(`The audit record exceeds the ${MAX_BASELINE_BYTES}-byte limit. Shorten it and try again.`);
+    return;
+  }
+
+  const baselineHash = await computeBaselineHash(baselineTerms);
+  const runId = (state.simpleReview.runId || 0) + 1;
+  state.simpleReview.runId = runId;
+  const button = $('btn-simple-review');
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = `Reviewing ${templates.length} reference categories…`;
+
+  try {
+    const results = await Promise.all(
+      templates.map(async (template) => {
+        let response;
+        try {
+          response = await fetch('/api/legal-review', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              baselineTerms,
+              baselineHash,
+              legalText,
+              referenceId: template.id,
+              mode: 'heuristic'
+            })
+          });
+        } catch (err) {
+          throw new Error(`Could not reach the local review service: ${err.message}`);
+        }
+        let data = null;
+        try {
+          data = await response.json();
+        } catch {
+          /* handled below */
+        }
+        if (!response.ok) {
+          throw new Error(data?.error || `Review service returned HTTP ${response.status}`);
+        }
+        if (!data || !data.review_report || typeof data.report_hash !== 'string') {
+          throw new Error('Review service returned an unexpected response.');
+        }
+        return {
+          reference_id: template.id,
+          review_report: data.review_report,
+          report_hash: data.report_hash,
+          warning: typeof data.warning === 'string' ? data.warning : ''
+        };
+      })
+    );
+    if (state.simpleReview.runId !== runId) return;
+
+    const aggregate = await aggregateSimpleReviews(library, results);
+    const intakeDocSha256 = await legalSha256Text(legalText);
+    const proposedRedlineHash = aggregate.review_report.redline_draft
+      ? await computeProposedRedlineHash(aggregate.review_report.redline_draft)
+      : null;
+    if (state.simpleReview.runId !== runId) return;
+
+    const warnings = [...new Set(results.map((item) => item.warning).filter(Boolean))].join(' ');
+    const review = {
+      uiMode: 'simple',
+      mode: 'heuristic',
+      requestedMode: 'heuristic',
+      warning: warnings,
+      timing_ms: null,
+      review_report: aggregate.review_report,
+      report_hash: aggregate.report_hash,
+      baselineTerms,
+      baselineHash,
+      reviewedText: legalText,
+      referenceId: SIMPLE_REFERENCE_SCOPE,
+      referenceVersion: library.version || REFERENCE_VERSION,
+      referenceTitle: `All ${templates.length} reference categories`,
+      template: null,
+      selectedBoutId: '',
+      intakeDocSha256,
+      proposedRedlineHash,
+      redlineAccepted: false,
+      redlineStageLogged: false,
+      chainKey: intakeDocSha256,
+      chainKeyIsBout: false,
+      chain: [],
+      intakeSource: state.simpleReview.intakeSource || 'paste',
+      intakeFilename: state.simpleReview.intakeFilename || null,
+      createdAt: new Date().toISOString(),
+      finalText: undefined,
+      finalTextDraft: undefined
+    };
+    logLegalStage('CLAUSE_REVIEWED', aggregate.report_hash, intakeDocSha256, review);
+
+    state.simpleReview.review = review;
+    state.simpleReview.stamped = null;
+    const record = simpleReviewRecord(review, null);
+    state.simpleReview.history = upsertSimpleReview(state.simpleReview.history, record);
+    persistSimpleReviews();
+    renderSimpleReviews();
+    setChip($('simple-stage-chip'), 'verified', 'Reviewed');
+    showSimpleScreen('report');
+    toast(`Review complete — ${templates.length} reference categories compared`);
+  } catch (err) {
+    showSimpleError(err.message || 'Could not run the review');
+    toast(err.message || 'Could not run the review', true);
+  } finally {
+    if (state.simpleReview.runId === runId) {
+      button.disabled = false;
+      button.textContent = original;
+    }
+  }
+}
+
+$('simple-review-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  void runSimpleReviewFlow();
+});
+
+$('btn-simple-clear').addEventListener('click', () => {
+  clearSimpleIntake();
+  toast('Review form cleared');
+});
+
+$('simple-contract-text').addEventListener('input', () => {
+  updateSimpleCounts();
+  clearSimpleError();
+});
+
+$('simple-baseline-text').addEventListener('input', () => {
+  updateSimpleCounts();
+  clearSimpleError();
+});
+
+$('btn-simple-load-file').addEventListener('click', () => $('simple-contract-file').click());
+
+$('simple-contract-file').addEventListener('change', async () => {
+  const input = $('simple-contract-file');
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  clearSimpleError();
+  if (!/\.(txt|md|markdown)$/i.test(file.name) && !/^(text\/|.*markdown)/i.test(file.type || '')) {
+    showSimpleError('Only .txt and .md files can be loaded. PDF text extraction is not supported — paste the text instead.');
+    return;
+  }
+  if (file.size > MAX_LEGAL_TEXT_BYTES) {
+    showSimpleError(`The file exceeds the ${MAX_LEGAL_TEXT_BYTES}-byte contract text limit.`);
+    return;
+  }
+  try {
+    const text = await file.text();
+    if (legalByteLength(text) > MAX_LEGAL_TEXT_BYTES) {
+      showSimpleError(`The file exceeds the ${MAX_LEGAL_TEXT_BYTES}-byte contract text limit.`);
+      return;
+    }
+    $('simple-contract-text').value = text;
+    state.simpleReview.intakeSource = 'text-file';
+    state.simpleReview.intakeFilename = file.name.slice(0, 255);
+    updateSimpleCounts();
+    toast(`Contract text loaded from ${file.name}`);
+  } catch (err) {
+    showSimpleError(`Could not read ${file.name}: ${err.message || 'unknown error'}`);
+  }
+});
+
+$('btn-simple-stamp-export').addEventListener('click', () => {
+  const review = state.simpleReview.review;
+  if (!review) return;
+  if (!state.simpleReview.stamped && typeof review.finalTextDraft !== 'string') {
+    review.finalTextDraft =
+      typeof review.finalText === 'string' ? review.finalText : review.reviewedText;
+  }
+  showSimpleScreen('stamp');
+});
+
+$('btn-simple-new-review').addEventListener('click', () => {
+  showSimpleScreen('intake');
+  $('simple-contract-text').focus();
+});
+
+$('btn-simple-back-report').addEventListener('click', () => {
+  showSimpleScreen('report');
+});
+
+$('btn-simple-stamp').addEventListener('click', () => {
+  const review = state.simpleReview.review;
+  if (!review || state.simpleReview.stamped) return;
+  const finalText = $('simple-final-text').value;
+  if (!finalText.trim()) {
+    showSimpleStampError('Final contract text cannot be empty.');
+    $('simple-final-text').focus();
+    return;
+  }
+  if (legalByteLength(finalText) > MAX_LEGAL_TEXT_BYTES) {
+    showSimpleStampError(`The final contract text exceeds the ${MAX_LEGAL_TEXT_BYTES}-byte limit. Shorten it and try again.`);
+    return;
+  }
+  review.finalText = finalText;
+  review.finalTextDraft = finalText;
+  // Simple mode never accepts the redline draft into the Final Stamp.
+  review.redlineAccepted = false;
+  void createFinalStamp(review);
+});
+
+$('simple-final-text').addEventListener('input', () => {
+  const review = state.simpleReview.review;
+  if (!review || state.simpleReview.stamped) return;
+  review.finalTextDraft = $('simple-final-text').value;
+  clearSimpleStampError();
+  void updateSimpleFinalTextHash();
+});
+
+$('simple-reviews-list').addEventListener('click', (event) => {
+  const row = event.target.closest('[data-simple-review-id]');
+  if (!row) return;
+  const record = state.simpleReview.history.find((item) => item.id === row.dataset.simpleReviewId);
+  if (!record) return;
+  openSimpleReviewFromHistory(record);
+});
+
+$('btn-simple-download-report').addEventListener('click', () => {
+  const review = state.simpleReview.review;
+  if (!review) return;
+  const exported = {
+    format: 'ptl-legal-review-export-v1',
+    exported_at: new Date().toISOString(),
+    ui_mode: 'simple',
+    mode: review.mode,
+    baseline_hash: review.baselineHash,
+    baseline_terms: review.baselineTerms,
+    reference_id: review.referenceId,
+    reference_version: review.referenceVersion,
+    compared_reference_ids: review.review_report?.compared_reference_ids || [],
+    review_report: review.review_report,
+    review_report_hash: review.report_hash,
+    redline_accepted: false,
+    disclaimer: LEGAL_REVIEW_DISCLAIMER
+  };
+  const filename = `ptl-legal-review-all-categories-${review.report_hash.slice(0, 12)}.json`;
+  downloadFile(filename, JSON.stringify(exported, null, 2) + '\n', 'application/json');
+  toast('Review report downloaded');
+});
+
+$('btn-simple-download-stamp').addEventListener('click', () => {
+  const stamped = state.simpleReview.stamped;
+  const review = state.simpleReview.review;
+  if (!stamped || !review) return;
+  const shortId = String(stamped.bundle.bout_id || stamped.bundle.final_stamped_hash || 'final').slice(0, 12);
+  const base = `ptl-final-stamp-${shortId}`;
+  downloadFile(`${base}.json`, JSON.stringify(stamped.bundle, null, 2) + '\n', 'application/json');
+  const extras = ['JSON'];
+  if (stamped.bundle.ots_status === 'pending' && stamped.bundle.ots_base64) {
+    downloadFile(`${base}.ots`, base64ToBytes(stamped.bundle.ots_base64), 'application/vnd.opentimestamps.v1');
+    extras.push('OTS proof');
+  }
+  try {
+    const pdfBytes = buildSimpleReportPdf(simpleReviewRecord(review, stamped));
+    downloadFile(`${base}-report.pdf`, pdfBytes, 'application/pdf');
+    extras.push('report PDF');
+  } catch {
+    /* PDF is best-effort; the JSON bundle still downloads. */
+  }
+  toast(`Final Stamp Bundle downloaded (${extras.join(' + ')})`);
+});
+
 /* Legal Diff (v0.2) ----------------------------------------------------- */
 
 function legalByteLength(text) {
@@ -3117,6 +3960,11 @@ function setupLegalDisclaimer() {
   $('legal-stamped-disclaimer').textContent = `${LEGAL_REVIEW_DISCLAIMER} ${FINAL_STAMP_DISCLAIMER}`;
   $('addendum-disclaimer').textContent = `${LEGAL_REVIEW_DISCLAIMER} ${FINAL_STAMP_DISCLAIMER}`;
   $('legal-report-warning').hidden = true;
+
+  $('simple-disclaimer-top').textContent = LEGAL_REVIEW_DISCLAIMER;
+  $('simple-report-disclaimer').textContent = LEGAL_REVIEW_DISCLAIMER;
+  $('simple-stamp-disclaimer').textContent = `${LEGAL_REVIEW_DISCLAIMER} ${FINAL_STAMP_DISCLAIMER}`;
+  $('simple-stamped-disclaimer').textContent = `${LEGAL_REVIEW_DISCLAIMER} ${FINAL_STAMP_DISCLAIMER}`;
 }
 
 function showLegalError(message) {
@@ -3176,21 +4024,27 @@ function renderLegalProviderStatus() {
 
 async function loadLegalReferenceLibrary() {
   if (state.legal.library) return state.legal.library;
-  try {
-    const response = await fetch('/js/legal-templates.json');
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const library = await response.json();
-    if (!library || !Array.isArray(library.templates)) throw new Error('malformed reference library');
-    state.legal.library = library;
-    populateLegalReferenceSelect(library);
-    renderLegalReferenceBox();
-    return library;
-  } catch (err) {
-    $('legal-reference-title').textContent = 'Reference library unavailable';
-    $('legal-reference-description').textContent =
-      `Could not load the reference library (${err.message || 'network error'}). Reload the page or check the server.`;
-    return null;
-  }
+  if (state.legal.libraryPromise) return state.legal.libraryPromise;
+  state.legal.libraryPromise = (async () => {
+    try {
+      const response = await fetch('/js/legal-templates.json');
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const library = await response.json();
+      if (!library || !Array.isArray(library.templates)) throw new Error('malformed reference library');
+      state.legal.library = library;
+      populateLegalReferenceSelect(library);
+      renderLegalReferenceBox();
+      return library;
+    } catch (err) {
+      $('legal-reference-title').textContent = 'Reference library unavailable';
+      $('legal-reference-description').textContent =
+        `Could not load the reference library (${err.message || 'network error'}). Reload the page or check the server.`;
+      return null;
+    } finally {
+      state.legal.libraryPromise = null;
+    }
+  })();
+  return state.legal.libraryPromise;
 }
 
 function populateLegalReferenceSelect(library) {
@@ -3346,7 +4200,7 @@ function clearLegalIntake() {
   updateLegalCounts();
 }
 
-function logLegalStage(stage, hash, chainKey) {
+function logLegalStage(stage, hash, chainKey, reviewRef = state.legal.review) {
   const chains = loadReviewChains();
   const existing = Array.isArray(chains[chainKey])
     ? chains[chainKey].filter((item) => item && typeof item === 'object')
@@ -3354,8 +4208,8 @@ function logLegalStage(stage, hash, chainKey) {
   const next = appendReviewStage(existing, { stage, at: new Date().toISOString(), hash });
   chains[chainKey] = next;
   saveReviewChains(chains);
-  if (state.legal.review && state.legal.review.chainKey === chainKey) {
-    state.legal.review.chain = next;
+  if (reviewRef && reviewRef.chainKey === chainKey) {
+    reviewRef.chain = next;
   }
   return next;
 }
@@ -3392,6 +4246,9 @@ function renderLegalStageLog() {
 }
 
 function buildFinalLegalText(review) {
+  // Simple mode prefills an editable final contract text; Advanced keeps the
+  // original reviewed text plus an optionally accepted redline.
+  if (typeof review.finalText === 'string') return review.finalText;
   const redline = review.review_report?.redline_draft;
   if (review.redlineAccepted === true && typeof redline === 'string' && redline) {
     return `${review.reviewedText}\n\nAccepted redline suggestions:\n${redline}\n`;
@@ -3713,17 +4570,24 @@ async function runLegalDiffFlow() {
   }
 }
 
-async function createFinalStamp() {
-  const review = state.legal.review;
+async function createFinalStamp(reviewRef = state.legal.review) {
+  const review = reviewRef;
   if (!review) return;
-  clearLegalStampError();
+  const isSimple = review === state.simpleReview.review;
+  const clearStampError = () => (isSimple ? clearSimpleStampError() : clearLegalStampError());
+  const showStampError = (message) =>
+    isSimple ? showSimpleStampError(message) : showLegalStampError(message);
+  const isStale = () =>
+    isSimple ? state.simpleReview.review !== review : state.legal.review !== review;
+
+  clearStampError();
   const identity = loadStoredIdentity();
   if (!identity) {
-    showLegalStampError('Final Stamp requires a persistent identity. Generate one in Developer Tools → Keys first.');
+    showStampError('Final Stamp requires a persistent identity. Generate one in Developer Tools → Keys first.');
     return;
   }
 
-  const button = $('btn-legal-stamp');
+  const button = isSimple ? $('btn-simple-stamp') : $('btn-legal-stamp');
   const original = button.textContent;
   button.disabled = true;
   button.textContent = 'Signing & timestamping…';
@@ -3734,7 +4598,8 @@ async function createFinalStamp() {
     const bout = review.selectedBoutId ? findSavedBout(review.selectedBoutId) : null;
     const boutId = bout ? bout.id : review.intakeDocSha256;
     const stampedAt = new Date().toISOString();
-    const redlineAccepted = review.redlineAccepted === true;
+    // Simple mode never accepts redline suggestions into the Final Stamp.
+    const redlineAccepted = isSimple ? false : review.redlineAccepted === true;
 
     // Best-effort OpenTimestamps anchor on the final contract text digest.
     let ots;
@@ -3765,7 +4630,7 @@ async function createFinalStamp() {
       };
     }
 
-    if (state.legal.review !== review) return;
+    if (isStale()) return;
 
     const signedPayload = {
       format: FINAL_STAMP_FORMAT,
@@ -3823,8 +4688,8 @@ async function createFinalStamp() {
       baselineHash: review.baselineHash,
       baselineOtsRef: null,
       intakeDocSha256: review.intakeDocSha256,
-      intakeFilename: state.legal.intakeFilename,
-      intakeSource: state.legal.intakeSource,
+      intakeFilename: isSimple ? review.intakeFilename : state.legal.intakeFilename,
+      intakeSource: isSimple ? review.intakeSource : state.legal.intakeSource,
       reviewReportHash: review.report_hash,
       referenceId: review.referenceId,
       referenceVersion: review.referenceVersion,
@@ -3847,10 +4712,44 @@ async function createFinalStamp() {
       }
     }
 
-    if (state.legal.review !== review) return;
-    const referenceTitle = review.template
-      ? `${review.template.category} (${review.referenceId})`
-      : review.referenceId;
+    if (isStale()) return;
+    const referenceTitle =
+      review.referenceTitle ||
+      (review.template ? `${review.template.category} (${review.referenceId})` : review.referenceId);
+
+    const stampToast = () =>
+      toast(
+        ots.otsStatus === 'pending'
+          ? 'Final Stamp created — signed, lineage saved, OpenTimestamps anchor requested'
+          : 'Final Stamp created — signed; OpenTimestamps anchor unavailable (mock reference recorded)',
+        ots.otsStatus !== 'pending'
+      );
+
+    if (isSimple) {
+      const stamped = {
+        bundle,
+        lineage,
+        chainKey: review.chainKey,
+        hasBout: false,
+        lineageSaved: false,
+        referenceTitle,
+        referenceLanguage: ''
+      };
+      review.finalText = finalText;
+      state.simpleReview.stamped = stamped;
+      logLegalStage('FINAL_STAMPED', finalStampedHash, review.chainKey, review);
+      const record = simpleReviewRecord(review, stamped);
+      state.simpleReview.history = upsertSimpleReview(state.simpleReview.history, record);
+      persistSimpleReviews();
+      renderSimpleReviews();
+      showSimpleScreen('stamp', { scroll: false });
+      renderSimpleStamped();
+      renderSimpleStampIdentityGate();
+      $('simple-stamped').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      stampToast();
+      return;
+    }
+
     state.legal.stamped = {
       bundle,
       lineage,
@@ -3868,18 +4767,22 @@ async function createFinalStamp() {
     await renderLegalStampStep();
     $('legal-stamped').hidden = false;
     $('legal-stamped').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    toast(
-      ots.otsStatus === 'pending'
-        ? 'Final Stamp created — signed, lineage saved, OpenTimestamps anchor requested'
-        : 'Final Stamp created — signed; OpenTimestamps anchor unavailable (mock reference recorded)',
-      ots.otsStatus !== 'pending'
-    );
+    stampToast();
   } catch (err) {
-    showLegalStampError(err.message || 'Could not create the Final Stamp');
+    showStampError(err.message || 'Could not create the Final Stamp');
     toast(err.message || 'Could not create the Final Stamp', true);
   } finally {
-    button.textContent = state.legal.stamped ? 'Final Stamp created' : original;
-    button.disabled = Boolean(state.legal.stamped) || !loadStoredIdentity();
+    if (isSimple) {
+      // In Simple mode the textarea edits can be in flight; keep "Generate
+      // Final Stamp" as the label, except while another simple stamp runs.
+      if (state.simpleReview.review === review) {
+        button.textContent = 'Generate Final Stamp';
+        button.disabled = Boolean(state.simpleReview.stamped) || !loadStoredIdentity();
+      }
+    } else {
+      button.textContent = state.legal.stamped ? 'Final Stamp created' : original;
+      button.disabled = Boolean(state.legal.stamped) || !loadStoredIdentity();
+    }
   }
 }
 
@@ -4107,8 +5010,13 @@ $('btn-print-addendum').addEventListener('click', () => {
 /* Init ------------------------------------------------------------------ */
 
 state.bouts = loadStoredBouts();
+state.simpleReview.history = loadStoredSimpleReviews();
+state.uiMode = parseStoredUiMode(localStorage.getItem(UI_MODE_STORAGE_KEY));
+state.activeTab = state.uiMode === 'advanced' ? 'simple' : 'legal';
 renderBouts();
-selectTab('simple');
+renderSimpleReviews();
+applyUiModeUi();
+selectTab(state.activeTab);
 selectDevTab('identity');
 updateVerifyFiles();
 resetContractReviewUi();
@@ -4116,6 +5024,7 @@ resetPinUi();
 setupLegalDisclaimer();
 renderLegalBoutOptions();
 updateLegalCounts();
+updateSimpleCounts();
 setLegalModeUi();
 void loadLegalReferenceLibrary();
 void loadLegalProviderHealth();

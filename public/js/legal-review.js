@@ -283,7 +283,7 @@ export function sanitizeFlag(raw, defaultImpact = 'mutual') {
   const severity = SEVERITIES.includes(raw.severity) ? raw.severity : 'minor';
   const partyImpact = PARTY_IMPACTS.includes(raw.party_impact) ? raw.party_impact : defaultImpact;
   const id = clip(raw.id, 80) || 'FLAG';
-  return {
+  const flag = {
     id,
     severity,
     party_impact: partyImpact,
@@ -294,6 +294,14 @@ export function sanitizeFlag(raw, defaultImpact = 'mutual') {
     asymmetry_flag: raw.asymmetry_flag === true,
     escalation_recommended: raw.escalation_recommended === true || severity === 'major'
   };
+  // Optional provenance for aggregated Simple-mode reviews (all 14 categories).
+  if (typeof raw.reference_id === 'string' && raw.reference_id.trim()) {
+    flag.reference_id = clip(raw.reference_id, 120);
+  }
+  if (typeof raw.reference_category === 'string' && raw.reference_category.trim()) {
+    flag.reference_category = clip(raw.reference_category, 120);
+  }
+  return flag;
 }
 
 /**
@@ -372,7 +380,7 @@ export function finalizeFlags(rawFlags, template = null) {
   return kept;
 }
 
-function buildRedlineDraft(flags) {
+export function buildRedlineDraft(flags) {
   const lines = [];
   for (const flag of flags) {
     if (lines.length >= MAX_REDLINES) break;

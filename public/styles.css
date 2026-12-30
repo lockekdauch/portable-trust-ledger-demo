@@ -2118,6 +2118,146 @@ summary:hover {
   display: none;
 }
 
+/* Simple / Advanced UI modes (v0.2) ------------------------------------ */
+
+.ui-mode-simple .mode-advanced-only,
+.ui-mode-advanced .mode-simple-only {
+  display: none !important;
+}
+
+.header-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.ui-mode-toggle {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.ui-mode-toggle button {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.ui-mode-toggle button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.ui-mode-toggle button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.simple-escalation {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 9%, var(--surface));
+}
+
+.simple-escalation h3 {
+  color: var(--bad);
+  font-size: 18px;
+}
+
+.simple-escalation-list {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 8px;
+  padding-left: 20px;
+}
+
+.simple-escalation-list li {
+  line-height: 1.45;
+}
+
+.simple-reviews-list {
+  display: grid;
+  gap: 10px;
+}
+
+.simple-review-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  text-align: left;
+  cursor: pointer;
+}
+
+.simple-review-row:hover {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+
+.simple-review-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.simple-review-row-body {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.simple-review-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.simple-review-meta {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.simple-review-badge {
+  border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--line));
+  border-radius: 999px;
+  padding: 3px 10px;
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.simple-review-badge.is-pending {
+  border-color: color-mix(in srgb, var(--mock) 45%, var(--line));
+  background: var(--mock-bg);
+  color: var(--mock);
+}
+
+#simple-final-text {
+  min-height: 220px;
+}
+
+@media (max-width: 720px) {
+  .header-controls {
+    align-items: flex-start;
+  }
+}
+
 @media print {
   @page {
     margin: 0.6in;

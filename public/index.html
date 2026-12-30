@@ -19,9 +19,15 @@
           <p class="tagline">Tamper-evident bout contracts, a local bout dashboard, and Legal Diff reference comparison with Final Stamp lineage.</p>
         </div>
       </div>
-      <div class="header-badges" aria-label="Properties">
-        <span class="badge">No database</span>
-        <span class="badge">Names stay private</span>
+      <div class="header-controls">
+        <div class="ui-mode-toggle" role="group" aria-label="Interface mode">
+          <button type="button" id="ui-mode-simple" data-ui-mode="simple" aria-pressed="true">Simple</button>
+          <button type="button" id="ui-mode-advanced" data-ui-mode="advanced" aria-pressed="false">Advanced</button>
+        </div>
+        <div class="header-badges" aria-label="Properties">
+          <span class="badge">No database</span>
+          <span class="badge">Names stay private</span>
+        </div>
       </div>
     </div>
   </header>
@@ -360,6 +366,22 @@
 
     <!-- My Bouts (Contract Dashboard) ---------------------------------------->
     <section role="tabpanel" id="panel-bouts" aria-labelledby="tab-bouts" tabindex="0" hidden>
+      <div class="mode-simple-only" id="bouts-simple-view">
+        <div class="panel-head">
+          <h2>My Bouts</h2>
+          <p>Past contract reviews saved in this browser only — no server database. Click a review to open its report.</p>
+        </div>
+        <article class="card bouts-card">
+          <div class="card-head">
+            <h3>Past reviews</h3>
+            <span class="chip chip-none" id="simple-reviews-count">0 reviews</span>
+          </div>
+          <div class="simple-reviews-list" id="simple-reviews-list"></div>
+          <p class="bouts-empty muted" id="simple-reviews-empty">No reviews yet. Open <strong>Review Contract</strong> to compare a contract against the 14 reference categories.</p>
+        </article>
+      </div>
+
+      <div class="mode-advanced-only" id="bouts-advanced-view">
       <div class="panel-head">
         <h2>My Bouts</h2>
         <p>A local contract dashboard for pilot bouts. Save a contract from Create Contract, track it from DRAFTED to SETTLED, and reopen it in Verify with one click.</p>
@@ -418,6 +440,7 @@
 
         <p class="bouts-empty muted" id="bouts-empty">No saved bouts yet. Create a contract in <strong>Create Contract</strong> and click <strong>Save to My Bouts</strong>.</p>
       </article>
+      </div>
     </section>
 
     <!-- Review & Verify ------------------------------------------------------>
@@ -850,6 +873,151 @@
 
     <!-- Legal Diff (v0.2) ---------------------------------------------------->
     <section role="tabpanel" id="panel-legal" aria-labelledby="tab-legal" tabindex="0" hidden>
+      <!-- Simple mode: Review Contract · 3 screens ------------------------------>
+      <div class="mode-simple-only" id="legal-simple-view">
+        <div class="card note-card legal-disclaimer-card simple-top-disclaimer">
+          <p><strong>Not legal advice.</strong> <span id="simple-disclaimer-top"></span></p>
+        </div>
+
+        <div class="panel-head">
+          <h2>Review Contract</h2>
+          <p>Compare your contract against all 14 MMA reference categories, read plain-language flags, and attach a Final Stamp. This is a <strong>reference comparison</strong> — not legal advice, not a compliance check, and not a substitute for licensed counsel.</p>
+        </div>
+
+        <section id="simple-screen-1" aria-label="Review contract">
+          <form id="simple-review-form" class="card form-card" autocomplete="off" novalidate>
+            <div class="card-head">
+              <h3>1 · Review a contract</h3>
+              <span class="chip chip-none" id="simple-stage-chip">Not reviewed</span>
+            </div>
+
+            <label class="field">
+              <span>Your contract</span>
+              <textarea id="simple-contract-text" rows="10" placeholder="Paste your contract text here, or load a .txt / .md file."></textarea>
+            </label>
+            <div class="btn-row legal-intake-tools">
+              <input type="file" id="simple-contract-file" accept=".txt,.md,text/plain,text/markdown" hidden>
+              <button type="button" class="btn small" id="btn-simple-load-file">Load .txt / .md file</button>
+              <span class="hint legal-count" id="simple-contract-count">0 / 204800 bytes</span>
+            </div>
+
+            <label class="field">
+              <span>What you agreed to <em>(audit record — stored and hashed for reference. Not compared against the contract.)</em></span>
+              <textarea id="simple-baseline-text" rows="3" placeholder="Write what you understood the deal to be. This text is stored and hashed as baseline_hash for the audit trail; it is not compared against the contract."></textarea>
+            </label>
+            <p class="hint">Auto-compares against all <strong>14 reference categories</strong> using deterministic, offline heuristic rules. Four flag-only categories — liability waivers, arbitration, venue / jurisdiction, and medical clearance — cannot be compared against a reference; consult licensed counsel. PDF text extraction is not supported (paste or .txt / .md only). <span id="simple-baseline-count"></span></p>
+
+            <div class="btn-row">
+              <button type="submit" class="btn primary" id="btn-simple-review">Review</button>
+              <button type="button" class="btn" id="btn-simple-clear">Clear</button>
+            </div>
+            <p class="hint bad-text" id="simple-error" hidden></p>
+          </form>
+        </section>
+
+        <section id="simple-screen-2" aria-label="Review report" hidden>
+          <div class="card legal-escalation simple-escalation" id="simple-escalation" hidden>
+            <h3>Escalation recommended — talk to a licensed attorney before signing</h3>
+            <p id="simple-escalation-summary"></p>
+            <ul class="simple-escalation-list" id="simple-escalation-list"></ul>
+            <p class="hint">This is reference guidance, not legal advice.</p>
+          </div>
+
+          <article class="card result-card" id="simple-report-card">
+            <div class="card-head">
+              <h3>2 · Review report</h3>
+              <div class="legal-chip-row">
+                <span class="chip chip-none" id="simple-report-mode-chip">Heuristic · all 14 categories</span>
+                <span class="chip chip-none" id="simple-report-escalation-chip">—</span>
+              </div>
+            </div>
+
+            <p class="legal-disclaimer" id="simple-report-disclaimer"></p>
+
+            <dl class="meta">
+              <div><dt>Reference</dt><dd id="simple-report-reference">—</dd></div>
+              <div><dt>Baseline hash</dt><dd id="simple-report-baseline-hash" class="mono break">—</dd></div>
+              <div><dt>Review report hash</dt><dd id="simple-report-hash" class="mono break">—</dd></div>
+              <div><dt>Flags</dt><dd id="simple-report-flag-summary">—</dd></div>
+            </dl>
+
+            <div class="legal-flags" id="simple-flags"></div>
+            <p class="hint" id="simple-flags-empty" hidden>No deviations from the 14 reference categories were flagged by the deterministic rules. This is not a legal clearance or compliance check.</p>
+
+            <div class="legal-redline" id="simple-redline" hidden>
+              <h4>Draft redline <em>(text only — not accepted in Simple mode)</em></h4>
+              <pre class="legal-redline-text" id="simple-redline-text"></pre>
+              <p class="hint">Simple mode does not accept redline suggestions: the Final Stamp records <code>redline_accepted=false</code> and no redline text is appended to the final contract text.</p>
+            </div>
+            <div class="legal-redline" id="simple-redline-empty" hidden>
+              <h4>Draft redline</h4>
+              <p class="hint">No redline suggestions were generated for this comparison.</p>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn primary" id="btn-simple-stamp-export">Stamp &amp; Export</button>
+              <button type="button" class="btn" id="btn-simple-new-review">New review</button>
+              <button type="button" class="btn" id="btn-simple-download-report">Download Review Report (.json)</button>
+            </div>
+          </article>
+        </section>
+
+        <section id="simple-screen-3" aria-label="Final Stamp" hidden>
+          <div class="card note-card legal-disclaimer-card">
+            <p><strong>Not legal advice.</strong> <span id="simple-stamp-disclaimer"></span></p>
+          </div>
+
+          <article class="card result-card" id="simple-stamp-card">
+            <div class="card-head">
+              <h3>3 · Final Stamp</h3>
+              <span class="chip chip-none" id="simple-stamp-chip">Not stamped</span>
+            </div>
+            <p class="hint bad-text" id="simple-stamp-gate" hidden>Final Stamp requires a persistent identity. Generate one in Developer Tools → Keys first.</p>
+            <p class="hint" id="simple-stamp-gate-hint" hidden>Developer Tools → Keys is available in Advanced mode (use the Simple | Advanced toggle above).</p>
+            <p class="hint" id="simple-stamp-identity-note"></p>
+            <p class="hint legal-stamp-identity" id="simple-stamp-identity" hidden></p>
+
+            <label class="field">
+              <span>Final contract text <em>(prefilled from your contract — edit before generating the stamp if needed)</em></span>
+              <textarea id="simple-final-text" rows="12"></textarea>
+            </label>
+            <p class="hint" id="simple-final-text-hash"></p>
+            <p class="hint" id="simple-stamp-redline-note">Simple mode keeps <code>redline_accepted=false</code> in the signed payload and Final Stamp hash; redline drafts are not appended to the final contract text.</p>
+
+            <div class="btn-row">
+              <button type="button" class="btn primary" id="btn-simple-stamp">Generate Final Stamp</button>
+              <button type="button" class="btn" id="btn-simple-back-report">Back to report</button>
+            </div>
+            <p class="hint bad-text" id="simple-stamp-error" hidden></p>
+          </article>
+
+          <article class="card result-card legal-stamped-card" id="simple-stamped" hidden>
+            <div class="card-head">
+              <h3>Final Stamp bundle</h3>
+              <span class="chip chip-verified" id="simple-stamped-chip">Stamped</span>
+            </div>
+            <dl class="meta">
+              <div><dt>Final stamp hash</dt><dd id="simple-stamped-hash" class="mono break">—</dd></div>
+              <div><dt>Final text SHA-256</dt><dd id="simple-stamped-text-hash" class="mono break">—</dd></div>
+              <div><dt>Review report hash</dt><dd id="simple-stamped-report-hash" class="mono break">—</dd></div>
+              <div><dt>Baseline hash</dt><dd id="simple-stamped-baseline-hash" class="mono break">—</dd></div>
+              <div><dt>Reference</dt><dd id="simple-stamped-reference">—</dd></div>
+              <div><dt>Signature</dt><dd id="simple-stamped-signature" class="mono break">—</dd></div>
+              <div><dt>Public key</dt><dd id="simple-stamped-pubkey" class="mono break">—</dd></div>
+              <div><dt>OTS reference</dt><dd id="simple-stamped-ots" class="break">—</dd></div>
+              <div><dt>Stamped at</dt><dd id="simple-stamped-at">—</dd></div>
+            </dl>
+            <p class="hint" id="simple-stamped-lineage-note"></p>
+            <p class="legal-disclaimer" id="simple-stamped-disclaimer"></p>
+            <div class="btn-row">
+              <button type="button" class="btn primary" id="btn-simple-download-stamp">Download Final Stamp Bundle</button>
+            </div>
+          </article>
+        </section>
+      </div>
+
+      <!-- Advanced mode: full Legal Diff workflow ----------------------------->
+      <div class="mode-advanced-only" id="legal-advanced-view">
       <div class="panel-head">
         <h2>Legal Diff</h2>
         <p>Compare a contract against MMA reference language, review structural flags, draft a redline, and attach a Final Stamp to a local lineage record. This is a <strong>reference comparison</strong> — not legal advice, not a compliance check, and not a substitute for licensed counsel.</p>
@@ -1043,6 +1211,7 @@
           <button type="button" class="btn" id="btn-print-addendum">Print Final Stamp Addendum</button>
         </div>
       </article>
+      </div>
     </section>
 
     <!-- Developer Tools ------------------------------------------------------>
