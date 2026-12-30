@@ -238,7 +238,8 @@ function maxRadiusMiles(text) {
 }
 
 function guaranteedBoutsIn(text) {
-  const value = String(text ?? '');
+  // Normalise parenthetical numerals used in legal drafting ("three (3) bouts").
+  const value = String(text ?? '').replace(/\(\s*(\d+)\s*\)/g, ' $1 ');
   const explicit = [];
   for (const match of value.matchAll(
     /(?:not fewer than|no fewer than|at least|minimum of|minimum|guarantee[sd]?(?:\s+of)?|offering[^.\n]{0,40}?)\s*(\d+)\s+(?:professional\s+)?(?:mma\s+)?bouts?\b/gi
@@ -677,7 +678,7 @@ const HEURISTIC_RULES = {
         })
       );
     }
-    if (!/\b(?:postpone|postponement|reschedul|without penalty|no penalty|not be deemed a breach|medically suspended)\b/i.test(text)) {
+    if (!/\b(?:postpon\w*|reschedul\w*|without penalty|no penalty|not be deemed a breach|medically suspended)\b/i.test(text)) {
       flags.push(
         flag({
           id: 'NO_MEDICAL_SUSPENSION_PROTECTION',
@@ -703,7 +704,7 @@ const HEURISTIC_RULES = {
     }
     const flags = [];
     const text = joinClauses(clauses, /opponent|matchmak|bout offer|match(?:ing)? fighter/i);
-    const hasApproval = /fighter(?:'s)?\s+(?:prior\s+)?(?:written\s+)?(?:approval|consent)|(?:approval|consent)\s+of\s+(?:the\s+)?fighter/i.test(text);
+    const hasApproval = /fighter(?:'s)?\s+(?:prior\s+)?(?:written\s+)?(?:approval|consent)|(?:approval|consent)\s+of\s+(?:the\s+)?fighter|fighter[^.]{0,80}\b(?:approval|consent)\b/i.test(text);
     if (!hasApproval) {
       const unilateral = /unilateral|sole (?:and absolute )?discretion|without (?:fighter(?:'s)?\s+)?(?:approval|consent)/i.test(text);
       if (unilateral) {
@@ -887,7 +888,7 @@ const HEURISTIC_RULES = {
     }
     const flags = [];
     const text = joinClauses(clauses, /\b(?:ppv|pay[- ]per[- ]view|revenue|royalt|gate|broadcast|distribution|streaming)\b/i);
-    if (!/(?:revenue|pool|proceeds)[^.]{0,120}(?:means|defined as|calculated as|consists of|equal to)|(?:gross|net) revenue/i.test(text)) {
+    if (!/(?:revenue|pool|proceeds)[^.]{0,120}(?:means|defined as|calculated as|consists of|equal to)|(?:gross|net)\s+(?:[\w-]+\s+){0,4}revenues?\b/i.test(text)) {
       flags.push(
         flag({
           id: 'NO_REVENUE_DEFINITION',
@@ -988,7 +989,7 @@ const HEURISTIC_RULES = {
         })
       );
     }
-    if (!/\b(?:conflict|competing|exclusive|personal sponsor)\b/i.test(text)) {
+    if (!/\b(?:conflict\w*|compet\w*|exclusive|personal sponsor)\b/i.test(text)) {
       flags.push(
         flag({
           id: 'SPONSOR_CONFLICT',
@@ -1052,7 +1053,17 @@ const HEURISTIC_RULES = {
       ];
     }
     const text = joinClauses(clauses, /\b(?:assign(?:ment)?|transfer|successor|affiliate|sublicense)\b/i);
-    const withoutConsent = /assign(?:ment)?[^.]{0,100}without (?:the )?(?:fighter(?:'s)? )?(?:prior )?(?:written )?consent|without (?:the )?(?:fighter(?:'s)? )?(?:prior )?(?:written )?consent[^.]{0,80}assign/i.test(text);
+    // A mutual clause ("Neither Party may assign ... without the written consent
+    // of the other Party") is not unilateral. Check each sentence on its own so
+    // a separate unilateral grant in another sentence is still flagged.
+    const withoutConsent = text.split(/(?<=[.!?])\s+/).some((sentence) => {
+      if (!/\bassign(?:ment)?\b/i.test(sentence)) return false;
+      const saysWithoutConsent =
+        /assign(?:ment)?[^.]{0,100}without (?:the )?(?:fighter(?:'s)? )?(?:prior )?(?:written )?consent/i.test(sentence) ||
+        /without (?:the )?(?:fighter(?:'s)? )?(?:prior )?(?:written )?consent[^.]{0,80}assign/i.test(sentence);
+      if (!saysWithoutConsent) return false;
+      return !(/\bneither party\b/i.test(sentence) && /\bother party\b/i.test(sentence));
+    });
     const soleDiscretion = /promoter[^.]{0,140}\b(?:may|can)\s+(?:freely\s+)?assign[^.]{0,80}(?:sole discretion|to any (?:third party|affiliate)|without restriction)/i.test(text);
     if (withoutConsent || soleDiscretion) {
       return [

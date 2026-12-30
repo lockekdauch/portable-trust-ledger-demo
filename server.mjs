@@ -455,7 +455,10 @@ const STATIC_PAGE_ROUTES = {
   '/': '/landing.html',
   '/landing.html': '/landing.html',
   '/app': '/index.html',
-  '/app/': '/index.html'
+  '/app/': '/index.html',
+  '/reference-contract': '/reference-contract.html',
+  '/reference-contract/': '/reference-contract.html',
+  '/reference-contract.html': '/reference-contract.html'
 };
 
 async function serveStatic(req, res, pathname) {

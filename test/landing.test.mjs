@@ -90,7 +90,7 @@ test('landing page carries the exact marketing copy, pricing, pilot block, CTA l
   assert.equal(normalize(disclaimerMatch[1]), LEGAL_REVIEW_DISCLAIMER);
 
   // Hero CTAs: "Try it now — free" (primary → /app), email pilot (secondary),
-  // sample report (tertiary), in that order.
+  // sample report (tertiary), reference contract (quaternary), in that order.
   const ctaRow = landingHtml.match(/<div class="landing-cta-row">([\s\S]*?)<\/div>/);
   assert.ok(ctaRow, 'hero CTA row exists');
   assert.match(
@@ -105,12 +105,20 @@ test('landing page carries the exact marketing copy, pricing, pilot block, CTA l
     ctaRow[1],
     /<a[^>]*href="\/sample-report\.pdf"[^>]*>\s*See a sample report\s*<\/a\s*>/
   );
+  assert.match(
+    ctaRow[1],
+    /<a[^>]*href="\/reference-contract\.html"[^>]*>\s*See the reference contract\s*<\/a\s*>/
+  );
   const tryIndex = ctaRow[1].indexOf('Try it now — free');
   const emailIndex = ctaRow[1].indexOf('Email to start a pilot');
   const sampleIndex = ctaRow[1].indexOf('See a sample report');
+  const referenceIndex = ctaRow[1].indexOf('See the reference contract');
   assert.ok(
-    tryIndex >= 0 && tryIndex < emailIndex && emailIndex < sampleIndex,
-    'hero CTA hierarchy should be Try it now → Email pilot → Sample report'
+    tryIndex >= 0 &&
+      tryIndex < emailIndex &&
+      emailIndex < sampleIndex &&
+      sampleIndex < referenceIndex,
+    'hero CTA hierarchy should be Try it now → Email pilot → Sample report → Reference contract'
   );
   // The header link also points into the app at /app.
   assert.match(landingHtml, /<a class="landing-header-link" href="\/app">Open the app<\/a>/);
@@ -138,7 +146,8 @@ test('landing page uses no scripts, trackers, animations, inline styles or prohi
   assert.doesNotMatch(landingHtml, /<iframe\b|<form\b|<img\b/i);
 
   // Only self-hosted stylesheet/favicon, the app at /app, mailto, the sample
-  // PDF and the single GitHub repo link in the footer.
+  // PDF, the reference contract example and the single GitHub repo link in
+  // the footer.
   const urls = [...landingHtml.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
   for (const url of urls) {
     const allowed =
@@ -146,6 +155,7 @@ test('landing page uses no scripts, trackers, animations, inline styles or prohi
       url === '/favicon.svg' ||
       url === '/app' ||
       url === '/sample-report.pdf' ||
+      url === '/reference-contract.html' ||
       url === '#main' ||
       url === 'mailto:lockekdauch@proton.me' ||
       url === 'https://github.com/lockekdauch/portable-trust-ledger-demo';
