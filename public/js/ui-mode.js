@@ -39,6 +39,13 @@ export const SIMPLE_REDLINE_ACCEPTED = false;
 export const SIMPLE_TAB_ORDER = ['legal', 'bouts'];
 export const ADVANCED_TAB_ORDER = ['simple', 'bouts', 'verify', 'why', 'pilot', 'legal', 'developer'];
 
+/**
+ * Advanced-only "Simulated Results" tab. It is rendered dynamically by app.js
+ * so the static nav keeps its original seven tab buttons, and
+ * visibleTabsForMode('advanced') / ADVANCED_TAB_ORDER stay unchanged.
+ */
+export const SIMULATED_RESULTS_TAB = 'sim';
+
 const SIMPLE_TAB_LABELS = {
   legal: 'Review Contract',
   bouts: 'My Bouts'
@@ -51,6 +58,7 @@ const ADVANCED_TAB_LABELS = {
   why: 'Why PTL',
   pilot: 'Pilot Study',
   legal: 'Legal Diff',
+  sim: 'Simulated Results',
   developer: 'Developer Tools'
 };
 
@@ -88,6 +96,19 @@ export function writeStoredUiMode(storage, mode) {
 
 export function visibleTabsForMode(mode) {
   return normalizeUiMode(mode) === 'advanced' ? [...ADVANCED_TAB_ORDER] : [...SIMPLE_TAB_ORDER];
+}
+
+/**
+ * Tabs actually rendered in the app. Advanced mode adds the dynamically
+ * injected Simulated Results tab just before Developer Tools; Simple mode is
+ * unchanged and never exposes it.
+ */
+export function appTabsForMode(mode) {
+  const tabs = visibleTabsForMode(mode);
+  if (normalizeUiMode(mode) !== 'advanced') return tabs;
+  const developerIndex = tabs.indexOf('developer');
+  tabs.splice(developerIndex === -1 ? tabs.length : developerIndex, 0, SIMULATED_RESULTS_TAB);
+  return tabs;
 }
 
 export function tabLabelForMode(tab, mode) {

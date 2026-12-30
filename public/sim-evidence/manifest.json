@@ -1,0 +1,232 @@
+{
+  "format": "ptl-sim-evidence-manifest-v1",
+  "version": 1,
+  "generated_by": "scripts/generate-sim-evidence.mjs",
+  "simulated": true,
+  "disclaimer": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns.",
+  "simulation": {
+    "label": "SIMULATED PROJECTION — NOT MEASURED DATA.",
+    "fictional": true,
+    "horizon_months": 18,
+    "fighters": 12,
+    "contracts_reviewed": 24,
+    "featured_case_studies": 6,
+    "signing_key": {
+      "key_tag": "sim-demo-key",
+      "derivation_label": "ptl-mma-sim-demo-key-v1",
+      "algorithm": "Ed25519",
+      "public_key": "9SNDxTVat10zMUHAib94q5E0Va7kHV68NwwaSlIjNTM",
+      "public_key_jwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "9SNDxTVat10zMUHAib94q5E0Va7kHV68NwwaSlIjNTM"
+      },
+      "note": "Deterministic demo-only Ed25519 key for simulated evidence. It is not a secret, not a user identity, and must never be used for real contracts."
+    }
+  },
+  "metrics": {
+    "adverse_clauses_caught": {
+      "baseline": 0,
+      "with_ptl": 9
+    },
+    "disputes": {
+      "baseline": 4,
+      "with_ptl": 1,
+      "reduction_pct": 75
+    },
+    "dispute_cycle_time": {
+      "baseline": "4 months",
+      "with_ptl": "3 weeks",
+      "baseline_days": 120,
+      "with_ptl_days": 21
+    },
+    "estimated_legal_dispute_cost_saved_usd": {
+      "min": 48000,
+      "max": 70000
+    },
+    "total_effort_hours": 2.5
+  },
+  "comparison": [
+    {
+      "measure": "Contracts reviewed",
+      "without_ptl": "24 signed ad hoc, no systematic reference check",
+      "with_ptl": "24 reviewed against all 14 reference categories"
+    },
+    {
+      "measure": "Adverse clauses caught",
+      "without_ptl": "0",
+      "with_ptl": "9"
+    },
+    {
+      "measure": "Disputes",
+      "without_ptl": "4",
+      "with_ptl": "1 (−75%)"
+    },
+    {
+      "measure": "Dispute cycle time",
+      "without_ptl": "4 months",
+      "with_ptl": "3 weeks"
+    },
+    {
+      "measure": "Estimated legal / dispute cost",
+      "without_ptl": "Baseline dispute costs",
+      "with_ptl": "$48k–$70k saved"
+    },
+    {
+      "measure": "Total effort",
+      "without_ptl": "Not tracked",
+      "with_ptl": "2.5 hrs"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "case-01-marcus-vale",
+      "case_number": 1,
+      "title": "48-month exclusivity with no guaranteed bouts",
+      "fighter": "Marcus Vale",
+      "manager": "Tessa Lindqvist",
+      "promoter": "Meridian Fight League",
+      "failure_archetype": {
+        "id": "exclusivity_overreach",
+        "label": "Exclusivity overreach",
+        "description": "A multi-year exclusive term, unlimited territory, and no minimum bout guarantee leave the fighter locked to one promoter with no path to a fight."
+      },
+      "file": "case-01-marcus-vale.json",
+      "flags_total": 5,
+      "flags_major": 4,
+      "baseline_hash": "6415daa410fc63d48d87b0372b8f8a643edda76676039d823decf9f7ed53772d",
+      "review_report_hash": "879448d034fdce566825cc1dc01d91b52e3f15785a5ee021cbdfdcce73779b59",
+      "final_stamped_hash": "3e9ed85dae7af640ac53c9368e82146de85a26935e23d3e45e1a8ed1994a442d",
+      "has_post_bout_attestation": false
+    },
+    {
+      "case_id": "case-02-dante-cross",
+      "case_number": 2,
+      "title": "Purse deductions at the promoter's sole discretion",
+      "fighter": "Dante Cross",
+      "manager": "Ruben Alvarez",
+      "promoter": "Ironwood Combat Series",
+      "failure_archetype": {
+        "id": "unbounded_purse_deductions",
+        "label": "Unbounded purse deductions",
+        "description": "The promoter may deduct travel, licensing, and training costs from the contracted purse at its sole discretion and without limit."
+      },
+      "file": "case-02-dante-cross.json",
+      "flags_total": 1,
+      "flags_major": 1,
+      "baseline_hash": "82cb20587d43bd4153110a26a48088f345c913e44bb3a10f78f988cf76cb732a",
+      "review_report_hash": "bf1d1cfdb348ee43f9058d40c031f848bdfe421520997bc6ac36f3bb2d1bf2cb",
+      "final_stamped_hash": "fbf1ce693974d822bea7bb64e83898a401624b4b2249d397bef2d0ee9d049c08",
+      "has_post_bout_attestation": false
+    },
+    {
+      "case_id": "case-03-rafael-okafor",
+      "case_number": 3,
+      "title": "Medical suspension treated as a fighter breach",
+      "fighter": "Rafael Okafor",
+      "manager": "Nia Mensah",
+      "promoter": "Meridian Fight League",
+      "failure_archetype": {
+        "id": "medical_suspension_penalty",
+        "label": "Medical suspension penalty",
+        "description": "A commission medical suspension is deemed a fighter breach, forfeiting payments and removing any rescheduling protection."
+      },
+      "file": "case-03-rafael-okafor.json",
+      "flags_total": 3,
+      "flags_major": 3,
+      "baseline_hash": "4734cd946e5a4386df650df901fa9e96205231d75b689e7ecf015f834340695f",
+      "review_report_hash": "03c1ae75308c576c7eccf8ab62b5b0c5df3d4a22984962062e774ce3591cece7",
+      "final_stamped_hash": "f1d7b1cadb57fe1620cb44dc7fcb5adad51b7ad0ca83298de6e0cb4bd4f93ba0",
+      "has_post_bout_attestation": true
+    },
+    {
+      "case_id": "case-04-andre-kovac",
+      "case_number": 4,
+      "title": "Opponent changes without approval and only 7 days notice",
+      "fighter": "Andre Kovac",
+      "manager": "Simone Duarte",
+      "promoter": "Coastal Cage Championship",
+      "failure_archetype": {
+        "id": "unilateral_matchmaking",
+        "label": "Unilateral matchmaking",
+        "description": "The promoter selects and changes opponents at sole discretion without fighter approval and with less than 14 days notice."
+      },
+      "file": "case-04-andre-kovac.json",
+      "flags_total": 1,
+      "flags_major": 1,
+      "baseline_hash": "d4e0211dc6987907fbe54668675425dfab27ac5627fdcc0e29a3e18b39729234",
+      "review_report_hash": "09298384091b7ed54db207e6dffd5417fc1f06587dc4993fb199c479aeb6e208",
+      "final_stamped_hash": "2c417d19f974a87c9b5debb5f7de46c30edd82b742269a080c019863cbd7b559",
+      "has_post_bout_attestation": false
+    },
+    {
+      "case_id": "case-05-jun-tan",
+      "case_number": 5,
+      "title": "Pay-per-view revenue retained with no audit right",
+      "fighter": "Jun Tan",
+      "manager": "Hana Mori",
+      "promoter": "Ironwood Combat Series",
+      "failure_archetype": {
+        "id": "ppv_revenue_opacity",
+        "label": "PPV revenue opacity",
+        "description": "The promoter retains all pay-per-view revenue, deducts expenses at sole discretion, defines no revenue pool, and grants no audit right."
+      },
+      "file": "case-05-jun-tan.json",
+      "flags_total": 5,
+      "flags_major": 5,
+      "baseline_hash": "57d0f9ce5a345884ec8a2c4243fba09572ed1edca827d1edbe9a34935117a0a5",
+      "review_report_hash": "aaa415e34e3c9a87dc8d1c2b342c0874ce9f2d0cbeb39abea78abffab8516df7",
+      "final_stamped_hash": "306de6f5c72660192f7bb2e5ca971ff8cd6f7d4c9bb46b4f5c989491bdf9738e",
+      "has_post_bout_attestation": true
+    },
+    {
+      "case_id": "case-06-dario-reyes",
+      "case_number": 6,
+      "title": "One-sided termination and free assignment",
+      "fighter": "Dario Reyes",
+      "manager": "Camila Torres",
+      "promoter": "Meridian Fight League",
+      "failure_archetype": {
+        "id": "asymmetric_termination_and_assignment",
+        "label": "Asymmetric termination and assignment",
+        "description": "The promoter may terminate immediately without cure and without cause, while the fighter has no termination right and the promoter may assign the agreement without consent."
+      },
+      "file": "case-06-dario-reyes.json",
+      "flags_total": 6,
+      "flags_major": 6,
+      "baseline_hash": "4c74c2222a6925d4d782fd08650a758f0c703e4aa24622b6d0756d87a4ef45d8",
+      "review_report_hash": "8dd6012d204595edf79b5864cf2f81ec0aae4a8e496d39730bb7d0292b41816f",
+      "final_stamped_hash": "911626ec239557157cb4a334e778b94c94a99eb0d92f6bb4c44978a45410d007",
+      "has_post_bout_attestation": false
+    }
+  ],
+  "what_this_simulation_does_not_prove": [
+    {
+      "title": "Promoter cooperation is assumed",
+      "detail": "The projection assumes a promoter shares complete contract text and honors the stamped record. In practice, adoption depends on counterparty buy-in; a fighter-side review cannot force a promoter to participate."
+    },
+    {
+      "title": "The heuristic review engine has limits",
+      "detail": "PTL compares clause text against 14 reference categories with deterministic rules. It can miss uncommon wording or flag language that is acceptable in context. It is a structural comparison, not legal advice, and attorney review remains necessary for major flags."
+    },
+    {
+      "title": "A hash chain is not legal enforcement",
+      "detail": "Hashes, Ed25519 signatures, and receipts prove what text existed, who signed it, and that it has not changed. They do not prove that a clause is enforceable or that a party will comply; enforcement still runs through counsel, commissions, arbitration, or courts."
+    },
+    {
+      "title": "Nothing here is measured field data",
+      "detail": "The fighters, managers, promoters, bouts, and dollar outcomes are fictional and modeled from documented MMA contract failure patterns. The 2.5-hour effort figure and $48k–$70k savings range are projections, not observed averages."
+    },
+    {
+      "title": "Offline OTS receipts are mock-labelled",
+      "detail": "These fixtures are built offline, so each OpenTimestamps receipt is explicitly marked mock: true. The SHA-256 hashes and Ed25519 signatures are still real and verifiable; only the external Bitcoin timestamp is absent."
+    }
+  ],
+  "live_pilot_targets": {
+    "label": "Live Pilot Targets",
+    "target": "First 5 managers",
+    "contact": "lockekdauch@proton.me",
+    "mailto": "mailto:lockekdauch@proton.me?subject=PTL%20MMA%20pilot",
+    "note": "Pilot outcomes will be measured, not simulated, and shared separately with consent."
+  }
+}

@@ -97,8 +97,10 @@ import {
   SIMPLE_REVIEWS_KEY,
   SIMPLE_STAMPED_BADGE,
   SIMPLE_UNSTAMPED_BADGE,
+  SIMULATED_RESULTS_TAB,
   UI_MODE_STORAGE_KEY,
   aggregateSimpleReviews,
+  appTabsForMode,
   buildSimpleReportPdf,
   normalizeUiMode,
   parseStoredSimpleReviews,
@@ -108,9 +110,17 @@ import {
   simpleReviewTitle,
   tabLabelForMode,
   upsertSimpleReview,
-  visibleTabsForMode,
   writeStoredUiMode
 } from './ui-mode.js';
+import {
+  SIM_DISCLAIMER,
+  SIM_MANIFEST_URL,
+  simCaseFileUrl,
+  simFlagCountLabel,
+  simFlagsSummary,
+  truncateHash,
+  verifySimCaseEvidence
+} from './sim-evidence.js';
 import {
   ESCROW_NETWORKS,
   ESCROW_SIGNER_LABELS,
@@ -249,6 +259,30 @@ function bundleBaseName(bundle) {
 
 const tabButtons = Array.from(document.querySelectorAll('.tabs [role="tab"]'));
 const tabNav = document.querySelector('.tabs');
+
+/**
+ * Simulated Results is an Advanced-only tab injected at runtime so the static
+ * nav keeps its seven original tab buttons and Simple mode never shows it.
+ * It is inserted just before Developer Tools.
+ */
+function ensureSimulatedResultsTab() {
+  const panel = $('panel-sim');
+  if (!tabNav || !panel || $('tab-sim')) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('role', 'tab');
+  button.id = 'tab-sim';
+  button.setAttribute('aria-controls', 'panel-sim');
+  button.setAttribute('aria-selected', 'false');
+  button.tabIndex = -1;
+  button.dataset.tab = SIMULATED_RESULTS_TAB;
+  button.textContent = 'Simulated Results';
+  const developer = tabNav.querySelector('.tab-developer');
+  tabNav.insertBefore(button, developer || null);
+  tabButtons.push(button);
+}
+ensureSimulatedResultsTab();
+
 const panels = {
   simple: $('panel-simple'),
   bouts: $('panel-bouts'),
@@ -256,6 +290,7 @@ const panels = {
   why: $('panel-why'),
   pilot: $('panel-pilot'),
   legal: $('panel-legal'),
+  sim: $('panel-sim'),
   developer: $('panel-developer')
 };
 
@@ -265,7 +300,7 @@ function visibleTabButtons() {
 }
 
 function selectTab(name, focus = false) {
-  const visible = visibleTabsForMode(state.uiMode);
+  const visible = appTabsForMode(state.uiMode);
   const target = visible.includes(name) ? name : visible[0];
   state.activeTab = target;
   for (const button of tabButtons) {
@@ -295,6 +330,9 @@ function selectTab(name, focus = false) {
   if (target === 'bouts' && state.uiMode === 'simple') {
     renderSimpleReviews();
   }
+  if (target === 'sim') {
+    void ensureSimulatedResultsReady();
+  }
 }
 
 function applyUiModeUi() {
@@ -304,7 +342,7 @@ function applyUiModeUi() {
   $('ui-mode-simple').setAttribute('aria-pressed', String(mode === 'simple'));
   $('ui-mode-advanced').setAttribute('aria-pressed', String(mode === 'advanced'));
 
-  const order = visibleTabsForMode(mode);
+  const order = appTabsForMode(mode);
   for (const button of tabButtons) {
     const visible = order.includes(button.dataset.tab);
     button.hidden = !visible;
@@ -327,7 +365,7 @@ function setUiMode(mode, { persist = true } = {}) {
   state.uiMode = next;
   if (persist) writeStoredUiMode(localStorage, next);
   applyUiModeUi();
-  const allowed = visibleTabsForMode(next);
+  const allowed = appTabsForMode(next);
   const target = allowed.includes(state.activeTab) ? state.activeTab : allowed[0];
   if (next === 'simple') {
     state.simpleReview.history = loadStoredSimpleReviews();
@@ -5005,6 +5043,386 @@ $('btn-print-addendum').addEventListener('click', () => {
   };
   window.addEventListener('afterprint', cleanup);
   window.print();
+});
+
+/* Simulated Results ------------------------------------------------------ */
+
+const simState = {
+  loaded: false,
+  loading: null,
+  manifest: null,
+  cases: [],
+  byId: new Map(),
+  activeCaseId: ''
+};
+
+const SIM_CHECK_LABELS = {
+  simulated_label: 'Simulation disclaimer and simulated flag present',
+  baseline_hash: 'Baseline SHA-256 matches canonical baseline terms',
+  review_report_hash: 'Review report SHA-256 matches the 14-category engine output',
+  final_stamped_hash: 'Final stamped SHA-256 recomputes from the Final Stamp fields',
+  final_signature: 'Final Stamp Ed25519 signature valid (sim-demo-key)',
+  chain_links: 'Hash-chain links agree across baseline, review, final stamp, and proof bundle',
+  proof_bundle_digest: 'Public Proof Bundle SHA-256 matches its canonical payload',
+  proof_bundle_signature: 'Public Proof Bundle Ed25519 signature valid',
+  mock_ots_labelled: 'OTS receipts clearly mock-labelled (mock: true; no external timestamp claimed)'
+};
+
+function simNode(tag, className = '', text = '') {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== '' && text !== null && text !== undefined) node.textContent = String(text);
+  return node;
+}
+
+function simActionButton(label, className, action, caseId) {
+  const button = simNode('button', `btn${className ? ` ${className}` : ''}`, label);
+  button.type = 'button';
+  button.dataset.simAction = action;
+  if (caseId) button.dataset.caseId = caseId;
+  return button;
+}
+
+function ensureSimulatedResultsReady() {
+  if (simState.loaded) return Promise.resolve();
+  if (simState.loading) return simState.loading;
+  simState.loading = loadSimulatedResults().finally(() => {
+    simState.loading = null;
+  });
+  return simState.loading;
+}
+
+async function loadSimulatedResults() {
+  const status = $('sim-cases-status');
+  status.hidden = false;
+  status.classList.remove('error-text');
+  status.textContent = 'Loading simulated case evidence…';
+  try {
+    const manifestRes = await fetch(SIM_MANIFEST_URL, { cache: 'no-store' });
+    if (!manifestRes.ok) throw new Error(`manifest request returned HTTP ${manifestRes.status}`);
+    const manifest = await manifestRes.json();
+    if (
+      !manifest ||
+      manifest.format !== 'ptl-sim-evidence-manifest-v1' ||
+      !Array.isArray(manifest.cases) ||
+      !manifest.cases.length
+    ) {
+      throw new Error('manifest format was not recognised');
+    }
+    const loaded = [];
+    for (const entry of manifest.cases) {
+      const res = await fetch(simCaseFileUrl(entry.file), { cache: 'no-store' });
+      if (!res.ok) throw new Error(`${entry.file} returned HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data || data.case_id !== entry.case_id) {
+        throw new Error(`${entry.file} did not match its manifest case id`);
+      }
+      loaded.push({ entry, data });
+    }
+    simState.manifest = manifest;
+    simState.cases = loaded;
+    simState.byId = new Map(loaded.map(({ data }) => [data.case_id, data]));
+    simState.loaded = true;
+    renderSimCaseCards();
+    status.hidden = true;
+  } catch (err) {
+    status.hidden = false;
+    status.classList.add('error-text');
+    status.textContent = `Could not load simulated evidence: ${err.message || 'unavailable'}. The rest of the app still works.`;
+    simState.loaded = false;
+  }
+}
+
+function renderSimCaseCards() {
+  const host = $('sim-cases');
+  host.replaceChildren();
+  for (const { data } of simState.cases) {
+    const card = simNode('article', 'card sim-case-card');
+    card.dataset.caseId = data.case_id;
+
+    const head = simNode('div', 'sim-case-head');
+    head.append(simNode('span', 'sim-case-number', `Case ${String(data.case_number).padStart(2, '0')}`));
+    head.append(simNode('h3', '', data.title));
+    card.append(head);
+
+    card.append(
+      simNode(
+        'p',
+        'sim-case-people',
+        `Fighter: ${data.fighter} (fictional) · Manager: ${data.manager} (fictional) · Promoter: ${data.promoter} (fictional)`
+      )
+    );
+
+    const archetype = simNode('p', 'sim-case-archetype');
+    archetype.append(simNode('span', 'chip chip-mock', 'Failure archetype'));
+    archetype.append(
+      document.createTextNode(` ${data.failure_archetype.label}: ${data.failure_archetype.description}`)
+    );
+    card.append(archetype);
+
+    card.append(simNode('p', 'sim-scenario', data.scenario_summary));
+    card.append(simNode('p', 'sim-card-banner', SIM_DISCLAIMER));
+
+    const hashes = simNode('dl', 'sim-hash-list');
+    const hashRows = [
+      ['Baseline SHA-256', data.baseline_summary.baseline_hash],
+      ['Review report SHA-256', data.review_report_hash],
+      ['Final stamped SHA-256', data.final_stamp.final_stamped_hash]
+    ];
+    for (const [label, value] of hashRows) {
+      const row = simNode('div', 'sim-hash-row');
+      row.append(simNode('dt', '', label));
+      const dd = simNode('dd', 'mono', truncateHash(value));
+      dd.title = value;
+      row.append(dd);
+      hashes.append(row);
+    }
+    card.append(hashes);
+
+    const badges = simNode('div', 'sim-badges');
+    badges.append(simNode('span', 'chip chip-verified', 'Ed25519 signature: sim-demo-key'));
+    badges.append(simNode('span', 'chip chip-mock', 'OTS receipt: mock (offline)'));
+    badges.append(simNode('span', 'chip chip-none', simFlagCountLabel(data.review_report)));
+    if (data.simulated_post_bout_attestation) {
+      badges.append(simNode('span', 'chip chip-pending', 'Post-bout attestation preview'));
+    }
+    card.append(badges);
+
+    const actions = simNode('div', 'btn-row sim-case-actions');
+    actions.append(simActionButton('Inspect Evidence', 'primary', 'inspect', data.case_id));
+    actions.append(simActionButton('Verify in App', '', 'verify', data.case_id));
+    actions.append(simActionButton('Download Proof Bundle', '', 'download', data.case_id));
+    card.append(actions);
+
+    host.append(card);
+  }
+}
+
+function simJsonDetails(title, content, open = false) {
+  const details = document.createElement('details');
+  if (open) details.open = true;
+  details.append(simNode('summary', '', title));
+  details.append(simNode('pre', 'mono code-block sim-json', content));
+  return details;
+}
+
+async function openSimInspector(caseId) {
+  const data = simState.byId.get(caseId);
+  if (!data) return;
+  simState.activeCaseId = caseId;
+  const host = $('sim-inspector');
+  const body = $('sim-inspector-body');
+  $('sim-inspector-title').textContent = `Case ${String(data.case_number).padStart(2, '0')} evidence inspector — ${data.title}`;
+  body.replaceChildren();
+  host.hidden = false;
+
+  body.append(simNode('p', 'sim-card-banner', SIM_DISCLAIMER));
+
+  const meta = simNode('dl', 'meta sim-inspector-meta');
+  const metaRows = [
+    ['Case ID', data.case_id],
+    ['Fighter (fictional)', data.fighter],
+    ['Manager (fictional)', data.manager],
+    ['Promoter (fictional)', data.promoter],
+    ['Failure archetype', `${data.failure_archetype.label} — ${data.failure_archetype.description}`],
+    ['Scenario', data.scenario_summary],
+    ['Simulated outcome', data.simulated_outcome || '—']
+  ];
+  for (const [label, value] of metaRows) {
+    const row = simNode('div');
+    row.append(simNode('dt', '', label));
+    row.append(simNode('dd', '', value));
+    meta.append(row);
+  }
+  body.append(meta);
+
+  const actions = simNode('div', 'btn-row sim-inspector-actions');
+  actions.append(simActionButton('Verify in App', 'primary', 'verify', data.case_id));
+  actions.append(simActionButton('Download Proof Bundle', '', 'download', data.case_id));
+  body.append(actions);
+
+  const verification = await verifySimCaseEvidence(data);
+  if (simState.activeCaseId !== caseId) return;
+
+  const chainWrap = simNode('section', 'sim-chain-wrap');
+  const chainHead = simNode('div', 'sim-chain-head');
+  chainHead.append(simNode('h4', '', 'Hash-chain breakdown: baseline → review → final'));
+  chainHead.append(
+    simNode(
+      'span',
+      `chip ${verification.ok ? 'chip-verified' : 'chip-invalid'}`,
+      verification.ok ? 'All checks verified locally' : 'Verification failed'
+    )
+  );
+  chainWrap.append(chainHead);
+
+  const chain = simNode('div', 'sim-chain');
+  const steps = [
+    {
+      label: '1 · Baseline',
+      hash: data.baseline_summary.baseline_hash,
+      ok: verification.checks.baseline_hash,
+      note: 'SHA-256 of the baseline audit terms'
+    },
+    {
+      label: '2 · Review report',
+      hash: data.review_report_hash,
+      ok: verification.checks.review_report_hash,
+      note: `SHA-256 of the deterministic 14-category review report (${simFlagCountLabel(data.review_report)})`
+    },
+    {
+      label: '3 · Final stamp',
+      hash: data.final_stamp.final_stamped_hash,
+      ok: verification.checks.final_stamped_hash && verification.checks.final_signature,
+      note: 'SHA-256 binding final text, baseline, review report, signature, and OTS reference'
+    }
+  ];
+  steps.forEach((step, index) => {
+    if (index > 0) {
+      const arrow = simNode('span', 'sim-chain-arrow', '→');
+      arrow.setAttribute('aria-hidden', 'true');
+      chain.append(arrow);
+    }
+    const box = simNode('div', 'sim-chain-step');
+    box.append(
+      simNode('span', `chip ${step.ok ? 'chip-verified' : 'chip-invalid'}`, step.ok ? 'Verified' : 'Mismatch')
+    );
+    box.append(simNode('p', 'sim-chain-label', step.label));
+    box.append(simNode('code', 'sim-chain-hash', step.hash));
+    box.append(simNode('p', 'hint', step.note));
+    chain.append(box);
+  });
+  chainWrap.append(chain);
+
+  const checksList = simNode('ul', 'sim-checks');
+  for (const [key, label] of Object.entries(SIM_CHECK_LABELS)) {
+    const ok = verification.checks[key] === true;
+    const item = simNode('li', ok ? 'sim-check ok-text' : 'sim-check bad-text');
+    item.append(simNode('span', 'sim-check-mark', ok ? '✓' : '✗'));
+    item.append(simNode('span', '', label));
+    checksList.append(item);
+  }
+  chainWrap.append(checksList);
+  body.append(chainWrap);
+
+  const flagsWrap = simNode('section', 'sim-flags-wrap');
+  const flagSummary = simFlagsSummary(data.review_report);
+  flagsWrap.append(simNode('h4', '', `Exact review flags (${flagSummary.total} — ${flagSummary.major} major, ${flagSummary.minor} minor)`));
+  flagsWrap.append(
+    simNode(
+      'p',
+      'hint',
+      `Deterministic 14-category engine output. escalation_required: ${String(data.review_report.escalation_required === true)}. ${data.review_report.disclaimer}`
+    )
+  );
+  const flagList = simNode('div', 'sim-flags');
+  for (const flag of data.review_report.flags) {
+    const item = simNode('article', 'sim-flag');
+    const flagHead = simNode('div', 'sim-flag-head');
+    flagHead.append(simNode('span', `chip ${flag.severity === 'major' ? 'chip-invalid' : 'chip-mock'}`, flag.severity));
+    flagHead.append(simNode('code', 'sim-flag-id', flag.id));
+    flagHead.append(simNode('span', 'sim-flag-clause', flag.clause_ref || 'General'));
+    flagHead.append(simNode('span', 'sim-flag-impact', `Party impact: ${flag.party_impact || 'mutual'}`));
+    item.append(flagHead);
+    item.append(simNode('p', '', flag.summary || ''));
+    if (flag.contract_excerpt) item.append(simNode('p', 'sim-excerpt', `Contract excerpt: ${flag.contract_excerpt}`));
+    if (flag.reference_excerpt) item.append(simNode('p', 'sim-excerpt', `Reference excerpt: ${flag.reference_excerpt}`));
+    flagList.append(item);
+  }
+  flagsWrap.append(flagList);
+  body.append(flagsWrap);
+
+  if (data.simulated_post_bout_attestation) {
+    const pba = data.simulated_post_bout_attestation;
+    const attestation = simNode('section', 'sim-attestation');
+    const attestationHead = simNode('div', 'card-head');
+    attestationHead.append(simNode('h4', '', pba.label || 'Simulated post-bout attestation — roadmap preview'));
+    attestationHead.append(simNode('span', 'chip chip-pending', 'Roadmap preview · not in v0.2'));
+    attestation.append(attestationHead);
+    attestation.append(simNode('p', 'hint', pba.note || ''));
+    attestation.append(simNode('pre', 'mono code-block sim-json', JSON.stringify(pba.data, null, 2)));
+    body.append(attestation);
+  }
+
+  const canonical = simNode('section', 'sim-canonical');
+  canonical.append(simNode('h4', '', 'Raw canonical JSON'));
+  canonical.append(simJsonDetails('Baseline canonical JSON', data.baseline_summary.canonical_json));
+  canonical.append(simJsonDetails('Review report canonical JSON (hash preimage)', canonicalJSON(data.review_report)));
+  canonical.append(simJsonDetails('Final Stamp signed payload canonical JSON', canonicalJSON(data.final_stamp.signed_payload)));
+  const bundle = data.public_proof_bundle;
+  canonical.append(
+    simJsonDetails(
+      'Public Proof Bundle canonical payload (signed + hashed)',
+      canonicalJSON({
+        alg: bundle.alg,
+        counterparty_pubkey: typeof bundle.counterparty_pubkey === 'string' ? bundle.counterparty_pubkey : '',
+        public_key: bundle.public_key,
+        statement: bundle.statement,
+        timestamp: bundle.timestamp,
+        type: bundle.type
+      })
+    )
+  );
+  canonical.append(simJsonDetails('Public Proof Bundle (as stored)', JSON.stringify(bundle, null, 2)));
+  canonical.append(simJsonDetails('Full case fixture JSON', JSON.stringify(data, null, 2)));
+  body.append(canonical);
+
+  if (typeof host.scrollIntoView === 'function') {
+    host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+async function verifySimCaseInApp(caseId) {
+  const data = simState.byId.get(caseId);
+  if (!data) return;
+  const bundle = data.public_proof_bundle;
+  state.verify = freshVerifyState();
+  state.lastReview = null;
+  verifyQueued = false;
+  resetContractReviewUi();
+  state.verify.bundle = bundle;
+  state.verify.bundleName = `${data.case_id}.proof-bundle.json (Simulated Results)`;
+  state.verify.proof = { kind: 'mock', receipt: bundle.ots_receipt };
+  state.verify.proofName = `${data.case_id} mock OTS receipt (simulated evidence)`;
+  $('verify-json').value = JSON.stringify(bundle, null, 2);
+  $('verify-cid').value = '';
+  $('ipfs-fetch-note').hidden = true;
+  $('ipfs-fetch-note').textContent = '';
+  $('file-input').value = '';
+  updateVerifyFiles();
+  selectTab('verify');
+  await runVerification();
+  toast('Loaded simulated proof bundle into Verify — mock OTS receipt clearly labelled');
+}
+
+function downloadSimCaseBundle(caseId) {
+  const data = simState.byId.get(caseId);
+  if (!data) return;
+  const base = `${data.case_id}.simulated-proof-bundle`;
+  downloadFile(`${base}.json`, `${JSON.stringify(data, null, 2)}\n`, 'application/json');
+  const bundle = data.public_proof_bundle || {};
+  if (typeof bundle.ots_base64 === 'string' && bundle.ots_base64.trim()) {
+    downloadFile(`${base}.ots`, base64ToBytes(bundle.ots_base64), 'application/vnd.opentimestamps.v1');
+    toast('Downloaded simulated proof bundle (.json + .ots)');
+  } else {
+    toast('Downloaded simulated proof bundle (.json; OTS receipt is mock — no .ots proof)', true);
+  }
+}
+
+function handleSimActionClick(event) {
+  const button = event.target.closest('button[data-sim-action]');
+  if (!button) return;
+  const { simAction, caseId } = button.dataset;
+  if (simAction === 'inspect') void openSimInspector(caseId);
+  else if (simAction === 'verify') void verifySimCaseInApp(caseId);
+  else if (simAction === 'download') downloadSimCaseBundle(caseId);
+}
+
+$('sim-cases').addEventListener('click', handleSimActionClick);
+$('sim-inspector-body').addEventListener('click', handleSimActionClick);
+$('btn-sim-inspector-close').addEventListener('click', () => {
+  $('sim-inspector').hidden = true;
+  simState.activeCaseId = '';
 });
 
 /* Init ------------------------------------------------------------------ */

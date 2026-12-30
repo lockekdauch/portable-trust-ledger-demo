@@ -2577,6 +2577,490 @@ summary:hover {
   }
 }
 
+/* Simulated Results ----------------------------------------------------- */
+
+.sim-banner {
+  margin: 18px 0 0;
+  border: 1px solid color-mix(in srgb, var(--mock) 55%, var(--line));
+  border-left: 5px solid var(--mock);
+  border-radius: 12px;
+  padding: 14px 18px;
+  background: color-mix(in srgb, var(--mock-bg) 78%, var(--surface));
+  color: var(--ink);
+}
+
+.sim-banner p {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.sim-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 0;
+}
+
+.sim-kpi {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.sim-kpi-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.35;
+}
+
+.sim-kpi-value {
+  margin: 6px 0 4px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.sim-kpi-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.sim-compare-card {
+  margin-top: 18px;
+}
+
+.sim-table-wrap {
+  margin-top: 10px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--paper) 35%, var(--surface));
+}
+
+.sim-compare-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sim-compare-table th,
+.sim-compare-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.sim-compare-table thead th {
+  color: var(--muted);
+  background: color-mix(in srgb, var(--paper-deep) 55%, transparent);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sim-compare-table tbody th {
+  width: 24%;
+  font-weight: 600;
+}
+
+.sim-compare-table tbody tr:last-child th,
+.sim-compare-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.sim-cases-section {
+  margin-top: 28px;
+}
+
+.sim-cases-section .section-head h3 {
+  margin: 0 0 4px;
+}
+
+.sim-cases-section .section-head p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.sim-cases {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.sim-case-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+}
+
+.sim-case-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.sim-case-head h3 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+.sim-case-number {
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sim-case-people {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.sim-case-archetype {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.sim-case-archetype .chip {
+  margin-right: 4px;
+}
+
+.sim-scenario {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.sim-card-banner {
+  margin: 2px 0;
+  border: 1px solid color-mix(in srgb, var(--mock) 45%, var(--line));
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: color-mix(in srgb, var(--mock-bg) 70%, var(--surface));
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.sim-hash-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.sim-hash-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12px;
+}
+
+.sim-hash-row dt {
+  color: var(--muted);
+}
+
+.sim-hash-row dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.sim-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sim-case-actions {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.sim-case-actions .btn {
+  flex: 1 1 auto;
+  min-height: 38px;
+  padding: 7px 11px;
+  font-size: 13px;
+}
+
+.sim-inspector {
+  margin-top: 20px;
+  padding: 22px;
+  scroll-margin-top: 16px;
+}
+
+.sim-inspector h4 {
+  margin: 18px 0 8px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.sim-inspector-meta {
+  margin-top: 12px;
+}
+
+.sim-inspector-actions {
+  margin-top: 12px;
+}
+
+.sim-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.sim-chain-step {
+  display: flex;
+  flex: 1 1 230px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 220px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  background: color-mix(in srgb, var(--paper) 38%, var(--surface));
+}
+
+.sim-chain-step .chip {
+  align-self: flex-start;
+}
+
+.sim-chain-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sim-chain-hash {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.45;
+  word-break: break-all;
+}
+
+.sim-chain-step .hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.sim-chain-arrow {
+  align-self: center;
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.sim-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 6px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.sim-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.sim-check-mark {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+
+.sim-flags {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.sim-flag {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--paper) 30%, var(--surface));
+}
+
+.sim-flag p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sim-flag-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.sim-flag-id {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.sim-flag-clause,
+.sim-flag-impact {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sim-flag .sim-excerpt {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.sim-attestation {
+  margin-top: 18px;
+  border: 1px dashed color-mix(in srgb, var(--pending) 55%, var(--line));
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--pending-bg) 62%, var(--surface));
+}
+
+.sim-attestation h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.sim-json {
+  max-height: 300px;
+  margin: 10px 0 2px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.sim-canonical details {
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--paper) 25%, var(--surface));
+}
+
+.sim-canonical summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sim-notes {
+  margin-top: 28px;
+  align-items: start;
+}
+
+.sim-not-prove {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.sim-callout {
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+
+.sim-callout-label {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sim-callout h3 {
+  margin: 0 0 8px;
+}
+
+.sim-callout p {
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.sim-callout .btn-row {
+  margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+  .sim-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sim-chain-arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .sim-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .sim-cases {
+    grid-template-columns: 1fr;
+  }
+
+  .sim-case-card,
+  .sim-inspector {
+    padding: 16px;
+  }
+
+  .sim-hash-row {
+    grid-template-columns: 1fr;
+    gap: 1px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

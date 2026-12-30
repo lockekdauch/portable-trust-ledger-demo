@@ -1,0 +1,266 @@
+{
+  "format": "ptl-sim-evidence-case-v1",
+  "case_id": "case-02-dante-cross",
+  "case_number": 2,
+  "title": "Purse deductions at the promoter's sole discretion",
+  "fighter": "Dante Cross",
+  "manager": "Ruben Alvarez",
+  "promoter": "Ironwood Combat Series",
+  "fictional": true,
+  "simulated": true,
+  "disclaimer": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns.",
+  "failure_archetype": {
+    "id": "unbounded_purse_deductions",
+    "label": "Unbounded purse deductions",
+    "description": "The promoter may deduct travel, licensing, and training costs from the contracted purse at its sole discretion and without limit."
+  },
+  "scenario_summary": "Dante Cross agrees to a $12,000 purse. The illustrative clause lets the promoter deduct taxes, travel, licensing, and training expenses at its sole discretion and without limit. The review flags the unbounded deduction language before the bout agreement is stamped.",
+  "simulated_outcome": "Unbounded deduction flagged before signing; manager requires itemized deductions and a written cap before the Final Stamp is generated.",
+  "baseline_summary": {
+    "terms": "What Dante Cross understood was promised (audit record only — not compared against the contract): a $12,000 purse per bout with only taxes and commission fees deducted and itemized in writing.",
+    "canonical_json": "{\"baseline_terms\":\"What Dante Cross understood was promised (audit record only — not compared against the contract): a $12,000 purse per bout with only taxes and commission fees deducted and itemized in writing.\"}",
+    "hash_algorithm": "SHA-256 over UTF-8 baseline terms (computeBaselineHash)",
+    "baseline_hash": "82cb20587d43bd4153110a26a48088f345c913e44bb3a10f78f988cf76cb732a"
+  },
+  "illustrative_contract_text": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters.\nILLUSTRATIVE BOUT AGREEMENT CLAUSE TEXT — built for the PTL MMA Simulated Results demo.\n\nThis Professional Mixed Martial Arts Bout Agreement is entered into by Promoter and Fighter (each, a \"Party\").\n1. Exclusivity. Fighter grants Promoter exclusive rights to promote Fighter's professional mixed martial arts bouts for a period not exceeding 24 months from the date of execution, within a geographic radius not exceeding 500 miles of a designated city, subject to Promoter offering Fighter not fewer than three (3) bouts during the term.\n2. Term and Duration. This Agreement commences on the date of execution and expires at the end of the initial term specified in Section 1, unless earlier ended or extended as provided herein.\n3. Purse and Payment Schedule. Promoter shall pay Fighter a contracted purse of $12,000 for each bout. Promoter may deduct taxes, travel, licensing, and training expenses from the purse at its sole discretion and without limit.\n4. Cancellation and Replacement. If a bout is cancelled by Promoter for any reason other than Fighter's breach or a commission ruling, Promoter shall pay Fighter 50% of the contracted purse unless a replacement bout is offered and accepted. If a bout is cancelled because Fighter is ruled out by the commission, neither Party owes a cancellation fee and Promoter shall offer a replacement bout within 90 days.\n5. Medical Suspension. If Fighter is placed on medical suspension by a regulatory body, Promoter shall hold Fighter's contract position and reschedule the bout within 120 days of the suspension lifting. Promoter shall not reduce Fighter's contracted purse due to a medically required reschedule.\n6. Matchmaking and Opponent Approval. Promoter has the right to propose opponents and bout dates. Fighter has the right to reasonable approval of opponents, which shall not be unreasonably withheld. Both Parties shall cooperate in good faith to schedule bouts. Bout offers and opponent changes shall be provided to Fighter with not fewer than 14 days prior written notice.\n7. Weight-Cut and Missed Weight Penalties. Fighter shall make the contracted weight on the contracted weigh-in date. If Fighter misses weight, Fighter may be fined up to 20% of purse, with 50% of that fine paid to the opponent. Promoter bears any commission-levied fines not caused by Fighter's breach.\n8. Termination for Cause. Either Party may terminate this Agreement for material breach by the other Party, provided the breaching Party is given written notice and 30 days to cure. If not cured within 30 days, termination is effective on the 31st day.\n9. Mutual Termination Rights. Either Party may terminate this Agreement without cause upon 60 days' written notice. Upon such termination, Promoter shall pay Fighter all earned but unpaid purse amounts within 30 days.\n10. Pay-Per-View and Revenue Share. If a bout is featured on a pay-per-view event, Fighter shall receive points on net pay-per-view revenues as specified in Schedule A to be attached. The calculation methodology and payment schedule shall be provided in writing within 30 days of the event, and Fighter shall have the right to audit the Promoter's books and records relating to the calculation.\n11. Likeness and Image Rights. Fighter grants Promoter a limited license to use Fighter's name, likeness, and biographical information for the promotion of events under this Agreement. This license does not extend to merchandise, video games, or use after the term without separate written consent.\n12. Sponsorship Rights. Fighter has the right to wear approved sponsors during bouts, subject to commission rules. Promoter shall not unreasonably withhold approval of sponsors who are not competitors of Promoter's sponsors.\n13. Champion's Clause. If Fighter wins a championship during the term, Promoter may offer an extension of up to 12 months, subject to mutual agreement. Fighter retains the right to decline the extension without penalty.\n14. Assignment and Transfer. Neither Party may assign or transfer this Agreement without the written consent of the other Party. Consent shall not be unreasonably withheld.",
+  "reviewed_at": "2026-02-03T11:00:00.000Z",
+  "review_report": {
+    "format": "ptl-legal-review-all-v1",
+    "scope": "all_reference_categories",
+    "reference_id": "all_reference_categories",
+    "reference_version": "0.2.0",
+    "compared_reference_ids": [
+      "ref_exclusivity_bout",
+      "ref_term_duration",
+      "ref_purse_schedule",
+      "ref_cancellation",
+      "ref_medical_suspension",
+      "ref_matchmaking",
+      "ref_weight_cut",
+      "ref_termination_cause",
+      "ref_termination_asymmetric",
+      "ref_ppv_revenue",
+      "ref_likeness_rights",
+      "ref_sponsorship_rights",
+      "ref_champions_clause",
+      "ref_assignment_transfer"
+    ],
+    "categories": [
+      {
+        "reference_id": "ref_exclusivity_bout",
+        "reference_category": "Exclusivity",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "fb9cef37c10ee561567ff617fc10577774d97afe0b9e6a675e0e98d9c11ccbcc"
+      },
+      {
+        "reference_id": "ref_term_duration",
+        "reference_category": "Term / Duration",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "1ae10229e0924f80acb5c7d421ce974baf526016f45705b7287ecc1227d9ce3d"
+      },
+      {
+        "reference_id": "ref_purse_schedule",
+        "reference_category": "Purse & Payment Schedule",
+        "flag_count": 1,
+        "suppressed": 0,
+        "escalation_required": true,
+        "report_hash": "893ec9f93b8bbfab74bb0507de7813abb48bfadc033889f46d7ce2e289b5bc3e"
+      },
+      {
+        "reference_id": "ref_cancellation",
+        "reference_category": "Cancellation / Replacement",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "64212f915290164a9ed52735596d843fb10cd6c59dfc5f90b5e1570bd5486078"
+      },
+      {
+        "reference_id": "ref_medical_suspension",
+        "reference_category": "Medical Suspension",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "6f079d088aab770af23f02a70bf6ba27de8f32a70865e03a985835de95715de2"
+      },
+      {
+        "reference_id": "ref_matchmaking",
+        "reference_category": "Matchmaking / Opponent Approval",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "7a6a4f0e0efd2712e8ef626f4f9887b4345e60b36d5c7142073436ea65e08919"
+      },
+      {
+        "reference_id": "ref_weight_cut",
+        "reference_category": "Weight-Cut / Miss Weight Penalties",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "be2df90bd9eb0abff90f969b3498060257c8c9d966cd8dc18dff6c676b33e580"
+      },
+      {
+        "reference_id": "ref_termination_cause",
+        "reference_category": "Termination for Cause",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "114a016a68a173f95537efd2a2e40e5c004d93861fc3575c08d9d108917fda34"
+      },
+      {
+        "reference_id": "ref_termination_asymmetric",
+        "reference_category": "One-Sided Termination",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "b2d029a3c9180d4f5416011546b57437bf750ec1b92689cce0e8f11e3b39c795"
+      },
+      {
+        "reference_id": "ref_ppv_revenue",
+        "reference_category": "PPV / Revenue Share",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "5cb9757d6ace10fdfdf74437ce6e2366a561890ee9a23f67590c3977ebbae98e"
+      },
+      {
+        "reference_id": "ref_likeness_rights",
+        "reference_category": "Likeness / Image Rights",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "6e420315b35b3b5f4bf4ee801b49bd3e5fb358837ac7904adf6c6534c3943b6a"
+      },
+      {
+        "reference_id": "ref_sponsorship_rights",
+        "reference_category": "Sponsorship Rights",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "13ab5ed43d4f2af31846ae3947fa6ec73d5a23881bfd59c71e8596894d48b16a"
+      },
+      {
+        "reference_id": "ref_champions_clause",
+        "reference_category": "Champion's Clause",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "1ecc7fe00045c507cb7a05d50970cac9c842ba3481bd16b5e81d16366afe325f"
+      },
+      {
+        "reference_id": "ref_assignment_transfer",
+        "reference_category": "Assignment / Transfer",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "235a49b76fe21ac128ce4259615a7e54f3be7f52bb5447c2c645aec6dca91dc7"
+      }
+    ],
+    "flags": [
+      {
+        "id": "ref_purse_schedule:REF_PURSE_SCHEDULE_UNBOUNDED_DEDUCTIONS",
+        "severity": "major",
+        "party_impact": "fighter",
+        "clause_ref": "Section 3",
+        "contract_excerpt": "Purse and Payment Schedule. Promoter shall pay Fighter a contracted purse of $12,000 for each bout. Promoter may deduct taxes, travel, licensing, and training expenses from the purse at its sole discretion and without limit.",
+        "reference_excerpt": "The agreement should state the total purse, show money, win bonus, payment timing (including any payment due at signing or weigh-in and the deadline after the bout), and payment method. Any deduction, fine, or withholding must be itemized and tied to a stated breach.",
+        "summary": "Deductions, fines or withholdings are discretionary or unbounded.",
+        "asymmetry_flag": true,
+        "escalation_recommended": true,
+        "reference_id": "ref_purse_schedule",
+        "reference_category": "Purse & Payment Schedule"
+      }
+    ],
+    "redline_draft": "1. Section 3 — Deductions, fines or withholdings are discretionary or unbounded. Proposed reference language: \"The agreement should state the total purse, show money, win bonus, payment timing (including any payment due at signing or weigh-in and the deadline after the bout), and payment method. Any deduction, fine, or withholding must be itemized and tied to a stated breach.\"",
+    "escalation_required": true,
+    "disclaimer": "This tool produces a structural comparison between a contract and reference language. It is not legal advice, not a compliance check, and not a substitute for licensed counsel. Athletic commission rules, union agreements, and jurisdiction-specific enforceability may apply and are outside the scope of this comparison. Consult a licensed attorney in the relevant jurisdiction before signing."
+  },
+  "review_report_hash": "bf1d1cfdb348ee43f9058d40c031f848bdfe421520997bc6ac36f3bb2d1bf2cb",
+  "flags_summary": {
+    "total": 1,
+    "major": 1,
+    "minor": 0,
+    "escalation_required": true
+  },
+  "final_stamp": {
+    "format": "ptl-final-stamp-bundle-v1",
+    "version": 1,
+    "bout_id": "8a47567032b4a19e3a9b641ef412bb8e35fdbee6ccea6449ef70915ccd0379d0",
+    "final_text_sha256": "8a47567032b4a19e3a9b641ef412bb8e35fdbee6ccea6449ef70915ccd0379d0",
+    "final_signature": "N93demmim00rjoiEU3EdtZDVPMbJcMkw5HHOI9N3xIo3ux_R_pWuKfEeaq9xXm96592Yw7RlEHHKEH2to7OCCQ",
+    "ots_ref": "mock (simulated projection — offline fixture build, no OpenTimestamps calendar contacted) · 8a47567032b4a19e3a9b641ef412bb8e35fdbee6ccea6449ef70915ccd0379d0",
+    "review_report_hash": "bf1d1cfdb348ee43f9058d40c031f848bdfe421520997bc6ac36f3bb2d1bf2cb",
+    "baseline_hash": "82cb20587d43bd4153110a26a48088f345c913e44bb3a10f78f988cf76cb732a",
+    "reference_id": "all_reference_categories",
+    "reference_version": "0.2.0",
+    "redline_accepted": false,
+    "final_stamped_hash": "fbf1ce693974d822bea7bb64e83898a401624b4b2249d397bef2d0ee9d049c08",
+    "stamped_at": "2026-02-03T11:01:00.000Z",
+    "public_key": "9SNDxTVat10zMUHAib94q5E0Va7kHV68NwwaSlIjNTM",
+    "public_key_jwk": {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "9SNDxTVat10zMUHAib94q5E0Va7kHV68NwwaSlIjNTM"
+    },
+    "disclaimer": "This stamp confirms the existence and integrity of the reviewed documents. It does not constitute legal advice or validation of contract enforceability.",
+    "signature_algorithm": "Ed25519",
+    "key_tag": "sim-demo-key",
+    "key_note": "Deterministic demo-only Ed25519 key for simulated evidence. It is not a secret, not a user identity, and must never be used for real contracts.",
+    "signed_payload": {
+      "format": "ptl-final-stamp-bundle-v1",
+      "version": 1,
+      "bout_id": "8a47567032b4a19e3a9b641ef412bb8e35fdbee6ccea6449ef70915ccd0379d0",
+      "final_text_sha256": "8a47567032b4a19e3a9b641ef412bb8e35fdbee6ccea6449ef70915ccd0379d0",
+      "review_report_hash": "bf1d1cfdb348ee43f9058d40c031f848bdfe421520997bc6ac36f3bb2d1bf2cb",
+      "baseline_hash": "82cb20587d43bd4153110a26a48088f345c913e44bb3a10f78f988cf76cb732a",
+      "reference_id": "all_reference_categories",
+      "reference_version": "0.2.0",
+      "redline_accepted": false,
+      "ots_ref": "mock (simulated projection — offline fixture build, no OpenTimestamps calendar contacted) · 8a47567032b4a19e3a9b641ef412bb8e35fdbee6ccea6449ef70915ccd0379d0",
+      "stamped_at": "2026-02-03T11:01:00.000Z",
+      "disclaimer": "This stamp confirms the existence and integrity of the reviewed documents. It does not constitute legal advice or validation of contract enforceability."
+    },
+    "ots_receipt": {
+      "format": "ptl-mock-ots-v1",
+      "mock": true,
+      "digest_sha256": "8a47567032b4a19e3a9b641ef412bb8e35fdbee6ccea6449ef70915ccd0379d0",
+      "created_at": "2026-02-03T11:01:00.000Z",
+      "reason": "Offline simulated fixture build; no OpenTimestamps calendar was contacted.",
+      "calendar_attempts": [],
+      "attests": "final_text_sha256",
+      "note": "This is NOT an OpenTimestamps proof. The simulated proof bundle is still cryptographically signed and hashed; only the external timestamp is mock-labelled because these fixtures are generated offline."
+    },
+    "simulation_disclaimer": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns."
+  },
+  "public_proof_bundle": {
+    "alg": "Ed25519",
+    "counterparty_pubkey": "",
+    "public_key": "9SNDxTVat10zMUHAib94q5E0Va7kHV68NwwaSlIjNTM",
+    "statement": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns. Simulated Final Stamp Public Proof Bundle for case-02-dante-cross: fictional fighter Dante Cross, fictional manager Ruben Alvarez, fictional promoter Ironwood Combat Series. Failure archetype: Unbounded purse deductions. Hash chain — baseline 82cb20587d43bd4153110a26a48088f345c913e44bb3a10f78f988cf76cb732a; review bf1d1cfdb348ee43f9058d40c031f848bdfe421520997bc6ac36f3bb2d1bf2cb; final fbf1ce693974d822bea7bb64e83898a401624b4b2249d397bef2d0ee9d049c08.",
+    "timestamp": "2026-02-03T11:01:00.000Z",
+    "type": "contract",
+    "signature": "oew74UixMk4zlguU2sEgLynLeLYy7LYxfxQJuNj6QDmSoOz5gg68jfqar5CjfCRUpel2GlrZUq8BeOUoesI9Ag",
+    "digest_sha256": "deb75ac9d86df3f246e96c101e1732bd2d37a5f462e363e865d941ac18c1ed86",
+    "key_mode": "simulated_demo",
+    "key_tag": "sim-demo-key",
+    "key_note": "Deterministic demo-only Ed25519 key for simulated evidence. It is not a secret, not a user identity, and must never be used for real contracts.",
+    "baseline_hash": "82cb20587d43bd4153110a26a48088f345c913e44bb3a10f78f988cf76cb732a",
+    "review_report_hash": "bf1d1cfdb348ee43f9058d40c031f848bdfe421520997bc6ac36f3bb2d1bf2cb",
+    "final_stamped_hash": "fbf1ce693974d822bea7bb64e83898a401624b4b2249d397bef2d0ee9d049c08",
+    "ots_receipt": {
+      "format": "ptl-mock-ots-v1",
+      "mock": true,
+      "digest_sha256": "deb75ac9d86df3f246e96c101e1732bd2d37a5f462e363e865d941ac18c1ed86",
+      "created_at": "2026-02-03T11:01:00.000Z",
+      "reason": "Offline simulated fixture build; no OpenTimestamps calendar was contacted.",
+      "calendar_attempts": [],
+      "attests": "proof_bundle_digest",
+      "note": "This is NOT an OpenTimestamps proof. The simulated proof bundle is still cryptographically signed and hashed; only the external timestamp is mock-labelled because these fixtures are generated offline."
+    },
+    "ots_base64": "",
+    "simulation_disclaimer": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns."
+  }
+}

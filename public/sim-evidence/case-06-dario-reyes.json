@@ -1,0 +1,329 @@
+{
+  "format": "ptl-sim-evidence-case-v1",
+  "case_id": "case-06-dario-reyes",
+  "case_number": 6,
+  "title": "One-sided termination and free assignment",
+  "fighter": "Dario Reyes",
+  "manager": "Camila Torres",
+  "promoter": "Meridian Fight League",
+  "fictional": true,
+  "simulated": true,
+  "disclaimer": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns.",
+  "failure_archetype": {
+    "id": "asymmetric_termination_and_assignment",
+    "label": "Asymmetric termination and assignment",
+    "description": "The promoter may terminate immediately without cure and without cause, while the fighter has no termination right and the promoter may assign the agreement without consent."
+  },
+  "scenario_summary": "Dario Reyes is asked to sign a multi-fight deal with a promoter he has worked with for two years. The illustrative clauses let the promoter terminate immediately without cure and without cause, deny the fighter any termination right, and let the promoter assign the agreement without consent. The review flags the asymmetry before signing.",
+  "simulated_outcome": "Asymmetric termination and unilateral assignment flagged before signing; manager restores mutual cure, mutual notice, and written-consent assignment language.",
+  "baseline_summary": {
+    "terms": "What Dario Reyes understood was promised (audit record only — not compared against the contract): either party could terminate after a 30-day cure period or on 60 days notice, and neither party could assign without written consent.",
+    "canonical_json": "{\"baseline_terms\":\"What Dario Reyes understood was promised (audit record only — not compared against the contract): either party could terminate after a 30-day cure period or on 60 days notice, and neither party could assign without written consent.\"}",
+    "hash_algorithm": "SHA-256 over UTF-8 baseline terms (computeBaselineHash)",
+    "baseline_hash": "4c74c2222a6925d4d782fd08650a758f0c703e4aa24622b6d0756d87a4ef45d8"
+  },
+  "illustrative_contract_text": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters.\nILLUSTRATIVE BOUT AGREEMENT CLAUSE TEXT — built for the PTL MMA Simulated Results demo.\n\nThis Professional Mixed Martial Arts Bout Agreement is entered into by Promoter and Fighter (each, a \"Party\").\n1. Exclusivity. Fighter grants Promoter exclusive rights to promote Fighter's professional mixed martial arts bouts for a period not exceeding 24 months from the date of execution, within a geographic radius not exceeding 500 miles of a designated city, subject to Promoter offering Fighter not fewer than three (3) bouts during the term.\n2. Term and Duration. This Agreement commences on the date of execution and expires at the end of the initial term specified in Section 1, unless earlier ended or extended as provided herein.\n3. Purse and Payment Schedule. Promoter shall pay Fighter a contracted purse of $10,000 for each bout, payable 50% upon execution of the bout agreement and 50% upon completion of the bout. Payment shall be made by bank wire within five (5) business days of completion. Any deductions for taxes, commission fees, or agreed expenses shall be itemized in writing prior to payment.\n4. Cancellation and Replacement. If a bout is cancelled by Promoter for any reason other than Fighter's breach or a commission ruling, Promoter shall pay Fighter 50% of the contracted purse unless a replacement bout is offered and accepted. If a bout is cancelled because Fighter is ruled out by the commission, neither Party owes a cancellation fee and Promoter shall offer a replacement bout within 90 days.\n5. Medical Suspension. If Fighter is placed on medical suspension by a regulatory body, Promoter shall hold Fighter's contract position and reschedule the bout within 120 days of the suspension lifting. Promoter shall not reduce Fighter's contracted purse due to a medically required reschedule.\n6. Matchmaking and Opponent Approval. Promoter has the right to propose opponents and bout dates. Fighter has the right to reasonable approval of opponents, which shall not be unreasonably withheld. Both Parties shall cooperate in good faith to schedule bouts. Bout offers and opponent changes shall be provided to Fighter with not fewer than 14 days prior written notice.\n7. Weight-Cut and Missed Weight Penalties. Fighter shall make the contracted weight on the contracted weigh-in date. If Fighter misses weight, Fighter may be fined up to 20% of purse, with 50% of that fine paid to the opponent. Promoter bears any commission-levied fines not caused by Fighter's breach.\n8. Termination for Cause. Promoter may terminate this Agreement immediately upon any suspected breach, without notice and with no opportunity to cure. Fighter has no right to terminate this Agreement.\n9. Mutual Termination Rights. Promoter may terminate this Agreement without cause at any time. Fighter has no right to terminate this Agreement.\n10. Pay-Per-View and Revenue Share. If a bout is featured on a pay-per-view event, Fighter shall receive points on net pay-per-view revenues as specified in Schedule A to be attached. The calculation methodology and payment schedule shall be provided in writing within 30 days of the event, and Fighter shall have the right to audit the Promoter's books and records relating to the calculation.\n11. Likeness and Image Rights. Fighter grants Promoter a limited license to use Fighter's name, likeness, and biographical information for the promotion of events under this Agreement. This license does not extend to merchandise, video games, or use after the term without separate written consent.\n12. Sponsorship Rights. Fighter has the right to wear approved sponsors during bouts, subject to commission rules. Promoter shall not unreasonably withhold approval of sponsors who are not competitors of Promoter's sponsors.\n13. Champion's Clause. If Fighter wins a championship during the term, Promoter may offer an extension of up to 12 months, subject to mutual agreement. Fighter retains the right to decline the extension without penalty.\n14. Assignment and Transfer. Promoter may assign or transfer this Agreement to any third party without Fighter's consent. Fighter may not assign this Agreement.",
+  "reviewed_at": "2026-06-09T13:20:00.000Z",
+  "review_report": {
+    "format": "ptl-legal-review-all-v1",
+    "scope": "all_reference_categories",
+    "reference_id": "all_reference_categories",
+    "reference_version": "0.2.0",
+    "compared_reference_ids": [
+      "ref_exclusivity_bout",
+      "ref_term_duration",
+      "ref_purse_schedule",
+      "ref_cancellation",
+      "ref_medical_suspension",
+      "ref_matchmaking",
+      "ref_weight_cut",
+      "ref_termination_cause",
+      "ref_termination_asymmetric",
+      "ref_ppv_revenue",
+      "ref_likeness_rights",
+      "ref_sponsorship_rights",
+      "ref_champions_clause",
+      "ref_assignment_transfer"
+    ],
+    "categories": [
+      {
+        "reference_id": "ref_exclusivity_bout",
+        "reference_category": "Exclusivity",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "fb9cef37c10ee561567ff617fc10577774d97afe0b9e6a675e0e98d9c11ccbcc"
+      },
+      {
+        "reference_id": "ref_term_duration",
+        "reference_category": "Term / Duration",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "1ae10229e0924f80acb5c7d421ce974baf526016f45705b7287ecc1227d9ce3d"
+      },
+      {
+        "reference_id": "ref_purse_schedule",
+        "reference_category": "Purse & Payment Schedule",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "8ca8ece254747d111c2685218197e48450a92fcae5ea3c7ee8b109b863cf579f"
+      },
+      {
+        "reference_id": "ref_cancellation",
+        "reference_category": "Cancellation / Replacement",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "64212f915290164a9ed52735596d843fb10cd6c59dfc5f90b5e1570bd5486078"
+      },
+      {
+        "reference_id": "ref_medical_suspension",
+        "reference_category": "Medical Suspension",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "6f079d088aab770af23f02a70bf6ba27de8f32a70865e03a985835de95715de2"
+      },
+      {
+        "reference_id": "ref_matchmaking",
+        "reference_category": "Matchmaking / Opponent Approval",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "7a6a4f0e0efd2712e8ef626f4f9887b4345e60b36d5c7142073436ea65e08919"
+      },
+      {
+        "reference_id": "ref_weight_cut",
+        "reference_category": "Weight-Cut / Miss Weight Penalties",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "be2df90bd9eb0abff90f969b3498060257c8c9d966cd8dc18dff6c676b33e580"
+      },
+      {
+        "reference_id": "ref_termination_cause",
+        "reference_category": "Termination for Cause",
+        "flag_count": 2,
+        "suppressed": 0,
+        "escalation_required": true,
+        "report_hash": "f6e6875dae1b00aa29c5e49427bc4ab745178476b2ee3352c4dc8d042baf76cd"
+      },
+      {
+        "reference_id": "ref_termination_asymmetric",
+        "reference_category": "One-Sided Termination",
+        "flag_count": 2,
+        "suppressed": 0,
+        "escalation_required": true,
+        "report_hash": "9b69fa357a31f5987d1160e43a4d5545656e5cfa12c48fe2a93932e37637b8d7"
+      },
+      {
+        "reference_id": "ref_ppv_revenue",
+        "reference_category": "PPV / Revenue Share",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "5cb9757d6ace10fdfdf74437ce6e2366a561890ee9a23f67590c3977ebbae98e"
+      },
+      {
+        "reference_id": "ref_likeness_rights",
+        "reference_category": "Likeness / Image Rights",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "6e420315b35b3b5f4bf4ee801b49bd3e5fb358837ac7904adf6c6534c3943b6a"
+      },
+      {
+        "reference_id": "ref_sponsorship_rights",
+        "reference_category": "Sponsorship Rights",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "13ab5ed43d4f2af31846ae3947fa6ec73d5a23881bfd59c71e8596894d48b16a"
+      },
+      {
+        "reference_id": "ref_champions_clause",
+        "reference_category": "Champion's Clause",
+        "flag_count": 0,
+        "suppressed": 0,
+        "escalation_required": false,
+        "report_hash": "1ecc7fe00045c507cb7a05d50970cac9c842ba3481bd16b5e81d16366afe325f"
+      },
+      {
+        "reference_id": "ref_assignment_transfer",
+        "reference_category": "Assignment / Transfer",
+        "flag_count": 1,
+        "suppressed": 0,
+        "escalation_required": true,
+        "report_hash": "7508594362a9643f316aef425f2806d81f43e0592effa864cf11c70df67b29c3"
+      }
+    ],
+    "flags": [
+      {
+        "id": "ref_assignment_transfer:REF_ASSIGNMENT_TRANSFER_UNILATERAL_ASSIGNMENT",
+        "severity": "major",
+        "party_impact": "fighter",
+        "clause_ref": "Section 14",
+        "contract_excerpt": "Assignment and Transfer. Promoter may assign or transfer this Agreement to any third party without Fighter's consent. Fighter may not assign this Agreement.",
+        "reference_excerpt": "Assignment or transfer of the agreement should require written consent from the other party. Neither party should transfer the Fighter's personal-services obligations or assign the agreement to an affiliate without notice and consent.",
+        "summary": "Promoter appears able to assign the agreement without Fighter's consent.",
+        "asymmetry_flag": true,
+        "escalation_recommended": true,
+        "reference_id": "ref_assignment_transfer",
+        "reference_category": "Assignment / Transfer"
+      },
+      {
+        "id": "ref_termination_asymmetric:REF_TERMINATION_ASYMMETRIC_ASYMMETRIC_TERMINATION",
+        "severity": "major",
+        "party_impact": "fighter",
+        "clause_ref": "Section 8",
+        "contract_excerpt": "Termination for Cause. Promoter may terminate this Agreement immediately upon any suspected breach, without notice and with no opportunity to cure. Fighter has no right to terminate this Agreement.",
+        "reference_excerpt": "Termination rights should be mutual. If one party may terminate without cause, the other party should have equivalent termination rights or specified compensation for the remaining term and lost opportunities.",
+        "summary": "Promoter may terminate without cause without equivalent Fighter rights or compensation.",
+        "asymmetry_flag": true,
+        "escalation_recommended": true,
+        "reference_id": "ref_termination_asymmetric",
+        "reference_category": "One-Sided Termination"
+      },
+      {
+        "id": "ref_termination_asymmetric:REF_TERMINATION_ASYMMETRIC_ONE_SIDED_TERMINATION",
+        "severity": "major",
+        "party_impact": "fighter",
+        "clause_ref": "Section 8",
+        "contract_excerpt": "Termination for Cause. Promoter may terminate this Agreement immediately upon any suspected breach, without notice and with no opportunity to cure. Fighter has no right to terminate this Agreement.",
+        "reference_excerpt": "Termination rights should be mutual. If one party may terminate without cause, the other party should have equivalent termination rights or specified compensation for the remaining term and lost opportunities.",
+        "summary": "Promoter has a termination right without a matching Fighter termination right.",
+        "asymmetry_flag": true,
+        "escalation_recommended": true,
+        "reference_id": "ref_termination_asymmetric",
+        "reference_category": "One-Sided Termination"
+      },
+      {
+        "id": "ref_termination_cause:REF_TERMINATION_CAUSE_IMMEDIATE_TERMINATION",
+        "severity": "major",
+        "party_impact": "fighter",
+        "clause_ref": "Section 8",
+        "contract_excerpt": "Termination for Cause. Promoter may terminate this Agreement immediately upon any suspected breach, without notice and with no opportunity to cure. Fighter has no right to terminate this Agreement.",
+        "reference_excerpt": "Termination for cause should require written notice describing the material breach, a reasonable cure period where curable, and an opportunity to respond. Accrued payment and medical obligations should survive termination.",
+        "summary": "Termination appears immediate or without notice, contrary to the reference cure process.",
+        "asymmetry_flag": true,
+        "escalation_recommended": true,
+        "reference_id": "ref_termination_cause",
+        "reference_category": "Termination for Cause"
+      },
+      {
+        "id": "ref_termination_cause:REF_TERMINATION_CAUSE_NO_SURVIVAL_OF_ACCRUED_PAYMENT",
+        "severity": "major",
+        "party_impact": "fighter",
+        "clause_ref": "Section 8",
+        "contract_excerpt": "Termination for Cause. Promoter may terminate this Agreement immediately upon any suspected breach, without notice and with no opportunity to cure. Fighter has no right to terminate this Agreement.",
+        "reference_excerpt": "Termination for cause should require written notice describing the material breach, a reasonable cure period where curable, and an opportunity to respond. Accrued payment and medical obligations should survive termination.",
+        "summary": "Survival of accrued purse or medical obligations after termination is not stated.",
+        "asymmetry_flag": true,
+        "escalation_recommended": true,
+        "reference_id": "ref_termination_cause",
+        "reference_category": "Termination for Cause"
+      },
+      {
+        "id": "ESCALATION_MULTI_MAJOR",
+        "severity": "major",
+        "party_impact": "mutual",
+        "clause_ref": "General",
+        "contract_excerpt": "",
+        "reference_excerpt": "",
+        "summary": "5 major deviations from reference language detected across 14 categories; attorney review is recommended.",
+        "asymmetry_flag": true,
+        "escalation_recommended": true
+      }
+    ],
+    "redline_draft": "1. Section 14 — Promoter appears able to assign the agreement without Fighter's consent. Proposed reference language: \"Assignment or transfer of the agreement should require written consent from the other party. Neither party should transfer the Fighter's personal-services obligations or assign the agreement to an affiliate without notice and consent.\"\n2. Section 8 — Promoter may terminate without cause without equivalent Fighter rights or compensation. Proposed reference language: \"Termination rights should be mutual. If one party may terminate without cause, the other party should have equivalent termination rights or specified compensation for the remaining term and lost opportunities.\"\n3. Section 8 — Promoter has a termination right without a matching Fighter termination right. Proposed reference language: \"Termination rights should be mutual. If one party may terminate without cause, the other party should have equivalent termination rights or specified compensation for the remaining term and lost opportunities.\"\n4. Section 8 — Termination appears immediate or without notice, contrary to the reference cure process. Proposed reference language: \"Termination for cause should require written notice describing the material breach, a reasonable cure period where curable, and an opportunity to respond. Accrued payment and medical obligations should survive termination.\"\n5. Section 8 — Survival of accrued purse or medical obligations after termination is not stated. Proposed reference language: \"Termination for cause should require written notice describing the material breach, a reasonable cure period where curable, and an opportunity to respond. Accrued payment and medical obligations should survive termination.\"",
+    "escalation_required": true,
+    "disclaimer": "This tool produces a structural comparison between a contract and reference language. It is not legal advice, not a compliance check, and not a substitute for licensed counsel. Athletic commission rules, union agreements, and jurisdiction-specific enforceability may apply and are outside the scope of this comparison. Consult a licensed attorney in the relevant jurisdiction before signing."
+  },
+  "review_report_hash": "8dd6012d204595edf79b5864cf2f81ec0aae4a8e496d39730bb7d0292b41816f",
+  "flags_summary": {
+    "total": 6,
+    "major": 6,
+    "minor": 0,
+    "escalation_required": true
+  },
+  "final_stamp": {
+    "format": "ptl-final-stamp-bundle-v1",
+    "version": 1,
+    "bout_id": "7f522561b45b37689a0e1fed219ce48c443723eb11b4141f2026226b73724758",
+    "final_text_sha256": "7f522561b45b37689a0e1fed219ce48c443723eb11b4141f2026226b73724758",
+    "final_signature": "e8NydRfZw3feK7NZVZyu-3xziYaMgGBF08uOniBZFwLYAb4juj6AzEDdrkDDNj96Y9G3F5P_YyVDPt7hA8DqDA",
+    "ots_ref": "mock (simulated projection — offline fixture build, no OpenTimestamps calendar contacted) · 7f522561b45b37689a0e1fed219ce48c443723eb11b4141f2026226b73724758",
+    "review_report_hash": "8dd6012d204595edf79b5864cf2f81ec0aae4a8e496d39730bb7d0292b41816f",
+    "baseline_hash": "4c74c2222a6925d4d782fd08650a758f0c703e4aa24622b6d0756d87a4ef45d8",
+    "reference_id": "all_reference_categories",
+    "reference_version": "0.2.0",
+    "redline_accepted": false,
+    "final_stamped_hash": "911626ec239557157cb4a334e778b94c94a99eb0d92f6bb4c44978a45410d007",
+    "stamped_at": "2026-06-09T13:23:00.000Z",
+    "public_key": "9SNDxTVat10zMUHAib94q5E0Va7kHV68NwwaSlIjNTM",
+    "public_key_jwk": {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "9SNDxTVat10zMUHAib94q5E0Va7kHV68NwwaSlIjNTM"
+    },
+    "disclaimer": "This stamp confirms the existence and integrity of the reviewed documents. It does not constitute legal advice or validation of contract enforceability.",
+    "signature_algorithm": "Ed25519",
+    "key_tag": "sim-demo-key",
+    "key_note": "Deterministic demo-only Ed25519 key for simulated evidence. It is not a secret, not a user identity, and must never be used for real contracts.",
+    "signed_payload": {
+      "format": "ptl-final-stamp-bundle-v1",
+      "version": 1,
+      "bout_id": "7f522561b45b37689a0e1fed219ce48c443723eb11b4141f2026226b73724758",
+      "final_text_sha256": "7f522561b45b37689a0e1fed219ce48c443723eb11b4141f2026226b73724758",
+      "review_report_hash": "8dd6012d204595edf79b5864cf2f81ec0aae4a8e496d39730bb7d0292b41816f",
+      "baseline_hash": "4c74c2222a6925d4d782fd08650a758f0c703e4aa24622b6d0756d87a4ef45d8",
+      "reference_id": "all_reference_categories",
+      "reference_version": "0.2.0",
+      "redline_accepted": false,
+      "ots_ref": "mock (simulated projection — offline fixture build, no OpenTimestamps calendar contacted) · 7f522561b45b37689a0e1fed219ce48c443723eb11b4141f2026226b73724758",
+      "stamped_at": "2026-06-09T13:23:00.000Z",
+      "disclaimer": "This stamp confirms the existence and integrity of the reviewed documents. It does not constitute legal advice or validation of contract enforceability."
+    },
+    "ots_receipt": {
+      "format": "ptl-mock-ots-v1",
+      "mock": true,
+      "digest_sha256": "7f522561b45b37689a0e1fed219ce48c443723eb11b4141f2026226b73724758",
+      "created_at": "2026-06-09T13:23:00.000Z",
+      "reason": "Offline simulated fixture build; no OpenTimestamps calendar was contacted.",
+      "calendar_attempts": [],
+      "attests": "final_text_sha256",
+      "note": "This is NOT an OpenTimestamps proof. The simulated proof bundle is still cryptographically signed and hashed; only the external timestamp is mock-labelled because these fixtures are generated offline."
+    },
+    "simulation_disclaimer": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns."
+  },
+  "public_proof_bundle": {
+    "alg": "Ed25519",
+    "counterparty_pubkey": "",
+    "public_key": "9SNDxTVat10zMUHAib94q5E0Va7kHV68NwwaSlIjNTM",
+    "statement": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns. Simulated Final Stamp Public Proof Bundle for case-06-dario-reyes: fictional fighter Dario Reyes, fictional manager Camila Torres, fictional promoter Meridian Fight League. Failure archetype: Asymmetric termination and assignment. Hash chain — baseline 4c74c2222a6925d4d782fd08650a758f0c703e4aa24622b6d0756d87a4ef45d8; review 8dd6012d204595edf79b5864cf2f81ec0aae4a8e496d39730bb7d0292b41816f; final 911626ec239557157cb4a334e778b94c94a99eb0d92f6bb4c44978a45410d007.",
+    "timestamp": "2026-06-09T13:23:00.000Z",
+    "type": "contract",
+    "signature": "W9Cn7GykbNYiKII_fHov6n2Q1QzyNHU_LyCOtfaOR-Sr9goXCO7b7AiRum5wQ9rxRujsb2eDuUhFJlbP0t0IDg",
+    "digest_sha256": "0813b232af24a220bb9335efc3ba78a706f7f40d4dd3869f4d19bb5646625d65",
+    "key_mode": "simulated_demo",
+    "key_tag": "sim-demo-key",
+    "key_note": "Deterministic demo-only Ed25519 key for simulated evidence. It is not a secret, not a user identity, and must never be used for real contracts.",
+    "baseline_hash": "4c74c2222a6925d4d782fd08650a758f0c703e4aa24622b6d0756d87a4ef45d8",
+    "review_report_hash": "8dd6012d204595edf79b5864cf2f81ec0aae4a8e496d39730bb7d0292b41816f",
+    "final_stamped_hash": "911626ec239557157cb4a334e778b94c94a99eb0d92f6bb4c44978a45410d007",
+    "ots_receipt": {
+      "format": "ptl-mock-ots-v1",
+      "mock": true,
+      "digest_sha256": "0813b232af24a220bb9335efc3ba78a706f7f40d4dd3869f4d19bb5646625d65",
+      "created_at": "2026-06-09T13:23:00.000Z",
+      "reason": "Offline simulated fixture build; no OpenTimestamps calendar was contacted.",
+      "calendar_attempts": [],
+      "attests": "proof_bundle_digest",
+      "note": "This is NOT an OpenTimestamps proof. The simulated proof bundle is still cryptographically signed and hashed; only the external timestamp is mock-labelled because these fixtures are generated offline."
+    },
+    "ots_base64": "",
+    "simulation_disclaimer": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns."
+  }
+}

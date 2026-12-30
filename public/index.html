@@ -1218,6 +1218,132 @@
       </div>
     </section>
 
+    <!-- Simulated Results (Advanced only) ------------------------------------>
+    <section role="tabpanel" id="panel-sim" aria-labelledby="tab-sim" tabindex="0" hidden>
+      <div class="panel-head">
+        <h2>Simulated Results</h2>
+        <p>Six featured case studies from an 18-month, 12-fighter simulated MMA ecosystem. Each proof bundle uses real SHA-256, Ed25519, and OpenTimestamps receipt logic — inspect the evidence and verify it in the app.</p>
+      </div>
+
+      <div class="sim-banner" role="note" aria-label="Simulated results disclaimer">
+        <p id="sim-disclaimer">SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns.</p>
+      </div>
+
+      <div class="sim-kpis" id="sim-kpis" aria-label="Simulated portfolio outcomes">
+        <article class="sim-kpi">
+          <p class="sim-kpi-label">Adverse Clauses Caught</p>
+          <p class="sim-kpi-value">0 → 9</p>
+          <p class="sim-kpi-note">Across 24 simulated contracts</p>
+        </article>
+        <article class="sim-kpi">
+          <p class="sim-kpi-label">Disputes</p>
+          <p class="sim-kpi-value">4 → 1 (−75%)</p>
+          <p class="sim-kpi-note">Baseline compared with PTL-assisted cohort</p>
+        </article>
+        <article class="sim-kpi">
+          <p class="sim-kpi-label">Dispute Cycle Time</p>
+          <p class="sim-kpi-value">4 mo → 3 wk</p>
+          <p class="sim-kpi-note">Baseline compared with PTL-assisted cohort</p>
+        </article>
+        <article class="sim-kpi">
+          <p class="sim-kpi-label">Estimated Legal/Dispute Cost Saved</p>
+          <p class="sim-kpi-value">$48k–$70k</p>
+          <p class="sim-kpi-note">For 2.5 hrs total effort</p>
+        </article>
+      </div>
+
+      <article class="card sim-compare-card">
+        <div class="card-head">
+          <h3>Without PTL vs. with PTL</h3>
+          <span class="chip chip-mock">Simulated projection</span>
+        </div>
+        <div class="sim-table-wrap">
+          <table class="sim-compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Measure</th>
+                <th scope="col">Without PTL (simulated baseline)</th>
+                <th scope="col">With PTL (simulated projection)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Contracts</th>
+                <td>24 signed ad hoc, no systematic reference check</td>
+                <td>24 reviewed against all 14 reference categories</td>
+              </tr>
+              <tr>
+                <th scope="row">Adverse clauses caught</th>
+                <td>0</td>
+                <td>9</td>
+              </tr>
+              <tr>
+                <th scope="row">Disputes</th>
+                <td>4</td>
+                <td>1 (−75%)</td>
+              </tr>
+              <tr>
+                <th scope="row">Dispute cycle time</th>
+                <td>4 months</td>
+                <td>3 weeks</td>
+              </tr>
+              <tr>
+                <th scope="row">Estimated legal / dispute cost</th>
+                <td>Baseline dispute costs</td>
+                <td>$48k–$70k saved</td>
+              </tr>
+              <tr>
+                <th scope="row">Total effort</th>
+                <td>Not tracked</td>
+                <td>2.5 hrs</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">All figures are modeled projections over 24 fictional contracts, not measured field data. The proof bundles below are real deterministic cryptography over those fictional scenarios.</p>
+      </article>
+
+      <article class="card sim-inspector" id="sim-inspector" hidden aria-live="polite">
+        <div class="card-head">
+          <h3 id="sim-inspector-title">Evidence inspector</h3>
+          <button type="button" class="btn small" id="btn-sim-inspector-close">Close inspector</button>
+        </div>
+        <div id="sim-inspector-body"></div>
+      </article>
+
+      <section class="sim-cases-section" aria-labelledby="sim-cases-title">
+        <div class="section-head">
+          <h3 id="sim-cases-title">Featured case evidence</h3>
+          <p class="muted">Six representative deep dives from the 24-contract simulated cohort. Inspect the exact flags and hash chain, load a bundle into Verify, or download the proof bundle.</p>
+        </div>
+        <p class="muted" id="sim-cases-status">Loading simulated case evidence…</p>
+        <div class="sim-cases" id="sim-cases"></div>
+      </section>
+
+      <div class="grid two sim-notes">
+        <article class="card">
+          <h3>What This Simulation Does <em>NOT</em> Prove</h3>
+          <ul class="sim-not-prove">
+            <li><strong>Promoter cooperation is assumed.</strong> The projection assumes a promoter shares complete contract text and honors the stamped record. Real adoption depends on counterparty buy-in; a fighter-side review cannot force a promoter to participate.</li>
+            <li><strong>The heuristic review engine has limits.</strong> PTL compares clause text against 14 reference categories with deterministic rules. It can miss uncommon wording or flag language that is acceptable in context. It is a structural comparison, not legal advice, and attorney review remains necessary for major flags.</li>
+            <li><strong>A hash chain is not legal enforcement.</strong> Hashes, Ed25519 signatures, and receipts prove what text existed, who signed it, and that it has not changed. They do not prove that a clause is enforceable or that a party will comply; enforcement still runs through counsel, commissions, arbitration, or courts.</li>
+            <li><strong>Nothing here is measured field data.</strong> The fighters, managers, promoters, bouts, and dollar outcomes are fictional and modeled from documented MMA contract failure patterns. The 2.5-hour effort figure and $48k–$70k savings range are projections, not observed averages.</li>
+            <li><strong>Offline OTS receipts are mock-labelled.</strong> These fixtures are built offline, so each OpenTimestamps receipt is marked mock. The SHA-256 hashes and Ed25519 signatures are still real and verifiable; only the external Bitcoin timestamp is absent.</li>
+          </ul>
+        </article>
+
+        <article class="card sim-callout" id="sim-pilot">
+          <p class="sim-callout-label">Live Pilot Targets</p>
+          <h3>From simulated evidence to measured pilot outcomes</h3>
+          <p>The next step is a live pilot with real managers. Pilot outcomes will be measured, not simulated, and shared separately with consent. Target: the first 5 managers.</p>
+          <div class="btn-row">
+            <a class="btn primary" href="mailto:lockekdauch@proton.me?subject=PTL%20MMA%20pilot">Email lockekdauch@proton.me to start a pilot</a>
+          </div>
+          <p class="hint">Or write to <a href="mailto:lockekdauch@proton.me">lockekdauch@proton.me</a> directly.</p>
+        </article>
+      </div>
+    </section>
+
     <!-- Developer Tools ------------------------------------------------------>
     <section role="tabpanel" id="panel-developer" aria-labelledby="tab-developer" tabindex="0" hidden>
       <div class="dev-tabs" role="tablist" aria-label="Developer tools">
