@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <!-- Full Audit is a default-disabled scaffold. Set this flag to "true" only for an internal preview in Advanced mode. -->
+  <meta name="ptl-full-audit-enabled" content="false">
   <meta name="description" content="Portable Trust Ledger — MMA v0.2: tamper-evident bout contracts, local contract dashboard, and Legal Diff reference comparison with Final Stamp lineage.">
   <title>Portable Trust Ledger — MMA</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -1608,6 +1610,31 @@
             <a class="btn" id="btn-send-dev-email" href="mailto:lockekdauch@proton.me?subject=PTL%20MMA%20Developer%20Inquiry">Send via Email</a>
           </div>
           <p class="hint" id="dev-submit-status" role="status"></p>
+        </article>
+
+        <!-- Full Audit internal preview (default-disabled scaffold) ------------->
+        <article class="card" id="full-audit-preview" data-full-audit-enabled="false" hidden>
+          <div class="card-head">
+            <h3>Full Audit preview</h3>
+            <span class="chip" id="full-audit-preview-chip">Disabled</span>
+          </div>
+          <p class="hint">Internal preview only. The scaffold stays disabled by default; it is shown only when <code>data-full-audit-enabled</code> / the <code>ptl-full-audit-enabled</code> config flag is set to <code>true</code> and Advanced mode is active. It is never shown in Simple mode and adds no navigation tab.</p>
+          <div id="full-audit-preview-controls" hidden>
+            <label class="field">
+              <span>Bout agreement text (local preview)</span>
+              <textarea id="full-audit-preview-bout" rows="4" placeholder="Paste bout agreement text for a local Full Audit preview"></textarea>
+            </label>
+            <label class="field">
+              <span>Addendum or related document (optional)</span>
+              <textarea id="full-audit-preview-addendum" rows="3" placeholder="Paste an addendum, release or roster excerpt to compare"></textarea>
+            </label>
+            <div class="btn-row">
+              <button type="button" class="btn primary" id="btn-full-audit-preview">Run internal preview</button>
+            </div>
+            <p class="hint" id="full-audit-preview-status" role="status"></p>
+            <p class="hint" id="full-audit-preview-disclaimer"></p>
+            <pre class="pilot-summary-text" id="full-audit-preview-output" hidden></pre>
+          </div>
         </article>
       </section>
     </section>

@@ -140,6 +140,10 @@ import {
   validateEscrowAmount,
   validateEscrowRecord
 } from './escrow.js';
+import {
+  FULL_AUDIT_DISCLAIMER,
+  runFullAudit
+} from './full-audit.js';
 
 const $ = (id) => document.getElementById(id);
 const encoder = new TextEncoder();
@@ -358,6 +362,87 @@ function applyUiModeUi() {
       if (button) tabNav.append(button);
     }
   }
+  syncFullAuditPreview();
+}
+
+/* Full Audit internal preview (default-disabled scaffold) ------------------ */
+
+const fullAuditPreview = $('full-audit-preview');
+
+function fullAuditConfigEnabled() {
+  if (window.PTL_FULL_AUDIT_ENABLED === true) return true;
+  const config = window.PTL_CONFIG;
+  if (config && config.fullAuditEnabled === true) return true;
+  const meta = document.querySelector('meta[name="ptl-full-audit-enabled"]');
+  return Boolean(meta && meta.getAttribute('content') === 'true');
+}
+
+function fullAuditPreviewEnabled() {
+  return fullAuditConfigEnabled() && state.uiMode !== 'simple';
+}
+
+function syncFullAuditPreview(forceOff = false) {
+  if (!fullAuditPreview) return;
+  const enabled = !forceOff && fullAuditPreviewEnabled();
+  fullAuditPreview.dataset.fullAuditEnabled = String(enabled);
+  fullAuditPreview.hidden = !enabled;
+  const controls = $('full-audit-preview-controls');
+  if (controls) {
+    controls.hidden = !enabled;
+    if (!enabled) {
+      const output = $('full-audit-preview-output');
+      if (output) {
+        output.hidden = true;
+        output.textContent = '';
+      }
+      const status = $('full-audit-preview-status');
+      if (status) status.textContent = '';
+    }
+  }
+  const chip = $('full-audit-preview-chip');
+  if (chip) chip.textContent = enabled ? 'Internal preview' : 'Disabled';
+  const disclaimer = $('full-audit-preview-disclaimer');
+  if (disclaimer) disclaimer.textContent = enabled ? FULL_AUDIT_DISCLAIMER : '';
+}
+
+if ($('btn-full-audit-preview')) {
+  $('btn-full-audit-preview').addEventListener('click', async () => {
+    if (!fullAuditPreviewEnabled()) {
+      syncFullAuditPreview(true);
+      return;
+    }
+    const status = $('full-audit-preview-status');
+    const output = $('full-audit-preview-output');
+    const boutText = $('full-audit-preview-bout')?.value?.trim() || '';
+    const addendumText = $('full-audit-preview-addendum')?.value?.trim() || '';
+    if (!boutText) {
+      status.textContent = 'Paste bout agreement text before running the internal preview.';
+      return;
+    }
+    status.textContent = 'Running deterministic local preview…';
+    output.hidden = true;
+    output.textContent = '';
+    try {
+      const library = await loadLegalReferenceLibrary();
+      const documents = [
+        { id: 'preview-bout', label: 'Preview bout agreement', role: 'bout', text: boutText }
+      ];
+      if (addendumText) {
+        documents.push({
+          id: 'preview-addendum',
+          label: 'Preview addendum',
+          role: 'addendum',
+          text: addendumText
+        });
+      }
+      const report = await runFullAudit({ documents, options: library ? { library } : {} });
+      output.textContent = JSON.stringify(report, null, 2);
+      output.hidden = false;
+      status.textContent = `Preview complete — ${report.cross_document_checks.length} cross-document check(s). full_audit_hash: ${report.full_audit_hash}. This preview runs locally in the browser and is not uploaded.`;
+    } catch (err) {
+      status.textContent = `Preview failed: ${err?.message || 'unknown error'}`;
+    }
+  });
 }
 
 function setUiMode(mode, { persist = true } = {}) {

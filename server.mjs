@@ -23,6 +23,7 @@ import {
   redactPii,
   runLegalReview
 } from './public/js/legal-review.js';
+import { runFullAudit } from './public/js/full-audit.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(ROOT, 'public');
@@ -87,6 +88,19 @@ function hasForbiddenProviderKey(value, depth = 0) {
   for (const [key, nested] of Object.entries(value)) {
     if (FORBIDDEN_PROVIDER_KEY.test(key)) return true;
     if (hasForbiddenProviderKey(nested, depth + 1)) return true;
+  }
+  return false;
+}
+
+// Full Audit accepts only document text and no client options, so any
+// key/token/secret/credential-like field name anywhere in the body is rejected.
+const FULL_AUDIT_FORBIDDEN_FIELD = /(?:api[-_]?key|key|token|secret|credential|password|authorization)/i;
+
+function hasForbiddenFullAuditField(value, depth = 0) {
+  if (!value || typeof value !== 'object' || depth > 6) return false;
+  for (const [key, nested] of Object.entries(value)) {
+    if (FULL_AUDIT_FORBIDDEN_FIELD.test(key)) return true;
+    if (hasForbiddenFullAuditField(nested, depth + 1)) return true;
   }
   return false;
 }
@@ -607,6 +621,38 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, providerAvailability());
     }
 
+    // Full Audit is a default-disabled scaffold: the route does not exist
+    // unless the server explicitly opts in with FULL_AUDIT_ENABLED=true.
+    if (url.pathname === '/api/full-audit') {
+      if (process.env.FULL_AUDIT_ENABLED !== 'true') {
+        return sendJson(res, 404, {
+          enabled: false,
+          error: 'Full Audit is disabled by default. Set FULL_AUDIT_ENABLED=true on the server to enable it.'
+        });
+      }
+      if (req.method !== 'POST') {
+        return sendJson(res, 405, { error: 'Method not allowed' });
+      }
+      const body = await readJson(req);
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return sendJson(res, 400, { error: 'Request body must be a JSON object.' });
+      }
+      // Keys are env-only: reject key-like fields anywhere in the request body.
+      if (hasForbiddenProviderKey(body) || hasForbiddenFullAuditField(body)) {
+        return sendJson(res, 400, {
+          error: 'API keys must be configured via server environment variables, not passed in requests.'
+        });
+      }
+      if (!Array.isArray(body.documents)) {
+        return sendJson(res, 400, { error: 'documents must be an array of documents.' });
+      }
+      // runFullAudit enforces the document-count (12), per-document (200 KB),
+      // and total (1 MB) limits and uses the server-loaded reference library.
+      const library = await loadLegalTemplates();
+      const report = await runFullAudit({ documents: body.documents, options: { library } });
+      return sendJson(res, 200, report);
+    }
+
     if (req.method === 'POST' && url.pathname === '/api/legal-review') {
       const started = Date.now();
       const body = await readJson(req);
@@ -760,6 +806,11 @@ server.listen(PORT, HOST, () => {
   const providers = providerAvailability().providers;
   console.log(
     `Legal review external providers: openai=${providers.openai ? 'configured' : 'off'}, anthropic=${providers.anthropic ? 'configured' : 'off'}, ollama=${providers.ollama ? 'configured' : 'off'} (heuristic always available).`
+  );
+  console.log(
+    process.env.FULL_AUDIT_ENABLED === 'true'
+      ? 'Full Audit: enabled (FULL_AUDIT_ENABLED=true); POST /api/full-audit is available.'
+      : 'Full Audit: disabled by default (set FULL_AUDIT_ENABLED=true to enable POST /api/full-audit).'
   );
   console.log('Press Ctrl+C to stop.');
 });
