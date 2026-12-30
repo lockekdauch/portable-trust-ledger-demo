@@ -73,6 +73,24 @@ import {
   upsertBout
 } from './bouts.js';
 import {
+  FINAL_STAMP_DISCLAIMER,
+  FINAL_STAMP_FORMAT,
+  FINAL_STAMP_VERSION,
+  LEGAL_REVIEW_DISCLAIMER,
+  MAX_BASELINE_BYTES,
+  MAX_LEGAL_TEXT_BYTES,
+  appendReviewStage,
+  buildFinalStampBundle,
+  buildLegalLineage,
+  computeBaselineHash,
+  computeFinalStampedHash,
+  computeProposedRedlineHash,
+  findReferenceTemplate,
+  isFlagOnlyTemplate,
+  isReviewStageEntry,
+  reviewChainStageStatus
+} from './legal-review.js';
+import {
   ESCROW_NETWORKS,
   ESCROW_SIGNER_LABELS,
   ESCROW_SIGNER_ROLES,
@@ -106,6 +124,15 @@ const state = {
   pilot: null,
   developer: null,
   lastReview: null,
+  legal: {
+    library: null,
+    health: null,
+    selectedBoutId: '',
+    intakeSource: 'paste',
+    intakeFilename: null,
+    review: null,
+    stamped: null
+  },
   verify: {
     bundle: null,
     proof: null,
@@ -197,6 +224,7 @@ const panels = {
   verify: $('panel-verify'),
   why: $('panel-why'),
   pilot: $('panel-pilot'),
+  legal: $('panel-legal'),
   developer: $('panel-developer')
 };
 
@@ -209,6 +237,15 @@ function selectTab(name, focus = false) {
   }
   for (const [key, panel] of Object.entries(panels)) {
     panel.hidden = key !== name;
+  }
+  if (name === 'legal') {
+    if (!state.legal.library) void loadLegalReferenceLibrary();
+    else renderLegalReferenceBox();
+    renderLegalBoutOptions();
+    updateLegalCounts();
+    if (!state.legal.health) void loadLegalProviderHealth();
+    else renderLegalProviderStatus();
+    if (state.legal.review) void renderLegalStampStep();
   }
 }
 
@@ -280,6 +317,7 @@ async function refreshIdentity() {
     $('pubkey-display').value = '';
     $('fingerprint').textContent = '—';
     $('created-at').textContent = '—';
+    if (state.legal.review) void renderLegalStampStep();
     return;
   }
 
@@ -291,6 +329,7 @@ async function refreshIdentity() {
   } catch {
     $('fingerprint').textContent = '—';
   }
+  if (state.legal.review) void renderLegalStampStep();
 }
 
 $('btn-generate').addEventListener('click', async () => {
@@ -1037,6 +1076,7 @@ $('btn-download-public').addEventListener('click', () => {
 
 $('btn-print-contract').addEventListener('click', () => {
   if (!state.simple) return;
+  document.body.classList.remove('print-addendum');
   renderPrintContract();
   window.print();
 });
@@ -1100,6 +1140,27 @@ function buildBoutRow(record) {
   name.textContent = record.eventName;
   name.title = record.eventName;
   nameCell.append(name);
+  if (record.legal_lineage) {
+    const lineageRow = document.createElement('span');
+    lineageRow.className = 'bout-lineage';
+    const badge = document.createElement('span');
+    const lineage = record.legal_lineage;
+    badge.className = 'lineage-badge' + (lineage.final_stamped_hash ? ' lineage-final' : '');
+    badge.textContent = lineage.final_stamped_hash
+      ? 'Final stamped'
+      : lineage.review_report_hash
+        ? 'Legal reviewed'
+        : 'Legal lineage';
+    lineageRow.append(badge);
+    if (lineage.review_report_hash) {
+      const report = document.createElement('code');
+      report.className = 'bout-lineage-hash';
+      report.textContent = `report ${lineage.review_report_hash.slice(0, 8)}…`;
+      report.title = lineage.review_report_hash;
+      lineageRow.append(report);
+    }
+    nameCell.append(lineageRow);
+  }
   row.append(nameCell);
 
   const dateCell = document.createElement('td');
@@ -1138,6 +1199,14 @@ function buildBoutRow(record) {
   const actions = document.createElement('div');
   actions.className = 'bouts-actions';
 
+  const legalButton = document.createElement('button');
+  legalButton.type = 'button';
+  legalButton.className = 'btn small';
+  legalButton.dataset.action = 'legal';
+  legalButton.dataset.id = record.id;
+  legalButton.textContent = 'Legal Diff';
+  actions.append(legalButton);
+
   const openButton = document.createElement('button');
   openButton.type = 'button';
   openButton.className = 'btn small';
@@ -1171,6 +1240,7 @@ function renderBouts() {
   $('bouts-empty').hidden = hasBouts;
   $('bouts-table-wrap').hidden = !hasBouts;
   for (const record of state.bouts) list.append(buildBoutRow(record));
+  renderLegalBoutOptions();
 }
 
 function buildBoutFromSimple(simple, status) {
@@ -1256,6 +1326,11 @@ $('bouts-list').addEventListener('click', (event) => {
 
   if (button.dataset.action === 'open') {
     void openSavedBout(record);
+    return;
+  }
+
+  if (button.dataset.action === 'legal') {
+    openLegalDiffForBout(record);
     return;
   }
 
@@ -2702,19 +2777,29 @@ function renderReviewChain(contractDigest) {
   const list = $('review-chain');
   list.replaceChildren();
 
-  chain.forEach((review, index) => {
+  let reviewCount = 0;
+  let latest = null;
+  chain.forEach((entry) => {
     const item = document.createElement('li');
-    const previous = review.previous_review_sha256
-      ? String(review.previous_review_sha256).slice(0, 12) + '…'
+    if (isReviewStageEntry(entry)) {
+      // v0.2 Legal Diff stage entries live beside v0.1 signed review notes.
+      item.className = 'review-stage-entry';
+      item.textContent = `stage · ${entry.stage} · ${fmtDate(entry.at)} · hash ${String(entry.hash || '').slice(0, 12)}…`;
+      list.append(item);
+      return;
+    }
+    reviewCount += 1;
+    latest = entry;
+    const previous = entry.previous_review_sha256
+      ? String(entry.previous_review_sha256).slice(0, 12) + '…'
       : 'genesis';
-    const note = typeof review.note === 'string' && review.note ? ` — ${review.note}` : '';
-    item.textContent = `#${index + 1} · ${review.status || 'Neutral'} · ${fmtDate(review.timestamp)} · review ${String(review.review_sha256 || '').slice(0, 12)}… · previous ${previous}${note}`;
+    const note = typeof entry.note === 'string' && entry.note ? ` — ${entry.note}` : '';
+    item.textContent = `#${reviewCount} · ${entry.status || 'Neutral'} · ${fmtDate(entry.timestamp)} · review ${String(entry.review_sha256 || '').slice(0, 12)}… · previous ${previous}${note}`;
     list.append(item);
   });
 
   $('review-chain-block').hidden = chain.length === 0;
 
-  const latest = chain[chain.length - 1] || null;
   if (!latest) {
     state.lastReview = null;
     $('btn-download-review').hidden = true;
@@ -2727,7 +2812,7 @@ function renderReviewChain(contractDigest) {
   $('btn-download-review').hidden = false;
   $('review-result-note').hidden = false;
   $('review-result-note').textContent =
-    `Review #${chain.length} is chained to contract ${contractDigest.slice(0, 12)}…: ${latest.status} · review SHA-256 ${latest.review_sha256}`;
+    `Review #${reviewCount} is chained to contract ${contractDigest.slice(0, 12)}…: ${latest.status} · review SHA-256 ${latest.review_sha256}`;
 }
 
 async function runContractReview() {
@@ -2947,7 +3032,7 @@ $('btn-add-review').addEventListener('click', async () => {
     const contractDigest = check.digest;
     const note = $('review-status-note').value.trim();
     const timestamp = new Date().toISOString();
-    const existing = reviewsForContract(contractDigest);
+    const existing = reviewsForContract(contractDigest).filter((item) => !isReviewStageEntry(item));
     const previous = existing.length ? String(existing[existing.length - 1].review_sha256 || '') : '';
 
     let payload;
@@ -2981,7 +3066,10 @@ $('btn-add-review').addEventListener('click', async () => {
     const chain = Array.isArray(chains[contractDigest])
       ? chains[contractDigest].filter((item) => item && typeof item === 'object')
       : [];
-    const latestPrevious = chain.length ? String(chain[chain.length - 1].review_sha256 || '') : '';
+    const priorReviews = chain.filter((item) => !isReviewStageEntry(item));
+    const latestPrevious = priorReviews.length
+      ? String(priorReviews[priorReviews.length - 1].review_sha256 || '')
+      : '';
     if (latestPrevious !== previous) {
       throw new Error('The review chain for this contract changed while signing. Please try again.');
     }
@@ -3013,6 +3101,1009 @@ $('btn-download-review').addEventListener('click', () => {
   toast('Review JSON downloaded');
 });
 
+/* Legal Diff (v0.2) ----------------------------------------------------- */
+
+function legalByteLength(text) {
+  return encoder.encode(String(text ?? '')).length;
+}
+
+async function legalSha256Text(text) {
+  return bytesToHex(await sha256Bytes(encoder.encode(String(text ?? ''))));
+}
+
+function setupLegalDisclaimer() {
+  $('legal-disclaimer-top').textContent = LEGAL_REVIEW_DISCLAIMER;
+  $('legal-report-disclaimer').textContent = LEGAL_REVIEW_DISCLAIMER;
+  $('legal-stamped-disclaimer').textContent = `${LEGAL_REVIEW_DISCLAIMER} ${FINAL_STAMP_DISCLAIMER}`;
+  $('addendum-disclaimer').textContent = `${LEGAL_REVIEW_DISCLAIMER} ${FINAL_STAMP_DISCLAIMER}`;
+  $('legal-report-warning').hidden = true;
+}
+
+function showLegalError(message) {
+  const el = $('legal-error');
+  el.hidden = false;
+  el.textContent = message;
+}
+
+function clearLegalError() {
+  const el = $('legal-error');
+  el.hidden = true;
+  el.textContent = '';
+}
+
+function showLegalStampError(message) {
+  const el = $('legal-stamp-error');
+  el.hidden = false;
+  el.textContent = message;
+}
+
+function clearLegalStampError() {
+  const el = $('legal-stamp-error');
+  el.hidden = true;
+  el.textContent = '';
+}
+
+async function loadLegalProviderHealth() {
+  try {
+    const response = await fetch('/api/health');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    state.legal.health = data && typeof data === 'object' ? data : null;
+  } catch {
+    state.legal.health = null;
+  }
+  renderLegalProviderStatus();
+}
+
+function renderLegalProviderStatus() {
+  const el = $('legal-provider-status');
+  if (!el) return;
+  const health = state.legal.health;
+  const provider = $('legal-provider').value;
+  const labels = { openai: 'OpenAI', anthropic: 'Anthropic', ollama: 'Ollama' };
+  if (!health?.providers) {
+    el.textContent = 'Server provider status unavailable. Heuristic mode always works offline.';
+    return;
+  }
+  const parts = Object.keys(labels).map(
+    (id) => `${labels[id]}: ${health.providers[id] ? 'configured' : 'not configured'}`
+  );
+  const current = labels[provider] || provider;
+  el.textContent =
+    `Server-side providers — ${parts.join(' · ')}. Selected: ${current} ` +
+    `${health.providers[provider] ? 'is configured.' : 'is not configured (external mode returns a configuration error; use heuristic).'}`;
+}
+
+async function loadLegalReferenceLibrary() {
+  if (state.legal.library) return state.legal.library;
+  try {
+    const response = await fetch('/js/legal-templates.json');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const library = await response.json();
+    if (!library || !Array.isArray(library.templates)) throw new Error('malformed reference library');
+    state.legal.library = library;
+    populateLegalReferenceSelect(library);
+    renderLegalReferenceBox();
+    return library;
+  } catch (err) {
+    $('legal-reference-title').textContent = 'Reference library unavailable';
+    $('legal-reference-description').textContent =
+      `Could not load the reference library (${err.message || 'network error'}). Reload the page or check the server.`;
+    return null;
+  }
+}
+
+function populateLegalReferenceSelect(library) {
+  const select = $('legal-reference');
+  select.replaceChildren();
+  const fullGroup = document.createElement('optgroup');
+  fullGroup.label = 'Reference comparison (14 categories)';
+  const flagOnlyGroup = document.createElement('optgroup');
+  flagOnlyGroup.label = 'Flag-only — consult licensed counsel (4 categories)';
+  for (const template of library.templates) {
+    const option = document.createElement('option');
+    option.value = template.id;
+    option.textContent = template.category;
+    if (isFlagOnlyTemplate(template)) flagOnlyGroup.append(option);
+    else fullGroup.append(option);
+  }
+  select.append(fullGroup, flagOnlyGroup);
+  const preferred = findReferenceTemplate(library, 'ref_exclusivity_bout');
+  select.value = preferred ? preferred.id : library.templates[0]?.id || '';
+}
+
+function currentLegalTemplate() {
+  const library = state.legal.library;
+  if (!library) return null;
+  return findReferenceTemplate(library, $('legal-reference').value);
+}
+
+function renderLegalReferenceBox() {
+  const template = currentLegalTemplate();
+  if (!template) return;
+  const flagOnly = isFlagOnlyTemplate(template);
+  $('legal-reference-title').textContent = `${template.category} · ${template.id}`;
+  $('legal-reference-flag-badge').hidden = !flagOnly;
+  $('legal-reference-description').textContent = flagOnly
+    ? template.flag_only_message || 'This category cannot be compared against a reference. Consult licensed counsel.'
+    : `Reference comparison baseline for ${template.category}. Deviations from this language are flagged; this is not a compliance check.`;
+  $('legal-reference-language-wrap').hidden = flagOnly;
+  $('legal-reference-language').textContent = flagOnly ? '' : template.reference_language || '';
+  $('legal-reference-jurisdiction').textContent = template.jurisdiction_note || '';
+  $('legal-reference-escalation-prompt').hidden = flagOnly;
+  $('legal-reference-escalation-prompt').textContent = flagOnly
+    ? ''
+    : `Escalation guidance: ${template.escalation_prompt || ''}`;
+}
+
+function renderLegalBoutOptions() {
+  const select = $('legal-bout-select');
+  if (!select) return;
+  const current = state.legal.selectedBoutId || select.value || '';
+  select.replaceChildren();
+  const none = document.createElement('option');
+  none.value = '';
+  none.textContent = 'None — enter baseline manually';
+  select.append(none);
+  for (const record of state.bouts) {
+    const option = document.createElement('option');
+    option.value = record.id;
+    option.textContent = `${record.eventName} · ${record.date || '—'} · ${record.digest_sha256.slice(0, 8)}…`;
+    select.append(option);
+  }
+  const exists = state.bouts.some((record) => record.id === current);
+  select.value = exists ? current : '';
+  state.legal.selectedBoutId = select.value;
+  updateLegalBoutNote();
+}
+
+function updateLegalBoutNote() {
+  const note = $('legal-bout-note');
+  if (!note) return;
+  const bout = state.legal.selectedBoutId ? findSavedBout(state.legal.selectedBoutId) : null;
+  note.hidden = !bout;
+}
+
+function updateLegalCounts() {
+  const baselineBytes = legalByteLength($('legal-baseline').value);
+  const contractBytes = legalByteLength($('legal-text').value);
+  const baselineEl = $('legal-baseline-count');
+  baselineEl.textContent = `${baselineBytes} / ${MAX_BASELINE_BYTES} bytes`;
+  baselineEl.className = baselineBytes > MAX_BASELINE_BYTES ? 'bad-text' : '';
+  const contractEl = $('legal-text-count');
+  contractEl.textContent = `${contractBytes} / ${MAX_LEGAL_TEXT_BYTES} bytes`;
+  contractEl.className = 'hint legal-count' + (contractBytes > MAX_LEGAL_TEXT_BYTES ? ' bad-text' : '');
+}
+
+function resetLegalRun() {
+  state.legal.runId = (state.legal.runId || 0) + 1;
+  state.legal.review = null;
+  state.legal.stamped = null;
+  $('legal-report').hidden = true;
+  $('legal-stamp').hidden = true;
+  $('legal-stamped').hidden = true;
+  $('legal-redline-accept').checked = false;
+  $('legal-report-warning').hidden = true;
+  $('legal-report-warning').textContent = '';
+  clearLegalStampError();
+  setChip($('legal-stage-chip'), 'none', 'Not reviewed');
+  $('legal-stage-log').replaceChildren();
+  $('legal-stage-log-wrap').hidden = true;
+  $('legal-flags').replaceChildren();
+}
+
+function applyLegalBoutPrefill(boutId) {
+  const record = boutId ? findSavedBout(boutId) : null;
+  state.legal.selectedBoutId = record ? record.id : '';
+  $('legal-bout-select').value = state.legal.selectedBoutId;
+  if (record) {
+    $('legal-baseline').value = String(record.publicBundle?.terms || '');
+    state.legal.intakeSource = 'paste';
+    state.legal.intakeFilename = null;
+  }
+  updateLegalBoutNote();
+  updateLegalCounts();
+  resetLegalRun();
+}
+
+function openLegalDiffForBout(record) {
+  selectTab('legal');
+  renderLegalBoutOptions();
+  applyLegalBoutPrefill(record.id);
+  if (!state.legal.library) void loadLegalReferenceLibrary();
+  else renderLegalReferenceBox();
+  $('panel-legal').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('legal-baseline').focus({ preventScroll: true });
+  toast(`Legal Diff ready for “${record.eventName}” — baseline prefilled from saved bout terms`);
+}
+
+function setLegalModeUi() {
+  const mode = document.querySelector('input[name="legal-mode"]:checked')?.value || 'heuristic';
+  $('legal-external-fields').hidden = mode !== 'external';
+  renderLegalProviderStatus();
+}
+
+function clearLegalIntake() {
+  resetLegalRun();
+  clearLegalError();
+  $('legal-baseline').value = '';
+  $('legal-text').value = '';
+  $('legal-file').value = '';
+  $('legal-provider').value = 'openai';
+  $('legal-base-url').value = '';
+  const heuristic = document.querySelector('input[name="legal-mode"][value="heuristic"]');
+  if (heuristic) heuristic.checked = true;
+  setLegalModeUi();
+  state.legal.intakeSource = 'paste';
+  state.legal.intakeFilename = null;
+  state.legal.selectedBoutId = '';
+  $('legal-bout-select').value = '';
+  if (state.legal.library?.templates?.length) {
+    $('legal-reference').value = state.legal.library.templates[0].id;
+    renderLegalReferenceBox();
+  }
+  updateLegalBoutNote();
+  updateLegalCounts();
+}
+
+function logLegalStage(stage, hash, chainKey) {
+  const chains = loadReviewChains();
+  const existing = Array.isArray(chains[chainKey])
+    ? chains[chainKey].filter((item) => item && typeof item === 'object')
+    : [];
+  const next = appendReviewStage(existing, { stage, at: new Date().toISOString(), hash });
+  chains[chainKey] = next;
+  saveReviewChains(chains);
+  if (state.legal.review && state.legal.review.chainKey === chainKey) {
+    state.legal.review.chain = next;
+  }
+  return next;
+}
+
+function renderLegalStageLog() {
+  const review = state.legal.review;
+  if (!review) {
+    $('legal-stage-log-wrap').hidden = true;
+    return;
+  }
+  const chain = Array.isArray(review.chain) ? review.chain : [];
+  const status = reviewChainStageStatus(chain);
+  const mark = (value) => (value ? '✓' : '—');
+  $('legal-stage-log-wrap').hidden = false;
+  $('legal-stage-log-key').textContent =
+    `${review.chainKeyIsBout ? 'Chain key: saved bout ' : 'Chain key: contract SHA-256 '}${review.chainKey} ` +
+    `(ptl.review-chains.v1) · CLAUSE_REVIEWED ${mark(status.CLAUSE_REVIEWED)} · ` +
+    `REDLINE_DRAFTED ${mark(status.REDLINE_DRAFTED)} · FINAL_STAMPED ${mark(status.FINAL_STAMPED)}`;
+
+  const list = $('legal-stage-log');
+  list.replaceChildren();
+  const stageEntries = chain.filter(isReviewStageEntry);
+  if (!stageEntries.length) {
+    const item = document.createElement('li');
+    item.textContent = 'No stages logged yet.';
+    list.append(item);
+    return;
+  }
+  for (const entry of stageEntries) {
+    const item = document.createElement('li');
+    item.textContent = `${entry.stage} · ${fmtDate(entry.at)} · ${entry.hash || '—'}`;
+    list.append(item);
+  }
+}
+
+function buildFinalLegalText(review) {
+  const redline = review.review_report?.redline_draft;
+  if (review.redlineAccepted === true && typeof redline === 'string' && redline) {
+    return `${review.reviewedText}\n\nAccepted redline suggestions:\n${redline}\n`;
+  }
+  return review.reviewedText;
+}
+
+function buildLegalFlagItem(flag) {
+  const item = document.createElement('div');
+  const major = flag.severity === 'major';
+  item.className = `legal-flag legal-flag-${major ? 'major' : 'minor'}`;
+
+  const head = document.createElement('div');
+  head.className = 'legal-flag-head';
+  const severity = document.createElement('span');
+  severity.className = `chip ${major ? 'chip-invalid' : 'chip-mock'}`;
+  severity.textContent = flag.severity || 'minor';
+  const clause = document.createElement('strong');
+  clause.textContent = flag.clause_ref || 'General';
+  const tags = document.createElement('span');
+  tags.className = 'legal-flag-tags';
+  const parts = [
+    flag.asymmetry_flag ? 'asymmetric' : 'symmetric',
+    `impact: ${flag.party_impact || 'mutual'}`
+  ];
+  if (flag.escalation_recommended) parts.push('escalation recommended');
+  tags.textContent = parts.join(' · ');
+  head.append(severity, clause, tags);
+  item.append(head);
+
+  const summary = document.createElement('p');
+  summary.className = 'legal-flag-summary';
+  summary.textContent = flag.summary || '';
+  item.append(summary);
+
+  if (flag.contract_excerpt) {
+    const p = document.createElement('p');
+    p.className = 'legal-flag-excerpt';
+    const label = document.createElement('span');
+    label.textContent = 'Contract:';
+    p.append(label, document.createTextNode(` ${flag.contract_excerpt}`));
+    item.append(p);
+  }
+  if (flag.reference_excerpt) {
+    const p = document.createElement('p');
+    p.className = 'legal-flag-excerpt';
+    const label = document.createElement('span');
+    label.textContent = 'Reference:';
+    p.append(label, document.createTextNode(` ${flag.reference_excerpt}`));
+    item.append(p);
+  }
+  return item;
+}
+
+function renderLegalReport() {
+  const review = state.legal.review;
+  if (!review) return;
+  const report = review.review_report;
+  const template = review.template;
+  const flagOnly = template ? isFlagOnlyTemplate(template) : false;
+
+  const returnedMode = review.mode;
+  const fellBack = review.requestedMode === 'external' && returnedMode === 'heuristic';
+  setChip(
+    $('legal-report-mode-chip'),
+    returnedMode === 'external' ? 'verified' : fellBack ? 'mock' : 'none',
+    returnedMode === 'external' ? 'External LLM' : fellBack ? 'Heuristic fallback' : 'Heuristic'
+  );
+  $('legal-report-warning').hidden = !review.warning;
+  $('legal-report-warning').textContent = review.warning || '';
+
+  setChip(
+    $('legal-report-escalation-chip'),
+    report.escalation_required ? 'mock' : 'none',
+    report.escalation_required ? 'Escalation recommended' : 'Escalation: not triggered'
+  );
+
+  $('legal-report-disclaimer').textContent = report.disclaimer || LEGAL_REVIEW_DISCLAIMER;
+  $('legal-report-reference').textContent = template
+    ? `${template.category} · ${report.reference_id || template.id}`
+    : report.reference_id || 'None';
+  $('legal-report-reference-version').textContent = report.reference_version || review.referenceVersion || '—';
+  $('legal-report-baseline-hash').textContent = review.baselineHash;
+  $('legal-report-hash').textContent = review.report_hash;
+
+  const flags = Array.isArray(report.flags) ? report.flags : [];
+  const major = flags.filter((flag) => flag.severity === 'major').length;
+  const minor = flags.filter((flag) => flag.severity === 'minor').length;
+  const truncated = flags.some((flag) => flag.id === 'TRUNCATED');
+  let summary = `${flags.length} flag${flags.length === 1 ? '' : 's'} · ${major} major · ${minor} minor`;
+  if (flagOnly) summary += ' · flag-only category (no reference comparison)';
+  if (truncated) summary += ' · capped at 20 (TRUNCATED)';
+  $('legal-report-flag-summary').textContent = summary;
+
+  const container = $('legal-flags');
+  container.replaceChildren();
+  if (!flags.length) {
+    $('legal-flags-empty').hidden = false;
+    $('legal-flags-empty').textContent =
+      'No deviations from the selected reference language were flagged by the deterministic rules. This is not a legal clearance or compliance check.';
+  } else {
+    $('legal-flags-empty').hidden = true;
+    for (const flag of flags) container.append(buildLegalFlagItem(flag));
+  }
+
+  if (report.escalation_required) {
+    $('legal-escalation').hidden = false;
+    const multi = flags.some((flag) => flag.id === 'ESCALATION_MULTI_MAJOR');
+    $('legal-escalation-summary').textContent = multi
+      ? `${major} major deviations were flagged and an aggregate ESCALATION_MULTI_MAJOR flag was added. Attorney review is recommended before signing.`
+      : `${major} major deviation${major === 1 ? '' : 's'} flagged. Attorney review is recommended before signing.`;
+    $('legal-escalation-prompt').textContent =
+      `${template?.escalation_prompt || 'Consider attorney review before signing.'} This is reference guidance, not legal advice.`;
+  } else {
+    $('legal-escalation').hidden = true;
+    $('legal-escalation-summary').textContent = '';
+    $('legal-escalation-prompt').textContent = '';
+  }
+
+  const redline = typeof report.redline_draft === 'string' && report.redline_draft ? report.redline_draft : null;
+  if (redline) {
+    $('legal-redline').hidden = false;
+    $('legal-redline-empty').hidden = true;
+    $('legal-redline-text').textContent = redline;
+    $('legal-redline-accept').disabled = false;
+    $('legal-redline-accept').checked = review.redlineAccepted === true;
+  } else {
+    $('legal-redline').hidden = true;
+    $('legal-redline-empty').hidden = false;
+    $('legal-redline-accept').checked = false;
+    $('legal-redline-accept').disabled = true;
+  }
+}
+
+async function renderLegalStampStep() {
+  const review = state.legal.review;
+  if (!review) return;
+  $('legal-stamp').hidden = false;
+  clearLegalStampError();
+
+  const identity = loadStoredIdentity();
+  const button = $('btn-legal-stamp');
+  const openKeys = $('btn-legal-open-keys');
+  const note = $('legal-stamp-identity-note');
+  const identityLine = $('legal-stamp-identity');
+  const stamped = state.legal.stamped;
+
+  setChip($('legal-stamp-status'), stamped ? 'verified' : 'none', stamped ? 'Stamped' : 'Not stamped');
+  button.textContent = stamped ? 'Final Stamp created' : 'Create Final Stamp';
+
+  if (!identity) {
+    note.textContent = 'Final Stamp requires a persistent identity. Generate one in Developer Tools → Keys first.';
+    note.className = 'hint bad-text';
+    identityLine.hidden = true;
+    identityLine.textContent = '';
+    button.disabled = true;
+    openKeys.hidden = false;
+  } else {
+    note.className = 'hint';
+    note.textContent =
+      'Final Stamp signs the lineage record with your persistent Ed25519 identity (ptl.identity.v1) and anchors the final contract text digest with OpenTimestamps.';
+    identityLine.hidden = false;
+    identityLine.className = 'hint legal-stamp-identity mono break';
+    identityLine.textContent = `Persistent public key: ${identity.publicKey}`;
+    button.disabled = Boolean(stamped);
+    openKeys.hidden = true;
+  }
+
+  const finalText = buildFinalLegalText(review);
+  const finalTextSha = await legalSha256Text(finalText);
+  if (state.legal.review !== review) return;
+  $('legal-stamp-final-text-hash').textContent = finalTextSha;
+  const bout = review.selectedBoutId ? findSavedBout(review.selectedBoutId) : null;
+  $('legal-stamp-bout-id').textContent = bout
+    ? `${bout.id} (saved bout)`
+    : `${review.intakeDocSha256} (unsaved contract — intake SHA-256)`;
+  $('legal-stamp-redline-summary').textContent =
+    review.redlineAccepted === true
+      ? 'Redline accepted: the proposed redline text is appended to the reviewed contract text for final_text_sha256, and redline_accepted=true is included in the Final Stamp hash.'
+      : 'Redline not accepted: final_text_sha256 is computed from the reviewed contract text as submitted, and redline_accepted=false is included in the Final Stamp hash.';
+}
+
+async function runLegalDiffFlow() {
+  clearLegalError();
+  const library = await loadLegalReferenceLibrary();
+  if (!library) {
+    showLegalError('Reference library is not available. Reload the page and try again.');
+    return;
+  }
+  const referenceId = $('legal-reference').value;
+  const template = findReferenceTemplate(library, referenceId);
+  if (!template) {
+    showLegalError('Choose a reference category first.');
+    return;
+  }
+
+  const baselineTerms = $('legal-baseline').value.trim();
+  const legalText = $('legal-text').value;
+  if (!baselineTerms) {
+    showLegalError('Enter the recorded baseline / stated intent before running Legal Diff. It is hashed into the lineage record.');
+    $('legal-baseline').focus();
+    return;
+  }
+  if (!legalText.trim()) {
+    showLegalError('Paste contract text or load a .txt / .md file before running Legal Diff.');
+    $('legal-text').focus();
+    return;
+  }
+  if (legalByteLength(baselineTerms) > MAX_BASELINE_BYTES) {
+    showLegalError(`The recorded baseline exceeds the ${MAX_BASELINE_BYTES}-byte limit. Shorten it and try again.`);
+    return;
+  }
+  if (legalByteLength(legalText) > MAX_LEGAL_TEXT_BYTES) {
+    showLegalError(`The contract text exceeds the ${MAX_LEGAL_TEXT_BYTES}-byte limit. Shorten it or split it and try again.`);
+    return;
+  }
+
+  const mode = document.querySelector('input[name="legal-mode"]:checked')?.value || 'heuristic';
+  const request = {
+    baselineTerms,
+    baselineHash: await computeBaselineHash(baselineTerms),
+    legalText,
+    referenceId: template.id,
+    mode
+  };
+  if (mode === 'external') {
+    request.providerConfig = { providerId: $('legal-provider').value };
+    const baseUrl = $('legal-base-url').value.trim();
+    if (baseUrl) request.providerConfig.baseUrl = baseUrl;
+  }
+
+  const runId = (state.legal.runId || 0) + 1;
+  state.legal.runId = runId;
+  const button = $('btn-legal-run');
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = mode === 'external' ? 'Requesting external review…' : 'Running reference comparison…';
+
+  try {
+    let response;
+    try {
+      response = await fetch('/api/legal-review', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(request)
+      });
+    } catch (err) {
+      throw new Error(`Could not reach the local Legal Diff service: ${err.message}`);
+    }
+    let data = null;
+    try {
+      data = await response.json();
+    } catch {
+      /* handled below */
+    }
+    if (!response.ok) {
+      throw new Error(data?.error || `Legal Diff service returned HTTP ${response.status}`);
+    }
+    if (!data || !data.review_report || typeof data.report_hash !== 'string') {
+      throw new Error('Legal Diff service returned an unexpected response.');
+    }
+    if (state.legal.runId !== runId) return;
+
+    const report = data.review_report;
+    const intakeDocSha256 = await legalSha256Text(legalText);
+    const proposedRedlineHash = report.redline_draft
+      ? await computeProposedRedlineHash(report.redline_draft)
+      : null;
+    if (state.legal.runId !== runId) return;
+
+    const reportReference = report.reference_id || template.id;
+    const reportTemplate = findReferenceTemplate(library, reportReference) || template;
+    const selectedBout = state.legal.selectedBoutId ? findSavedBout(state.legal.selectedBoutId) : null;
+    const chainKey = selectedBout ? selectedBout.id : intakeDocSha256;
+
+    state.legal.review = {
+      mode: data.mode === 'external' ? 'external' : 'heuristic',
+      requestedMode: mode,
+      warning: typeof data.warning === 'string' ? data.warning : '',
+      timing_ms: typeof data.timing_ms === 'number' ? data.timing_ms : null,
+      review_report: report,
+      report_hash: data.report_hash,
+      baselineTerms,
+      baselineHash: request.baselineHash,
+      reviewedText: legalText,
+      referenceId: reportReference,
+      referenceVersion: report.reference_version || library.version,
+      template: reportTemplate,
+      selectedBoutId: selectedBout ? selectedBout.id : '',
+      intakeDocSha256,
+      proposedRedlineHash,
+      redlineAccepted: false,
+      redlineStageLogged: false,
+      chainKey,
+      chainKeyIsBout: Boolean(selectedBout),
+      chain: []
+    };
+    state.legal.stamped = null;
+    logLegalStage('CLAUSE_REVIEWED', data.report_hash, chainKey);
+
+    $('legal-stamped').hidden = true;
+    setChip($('legal-stage-chip'), 'verified', data.mode === 'external' ? 'Reviewed · external' : 'Reviewed');
+    renderLegalReport();
+    renderLegalStageLog();
+    await renderLegalStampStep();
+    $('legal-report').hidden = false;
+    $('legal-report').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (mode === 'external' && state.legal.review?.mode === 'heuristic') {
+      toast('External review unavailable — returned the deterministic heuristic report', true);
+    } else {
+      toast('Legal Diff complete — review the flags and escalation guidance');
+    }
+  } catch (err) {
+    showLegalError(err.message || 'Could not run Legal Diff');
+    toast(err.message || 'Could not run Legal Diff', true);
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
+  }
+}
+
+async function createFinalStamp() {
+  const review = state.legal.review;
+  if (!review) return;
+  clearLegalStampError();
+  const identity = loadStoredIdentity();
+  if (!identity) {
+    showLegalStampError('Final Stamp requires a persistent identity. Generate one in Developer Tools → Keys first.');
+    return;
+  }
+
+  const button = $('btn-legal-stamp');
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Signing & timestamping…';
+
+  try {
+    const finalText = buildFinalLegalText(review);
+    const finalTextSha256 = await legalSha256Text(finalText);
+    const bout = review.selectedBoutId ? findSavedBout(review.selectedBoutId) : null;
+    const boutId = bout ? bout.id : review.intakeDocSha256;
+    const stampedAt = new Date().toISOString();
+    const redlineAccepted = review.redlineAccepted === true;
+
+    // Best-effort OpenTimestamps anchor on the final contract text digest.
+    let ots;
+    try {
+      const result = await publishDigest(finalTextSha256);
+      const attempts = Array.isArray(result.attempts) ? result.attempts : [];
+      if (result.status === 'stamped' && result.ots_base64) {
+        ots = {
+          otsRef: `${result.calendar} · ${finalTextSha256}`,
+          otsStatus: 'pending',
+          otsBase64: result.ots_base64,
+          attempts
+        };
+      } else {
+        ots = {
+          otsRef: `mock (no OpenTimestamps calendar accepted) · ${finalTextSha256}`,
+          otsStatus: 'mock',
+          otsBase64: '',
+          attempts
+        };
+      }
+    } catch (err) {
+      ots = {
+        otsRef: `mock (offline: ${err.message || 'unavailable'}) · ${finalTextSha256}`,
+        otsStatus: 'mock',
+        otsBase64: '',
+        attempts: []
+      };
+    }
+
+    if (state.legal.review !== review) return;
+
+    const signedPayload = {
+      format: FINAL_STAMP_FORMAT,
+      version: FINAL_STAMP_VERSION,
+      bout_id: boutId,
+      final_text_sha256: finalTextSha256,
+      review_report_hash: review.report_hash,
+      baseline_hash: review.baselineHash,
+      reference_id: review.referenceId,
+      reference_version: review.referenceVersion,
+      redline_accepted: redlineAccepted,
+      ots_ref: ots.otsRef,
+      stamped_at: stampedAt,
+      disclaimer: FINAL_STAMP_DISCLAIMER
+    };
+    const payloadBytes = encoder.encode(canonicalJSON(signedPayload));
+    const signatureBytes = await signWithStoredIdentity(identity, payloadBytes);
+    if (!(await verifySignature(payloadBytes, signatureBytes, identity.publicKey))) {
+      throw new Error('The persistent signing key failed self-verification.');
+    }
+    const finalSignature = bytesToB64url(signatureBytes);
+    const finalStampedHash = await computeFinalStampedHash({
+      finalTextSha256,
+      finalSignature,
+      otsRef: ots.otsRef,
+      reviewReportHash: review.report_hash,
+      baselineHash: review.baselineHash,
+      referenceId: review.referenceId,
+      redlineAccepted
+    });
+
+    const bundle = buildFinalStampBundle({
+      boutId,
+      finalTextSha256,
+      finalSignature,
+      otsRef: ots.otsRef,
+      reviewReportHash: review.report_hash,
+      baselineHash: review.baselineHash,
+      referenceId: review.referenceId,
+      referenceVersion: review.referenceVersion,
+      redlineAccepted,
+      finalStampedHash,
+      stampedAt,
+      publicKey: identity.publicKey,
+      publicKeyJwk: identity.publicKeyJwk
+    });
+    bundle.ots_status = ots.otsStatus;
+    if (ots.otsBase64) bundle.ots_base64 = ots.otsBase64;
+    bundle.signature_algorithm = 'Ed25519';
+    bundle.signed_payload = signedPayload;
+    bundle.review_report = review.review_report;
+    bundle.legal_review_disclaimer = LEGAL_REVIEW_DISCLAIMER;
+
+    const lineage = buildLegalLineage({
+      baselineHash: review.baselineHash,
+      baselineOtsRef: null,
+      intakeDocSha256: review.intakeDocSha256,
+      intakeFilename: state.legal.intakeFilename,
+      intakeSource: state.legal.intakeSource,
+      reviewReportHash: review.report_hash,
+      referenceId: review.referenceId,
+      referenceVersion: review.referenceVersion,
+      flags: review.review_report.flags,
+      proposedRedlineHash: review.proposedRedlineHash,
+      redlineAccepted,
+      finalStampedHash,
+      finalOtsRef: ots.otsRef,
+      finalSignature,
+      stampedAt
+    });
+
+    let lineageSaved = false;
+    if (bout) {
+      const result = upsertBout(state.bouts, { ...bout, legal_lineage: lineage });
+      state.bouts = result.bouts;
+      if (persistBouts()) {
+        renderBouts();
+        lineageSaved = true;
+      }
+    }
+
+    if (state.legal.review !== review) return;
+    const referenceTitle = review.template
+      ? `${review.template.category} (${review.referenceId})`
+      : review.referenceId;
+    state.legal.stamped = {
+      bundle,
+      lineage,
+      chainKey: review.chainKey,
+      hasBout: Boolean(bout),
+      lineageSaved,
+      referenceTitle,
+      referenceLanguage: review.template?.reference_language || ''
+    };
+    logLegalStage('FINAL_STAMPED', finalStampedHash, review.chainKey);
+
+    renderLegalStageLog();
+    renderLegalStamped();
+    renderFinalStampAddendum();
+    await renderLegalStampStep();
+    $('legal-stamped').hidden = false;
+    $('legal-stamped').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast(
+      ots.otsStatus === 'pending'
+        ? 'Final Stamp created — signed, lineage saved, OpenTimestamps anchor requested'
+        : 'Final Stamp created — signed; OpenTimestamps anchor unavailable (mock reference recorded)',
+      ots.otsStatus !== 'pending'
+    );
+  } catch (err) {
+    showLegalStampError(err.message || 'Could not create the Final Stamp');
+    toast(err.message || 'Could not create the Final Stamp', true);
+  } finally {
+    button.textContent = state.legal.stamped ? 'Final Stamp created' : original;
+    button.disabled = Boolean(state.legal.stamped) || !loadStoredIdentity();
+  }
+}
+
+function renderLegalStamped() {
+  const stamped = state.legal.stamped;
+  const review = state.legal.review;
+  if (!stamped || !review) return;
+  const bundle = stamped.bundle;
+  const otsPending = bundle.ots_status === 'pending';
+  setChip(
+    $('legal-stamped-chip'),
+    otsPending ? 'verified' : 'mock',
+    otsPending ? 'Stamped · OTS pending' : 'Stamped · mock OTS'
+  );
+  $('legal-stamped-hash').textContent = bundle.final_stamped_hash || '—';
+  $('legal-stamped-text-hash').textContent = bundle.final_text_sha256 || '—';
+  $('legal-stamped-report-hash').textContent = bundle.review_report_hash || '—';
+  $('legal-stamped-baseline-hash').textContent = bundle.baseline_hash || '—';
+  $('legal-stamped-reference').textContent =
+    `${stamped.referenceTitle} · v${bundle.reference_version || review.referenceVersion}`;
+  $('legal-stamped-bout-id').textContent = bundle.bout_id || '—';
+  $('legal-stamped-signature').textContent = bundle.final_signature || '—';
+  $('legal-stamped-pubkey').textContent = bundle.public_key || '—';
+  $('legal-stamped-ots').textContent = bundle.ots_ref || '—';
+  $('legal-stamped-at').textContent = `${fmtDate(bundle.stamped_at)} (${bundle.stamped_at})`;
+  if (stamped.hasBout && stamped.lineageSaved) {
+    $('legal-stamped-lineage-note').textContent =
+      'Lineage saved to this bout in My Bouts (ptl_mma_bouts_v1); stage FINAL_STAMPED appended to ptl.review-chains.v1.';
+  } else if (stamped.hasBout) {
+    $('legal-stamped-lineage-note').textContent =
+      'Could not write lineage to My Bouts browser storage; download the Final Stamp Bundle to keep it. Stage FINAL_STAMPED was appended to ptl.review-chains.v1.';
+  } else {
+    $('legal-stamped-lineage-note').textContent =
+      'This contract is not linked to a saved bout; download the Final Stamp Bundle to keep the lineage. Stage FINAL_STAMPED was appended to ptl.review-chains.v1.';
+  }
+  $('legal-stamped-disclaimer').textContent = `${LEGAL_REVIEW_DISCLAIMER} ${FINAL_STAMP_DISCLAIMER}`;
+}
+
+function renderFinalStampAddendum() {
+  const stamped = state.legal.stamped;
+  if (!stamped) return;
+  const bundle = stamped.bundle;
+  const report = bundle.review_report || {};
+  const flags = Array.isArray(report.flags) ? report.flags : [];
+  const major = flags.filter((flag) => flag.severity === 'major').length;
+  const minor = flags.filter((flag) => flag.severity === 'minor').length;
+  const truncated = flags.some((flag) => flag.id === 'TRUNCATED');
+
+  $('addendum-timestamp').textContent = `${fmtDate(bundle.stamped_at)} (${bundle.stamped_at})`;
+  $('addendum-bout-id').textContent = bundle.bout_id || '—';
+  $('addendum-reference').textContent =
+    `${stamped.referenceTitle} · ${bundle.reference_id || '—'} · v${bundle.reference_version || '—'}`;
+  $('addendum-baseline-hash').textContent = bundle.baseline_hash || '—';
+  $('addendum-report-hash').textContent = bundle.review_report_hash || '—';
+  $('addendum-final-hash').textContent = bundle.final_stamped_hash || '—';
+  $('addendum-final-text-hash').textContent = bundle.final_text_sha256 || '—';
+  $('addendum-redline-accepted').textContent = bundle.redline_accepted ? 'Yes' : 'No';
+  $('addendum-flags-summary').textContent =
+    `${flags.length} flag${flags.length === 1 ? '' : 's'} (${major} major, ${minor} minor)` +
+    (truncated ? ' · capped at 20 (TRUNCATED)' : '');
+  $('addendum-escalation').textContent = report.escalation_required
+    ? `Escalation recommended (${major} major deviation${major === 1 ? '' : 's'}).`
+    : 'Escalation not triggered.';
+  $('addendum-reference-language').textContent = stamped.referenceLanguage
+    ? `${stamped.referenceTitle}: ${stamped.referenceLanguage}`
+    : `${stamped.referenceTitle}: flag-only category — no reference language; consult licensed counsel.`;
+  $('addendum-signature').textContent = bundle.final_signature || '—';
+  $('addendum-public-key').textContent = bundle.public_key || '—';
+  $('addendum-ots').textContent = bundle.ots_ref || '—';
+  $('addendum-disclaimer').textContent = `${LEGAL_REVIEW_DISCLAIMER} ${FINAL_STAMP_DISCLAIMER}`;
+}
+
+$('legal-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  void runLegalDiffFlow();
+});
+
+$('btn-legal-reset').addEventListener('click', () => {
+  clearLegalIntake();
+  toast('Legal Diff intake cleared');
+});
+
+$('legal-text').addEventListener('input', () => {
+  updateLegalCounts();
+  resetLegalRun();
+});
+
+$('legal-baseline').addEventListener('input', () => {
+  updateLegalCounts();
+  resetLegalRun();
+});
+
+$('legal-reference').addEventListener('change', () => {
+  renderLegalReferenceBox();
+  resetLegalRun();
+});
+
+$('legal-bout-select').addEventListener('change', () => {
+  const value = $('legal-bout-select').value;
+  const record = value ? findSavedBout(value) : null;
+  state.legal.selectedBoutId = record ? record.id : '';
+  if (record) {
+    $('legal-baseline').value = String(record.publicBundle?.terms || '');
+    state.legal.intakeSource = 'paste';
+    state.legal.intakeFilename = null;
+  }
+  updateLegalBoutNote();
+  updateLegalCounts();
+  resetLegalRun();
+});
+
+document.querySelectorAll('input[name="legal-mode"]').forEach((radio) => {
+  radio.addEventListener('change', () => setLegalModeUi());
+});
+
+$('legal-provider').addEventListener('change', renderLegalProviderStatus);
+
+$('btn-legal-load-file').addEventListener('click', () => $('legal-file').click());
+
+$('legal-file').addEventListener('change', async () => {
+  const input = $('legal-file');
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  clearLegalError();
+  if (!/\.(txt|md|markdown)$/i.test(file.name) && !/^(text\/|.*markdown)/i.test(file.type || '')) {
+    showLegalError('Only .txt and .md files can be loaded. PDF text extraction is not supported — paste the text instead.');
+    return;
+  }
+  if (file.size > MAX_LEGAL_TEXT_BYTES) {
+    showLegalError(`The file exceeds the ${MAX_LEGAL_TEXT_BYTES}-byte contract text limit.`);
+    return;
+  }
+  try {
+    const text = await file.text();
+    if (legalByteLength(text) > MAX_LEGAL_TEXT_BYTES) {
+      showLegalError(`The file exceeds the ${MAX_LEGAL_TEXT_BYTES}-byte contract text limit.`);
+      return;
+    }
+    $('legal-text').value = text;
+    state.legal.intakeSource = 'text-file';
+    state.legal.intakeFilename = file.name.slice(0, 255);
+    updateLegalCounts();
+    resetLegalRun();
+    toast(`Contract text loaded from ${file.name}`);
+  } catch (err) {
+    showLegalError(`Could not read ${file.name}: ${err.message || 'unknown error'}`);
+  }
+});
+
+$('legal-redline-accept').addEventListener('change', async () => {
+  const review = state.legal.review;
+  if (!review) return;
+  review.redlineAccepted = $('legal-redline-accept').checked === true;
+  if (review.redlineAccepted && review.proposedRedlineHash && !review.redlineStageLogged) {
+    review.redlineStageLogged = true;
+    logLegalStage('REDLINE_DRAFTED', review.proposedRedlineHash, review.chainKey);
+    renderLegalStageLog();
+  }
+  // Acceptance changes final_stamped_hash, so any prior stamp is stale.
+  state.legal.stamped = null;
+  $('legal-stamped').hidden = true;
+  await renderLegalStampStep();
+});
+
+$('btn-legal-download-report').addEventListener('click', () => {
+  const review = state.legal.review;
+  if (!review) return;
+  const exported = {
+    format: 'ptl-legal-review-export-v1',
+    exported_at: new Date().toISOString(),
+    mode: review.mode,
+    requested_mode: review.requestedMode,
+    warning: review.warning || undefined,
+    baseline_hash: review.baselineHash,
+    baseline_terms: review.baselineTerms,
+    reference_id: review.referenceId,
+    reference_version: review.referenceVersion,
+    review_report: review.review_report,
+    review_report_hash: review.report_hash,
+    disclaimer: LEGAL_REVIEW_DISCLAIMER
+  };
+  const filename = `ptl-legal-review-${review.referenceId || 'reference'}-${review.report_hash.slice(0, 12)}.json`;
+  downloadFile(filename, JSON.stringify(exported, null, 2) + '\n', 'application/json');
+  toast('Legal review report downloaded');
+});
+
+$('btn-legal-stamp').addEventListener('click', () => {
+  void createFinalStamp();
+});
+
+$('btn-legal-open-keys').addEventListener('click', () => {
+  selectTab('developer');
+  selectDevTab('identity');
+  $('panel-developer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+$('btn-legal-download-stamp').addEventListener('click', () => {
+  const stamped = state.legal.stamped;
+  if (!stamped) return;
+  const shortId = String(stamped.bundle.bout_id || stamped.bundle.final_stamped_hash || 'final').slice(0, 12);
+  const base = `ptl-final-stamp-${shortId}`;
+  downloadFile(`${base}.json`, JSON.stringify(stamped.bundle, null, 2) + '\n', 'application/json');
+  if (stamped.bundle.ots_status === 'pending' && stamped.bundle.ots_base64) {
+    downloadFile(`${base}.ots`, base64ToBytes(stamped.bundle.ots_base64), 'application/vnd.opentimestamps.v1');
+    toast('Final Stamp Bundle downloaded (.json + .ots)');
+  } else {
+    toast('Final Stamp Bundle downloaded (mock OTS reference — no .ots proof)', true);
+  }
+});
+
+$('btn-print-addendum').addEventListener('click', () => {
+  if (!state.legal.stamped) return;
+  renderFinalStampAddendum();
+  document.body.classList.remove('print-addendum');
+  document.body.classList.add('print-addendum');
+  const cleanup = () => {
+    document.body.classList.remove('print-addendum');
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+  window.print();
+});
+
 /* Init ------------------------------------------------------------------ */
 
 state.bouts = loadStoredBouts();
@@ -3022,4 +4113,10 @@ selectDevTab('identity');
 updateVerifyFiles();
 resetContractReviewUi();
 resetPinUi();
+setupLegalDisclaimer();
+renderLegalBoutOptions();
+updateLegalCounts();
+setLegalModeUi();
+void loadLegalReferenceLibrary();
+void loadLegalProviderHealth();
 refreshIdentity();

@@ -1,0 +1,380 @@
+{
+  "version": "0.2.0",
+  "disclaimer": "Reference language for comparison purposes only. Not a contract. Not legal advice. Verify enforceability with licensed counsel in the relevant jurisdiction.",
+  "templates": [
+    {
+      "id": "ref_exclusivity_bout",
+      "category": "Exclusivity",
+      "scope": "both",
+      "reference_language": "Fighter grants Promoter exclusive rights to promote Fighter's professional mixed martial arts bouts for a period not exceeding 24 months from the date of execution, within a geographic radius not exceeding 500 miles of a designated city, subject to Promoter offering Fighter not fewer than 3 bouts during the term.",
+      "common_deviations": [
+        "Term exceeds 24 months without guaranteed bout minimum",
+        "Worldwide exclusivity with no radius limit",
+        "No guaranteed bout minimum during term",
+        "Exclusivity extends to non-MMA combat sports without consent"
+      ],
+      "asymmetry_defaults": {
+        "default_party_impact": "fighter",
+        "trigger_conditions": [
+          "term_months > 24",
+          "radius_miles > 500 OR radius_unlimited",
+          "guaranteed_bouts < 3"
+        ]
+      },
+      "jurisdiction_note": "Exclusivity enforceability varies by jurisdiction. Athletic commission rules may override. Verify with licensed counsel.",
+      "escalation_prompt": "Major deviation from reference exclusivity terms. Consider attorney review before signing.",
+      "flag_only": false
+    },
+    {
+      "id": "ref_term_duration",
+      "category": "Term / Duration",
+      "scope": "both",
+      "reference_language": "The agreement term should be clearly stated with a fixed duration not exceeding 24 months, a defined start date, and a defined expiration date. Any automatic extension requires the Fighter's prior written consent and agreed compensation.",
+      "common_deviations": [
+        "Term exceeds 24 months",
+        "No defined expiration date",
+        "Automatic renewal without Fighter consent",
+        "Open-ended or perpetual term"
+      ],
+      "asymmetry_defaults": {
+        "default_party_impact": "fighter",
+        "trigger_conditions": [
+          "term_months > 24",
+          "automatic_extension_without_consent"
+        ]
+      },
+      "jurisdiction_note": "Duration and renewal terms are interpreted under applicable contract law. Verify with licensed counsel.",
+      "escalation_prompt": "Major deviation from reference term duration. Consider attorney review before signing.",
+      "flag_only": false
+    },
+    {
+      "id": "ref_purse_schedule",
+      "category": "Purse & Payment Schedule",
+      "scope": "bout-agreement",
+      "reference_language": "The agreement should state the total purse, show money, win bonus, payment timing (including any payment due at signing or weigh-in and the deadline after the bout), and payment method. Any deduction, fine, or withholding must be itemized and tied to a stated breach.",
+      "common_deviations": [
+        "No payment deadline after the bout",
+        "Unlimited or discretionary deductions",
+        "Purse amount missing or conditioned on unspecified approval",
+        "Payment method or currency not stated"
+      ],
+      "asymmetry_defaults": {
+        "default_party_impact": "fighter",
+        "trigger_conditions": [
+          "missing_payment_schedule",
+          "unbounded_deductions"
+        ]
+      },
+      "jurisdiction_note": "Payment timing and withholding may be regulated by athletic commissions and wage laws. Verify with licensed counsel.",
+      "escalation_prompt": "Major deviation from reference purse and payment terms. Consider attorney review before signing.",
+      "flag_only": false
+    },
+    {
+      "id": "ref_cancellation",
+      "category": "Cancellation / Replacement",
+      "scope": "bout-agreement",
+      "reference_language": "Cancellation and replacement terms should define notice periods, replacement-opponent rights, and payment consequences symmetrically. A fighter should not forfeit accrued purse for a cancellation caused by the other party or by commission or medical direction.",
+      "common_deviations": [
+        "One-sided cancellation right without matching fighter right",
+        "Fighter forfeits all purse on short-notice cancellation",
+        "No replacement-opponent procedure or notice period",
+        "Promoter may cancel without cause with no payment"
+      ],
+      "asymmetry_defaults": {
+        "default_party_impact": "fighter",
+        "trigger_conditions": [
+          "one_sided_cancellation",
+          "cancellation_forfeiture",
+          "no_replacement_procedure"
+        ]
+      },
+      "jurisdiction_note": "Cancellation and replacement terms depend on jurisdiction and commission rules. Verify with licensed counsel.",
+      "escalation_prompt": "Major deviation from reference cancellation terms. Consider attorney review before signing.",
+      "flag_only": false
+    },
+    {
+      "id": "ref_medical_suspension",
+      "category": "Medical Suspension",
+      "scope": "bout-agreement",
+      "reference_language": "If a fighter is medically suspended by an athletic commission or licensed physician, the bout should be postponed or cancelled without penalty to the suspended fighter. The agreement should address purse treatment, medical costs, and rescheduling in good faith.",
+      "common_deviations": [
+        "Medical suspension treated as fighter breach or forfeiture",
+        "No postponement or rescheduling right",
+        "No allocation of medical costs or purse",
+        "Penalty imposed despite commission medical suspension"
+      ],
+      "asymmetry_defaults": {
+        "default_party_impact": "fighter",
+        "trigger_conditions": [
+          "medical_suspension_penalty",
+          "no_medical_suspension_protection"
+        ]
+      },
+      "jurisdiction_note": "Medical suspension procedures are commission-specific. Verify with licensed counsel and the relevant commission.",
+      "escalation_prompt": "Major deviation from reference medical suspension terms. Consider attorney review before signing.",
+      "flag_only": false
+    },
+    {
+      "id": "ref_matchmaking",
+      "category": "Matchmaking / Opponent Approval",
+      "scope": "both",
+      "reference_language": "Promoter should match Fighter against opponents in the stated weight class with reasonable advance notice, in good faith, and with Fighter's approval of material opponent, date, and location changes. Matchmaking terms should define notice periods for bout offers.",
+      "common_deviations": [
+        "Promoter may choose opponents without Fighter approval",
+        "No minimum notice period for opponent or date changes",
+        "Unilateral right to change weight class or location",
+        "Unreasonable withholding of bout offers"
+      ],
+      "asymmetry_defaults": {
+        "default_party_impact": "fighter",
+        "trigger_conditions": [
+          "no_opponent_approval",
+          "short_notice_matchmaking",
+          "unilateral_matchmaking"
+        ]
+      },
+      "jurisdiction_note": "Matchmaking obligations depend on the agreement and applicable law. Verify with licensed counsel.",
+      "escalation_prompt": "Major deviation from reference matchmaking terms. Consider attorney review before signing.",
+      "flag_only": false
+    },
+    {
+      "id": "ref_weight_cut",
+      "category": "Weight-Cut / Miss Weight Penalties",
+      "scope": "bout-agreement",
+      "reference_language": "Weight-cut and missed-weight terms should state the contracted weight class, weigh-in timing, a reasonable allowance, and a penalty proportionate to the amount missed. A fighter who misses weight should not be required to compete if a licensed physician or commission finds it medically unsafe.",
+      "common_deviations": [
+        "Missed-weight penalty exceeds a proportionate share of show money",
+        "Unlimited or discretionary weight penalty",
+        "No medical safety exception",
+        "Weight class or weigh-in timing left undefined"
+      ],
+      "asymmetry_defaults": {
+        "default_party_impact": "fighter",
+        "trigger_conditions": [
+          "weight_penalty_excessive",
+          "no_safety_exception"
+        ]
+      },
+      "jurisdiction_note": "Weight-cut and weigh-in rules are commission-specific and may limit penalties. Verify with licensed counsel.",
+      "escalation_prompt": "Major deviation from reference weight-cut terms. Consider attorney review before signing.",
+      "flag_only": false
+    },
+    {
+      "id": "ref_termination_cause",
+      "category": "Termination for Cause",
+      "scope": "both",
+      "reference_language": "Termination for cause should require written notice describing the material breach, a reasonable cure period where curable, and an opportunity to respond. Accrued payment and medical obligations should survive termination.",
+      "common_deviations": [
+        "Immediate termination without notice or cure period",
+        "Cause not defined or determined solely by Promoter",
+        "Accrued purse or medical obligations forfeited",
+        "Termination for minor or unspecified breach"
+      ],
+      "asymmetry_defaults": {
+        "default_party_impact": "fighter",
+        "trigger_conditions": [
+          "no_cure_period",
+          "immediate_termination",
+          "no_survival_of_accrued_payment"
+        ]
+      },
+      "jurisdiction_note": "Termination and cure provisions depend on applicable contract law. Verify with licensed counsel.",
+      "escalation_prompt": "Major deviation from reference termination-for-cause terms. Consider attorney review before signing.",
+      "flag_only": false
+    },
+    {
+      "id": "ref_termination_asymmetric",
+      "category": "One-Sided Termination",
+      "scope": "both",
+      "reference_language": "Termination rights should be mutual. If one party may terminate without cause, the other party should have equivalent termination rights or specified compensation for the remaining term and lost opportunities.",
+      "common_deviations": [
+        "Promoter may terminate without cause but Fighter may not",
+        "Asymmetric termination for convenience with no compensation",
+        "Suspension right used as functional termination without payment",
+        "No notice period for convenience termination"
+      ],
+      "asymmetry_defaults": {
+        "default_party_impact": "fighter",
+        "trigger_conditions": [
+          "one_sided_termination",
+          "asymmetric_termination"
+        ]
+      },
+      "jurisdiction_note": "One-sided termination rights may be limited by applicable law or commission rules. Verify with licensed counsel.",
+      "escalation_prompt": "Major structural asymmetry in termination rights. Consider attorney review before signing.",
+      "flag_only": false
+    },
+    {
+      "id": "ref_ppv_revenue",
+      "category": "PPV / Revenue Share",
+      "scope": "promotional-agreement",
+      "reference_language": "Revenue-share terms should identify the revenue pool, calculation period, permitted expense deductions, audit rights, and payment timing. Reference structure only — not a formula. The percentage, thresholds, and deductions must be negotiated and stated expressly.",
+      "common_deviations": [
+        "Revenue pool or calculation period undefined",
+        "Unlimited or vague expense deductions",
+        "No audit right for Fighter",
+        "Revenue share deferred or conditioned on discretionary approval"
+      ],
+      "asymmetry_defaults": {
+        "default_party_impact": "fighter",
+        "trigger_conditions": [
+          "no_revenue_definition",
+          "no_audit_rights",
+          "opaque_deductions"
+        ]
+      },
+      "jurisdiction_note": "Revenue-share formulas are highly fact-specific and vary by jurisdiction and commission rules. Reference structure only, not a formula. Verify with licensed counsel.",
+      "escalation_prompt": "Major deviation from reference revenue-share structure. Consider attorney review before signing.",
+      "flag_only": false
+    },
+    {
+      "id": "ref_likeness_rights",
+      "category": "Likeness / Image Rights",
+      "scope": "promotional-agreement",
+      "reference_language": "Likeness and image rights should specify the permitted uses, scope, duration, territory, and compensation. Rights should not extend to unrelated endorsements or perpetual worldwide use without the Fighter's prior written consent.",
+      "common_deviations": [
+        "Perpetual likeness rights with no compensation",
+        "Worldwide or unlimited use beyond promoting the bout",
+        "Unrelated endorsements without Fighter approval",
+        "No approval right over altered or AI-generated likeness"
+      ],
+      "asymmetry_defaults": {
+        "default_party_impact": "fighter",
+        "trigger_conditions": [
+          "likeness_perpetual",
+          "likeness_worldwide",
+          "unrelated_endorsements"
+        ]
+      },
+      "jurisdiction_note": "Likeness and publicity rights vary significantly by jurisdiction. Verify with licensed counsel.",
+      "escalation_prompt": "Major deviation from reference likeness rights terms. Consider attorney review before signing.",
+      "flag_only": false
+    },
+    {
+      "id": "ref_sponsorship_rights",
+      "category": "Sponsorship Rights",
+      "scope": "promotional-agreement",
+      "reference_language": "Sponsorship terms should identify approved sponsor categories, placement and approval process, revenue allocation, and exclusions for conflicting sponsors or personal endorsements.",
+      "common_deviations": [
+        "Promoter may place sponsors without Fighter approval",
+        "No exclusion for conflicting personal sponsors",
+        "Sponsor revenue allocation undefined",
+        "Exclusive sponsor lockout extends beyond bout or term"
+      ],
+      "asymmetry_defaults": {
+        "default_party_impact": "fighter",
+        "trigger_conditions": [
+          "no_sponsor_approval",
+          "sponsor_conflict"
+        ]
+      },
+      "jurisdiction_note": "Sponsorship rules may be governed by commission and union requirements. Verify with licensed counsel.",
+      "escalation_prompt": "Major deviation from reference sponsorship terms. Consider attorney review before signing.",
+      "flag_only": false
+    },
+    {
+      "id": "ref_champions_clause",
+      "category": "Champion's Clause",
+      "scope": "promotional-agreement",
+      "reference_language": "A champion's clause should state only a clearly defined extension trigger, the maximum extension duration, notice requirements, and additional compensation. Reference description only — not a formula. An extension should not be open-ended.",
+      "common_deviations": [
+        "Open-ended or unlimited champion extension",
+        "Extension trigger not clearly defined",
+        "No additional compensation for extension period",
+        "Extension triggered automatically without bout minimum"
+      ],
+      "asymmetry_defaults": {
+        "default_party_impact": "fighter",
+        "trigger_conditions": [
+          "champion_extension_unlimited",
+          "champion_extension_vague"
+        ]
+      },
+      "jurisdiction_note": "Champion's clauses are fact-specific and may be scrutinized under applicable law and commission rules. Reference description only, not a formula. Verify with licensed counsel.",
+      "escalation_prompt": "Major deviation from reference champion's clause description. Consider attorney review before signing.",
+      "flag_only": false
+    },
+    {
+      "id": "ref_assignment_transfer",
+      "category": "Assignment / Transfer",
+      "scope": "both",
+      "reference_language": "Assignment or transfer of the agreement should require written consent from the other party. Neither party should transfer the Fighter's personal-services obligations or assign the agreement to an affiliate without notice and consent.",
+      "common_deviations": [
+        "Promoter may assign to any third party without consent",
+        "Fighter's obligations transferable without assent",
+        "Assignment to affiliate without notice",
+        "No written form required for assignment"
+      ],
+      "asymmetry_defaults": {
+        "default_party_impact": "fighter",
+        "trigger_conditions": [
+          "unilateral_assignment",
+          "no_consent_required"
+        ]
+      },
+      "jurisdiction_note": "Assignment and personal-services rules depend on the agreement and applicable law. Verify with licensed counsel.",
+      "escalation_prompt": "Major deviation from reference assignment terms. Consider attorney review before signing.",
+      "flag_only": false
+    },
+    {
+      "id": "ref_liability_waivers",
+      "category": "Liability Waivers",
+      "scope": "both",
+      "reference_language": null,
+      "common_deviations": [],
+      "asymmetry_defaults": {
+        "default_party_impact": "mutual",
+        "trigger_conditions": []
+      },
+      "jurisdiction_note": "Liability waiver enforceability is jurisdiction-specific and requires licensed counsel.",
+      "escalation_prompt": "This category cannot be compared against a reference. Consult licensed counsel.",
+      "flag_only": true,
+      "flag_only_message": "This category cannot be compared against a reference. Consult licensed counsel."
+    },
+    {
+      "id": "ref_arbitration",
+      "category": "Arbitration Clauses",
+      "scope": "both",
+      "reference_language": null,
+      "common_deviations": [],
+      "asymmetry_defaults": {
+        "default_party_impact": "mutual",
+        "trigger_conditions": []
+      },
+      "jurisdiction_note": "Arbitration enforceability varies by state and may be unenforceable in consumer contexts. Requires licensed counsel.",
+      "escalation_prompt": "This category cannot be compared against a reference. Consult licensed counsel.",
+      "flag_only": true,
+      "flag_only_message": "This category cannot be compared against a reference. Consult licensed counsel."
+    },
+    {
+      "id": "ref_venue_jurisdiction",
+      "category": "Venue / Jurisdiction Selection",
+      "scope": "both",
+      "reference_language": null,
+      "common_deviations": [],
+      "asymmetry_defaults": {
+        "default_party_impact": "mutual",
+        "trigger_conditions": []
+      },
+      "jurisdiction_note": "Venue and jurisdiction selections have specific legal effects and require licensed counsel.",
+      "escalation_prompt": "This category cannot be compared against a reference. Consult licensed counsel.",
+      "flag_only": true,
+      "flag_only_message": "This category cannot be compared against a reference. Consult licensed counsel."
+    },
+    {
+      "id": "ref_medical_clearance",
+      "category": "Medical Clearance Requirements",
+      "scope": "bout-agreement",
+      "reference_language": null,
+      "common_deviations": [],
+      "asymmetry_defaults": {
+        "default_party_impact": "mutual",
+        "trigger_conditions": []
+      },
+      "jurisdiction_note": "Medical clearance requirements are commission-specific and exact forms vary. Requires licensed counsel and commission guidance.",
+      "escalation_prompt": "This category cannot be compared against a reference. Consult licensed counsel.",
+      "flag_only": true,
+      "flag_only_message": "This category cannot be compared against a reference. Consult licensed counsel."
+    }
+  ]
+}

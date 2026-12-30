@@ -5,6 +5,7 @@
  * `node --test`. The dashboard stores only an array of these records under a
  * namespaced localStorage key; nothing is ever sent to the server.
  */
+import { sanitizeLegalLineage } from './legal-review.js';
 
 export const BOUTS_STORAGE_KEY = 'ptl_mma_bouts_v1';
 export const BOUTS_EXPORT_FORMAT = 'ptl-mma-bouts-dashboard';
@@ -57,7 +58,7 @@ export function sanitizeBoutRecord(raw) {
   if (!DIGEST_RE.test(digest)) return null;
 
   const now = new Date().toISOString();
-  return {
+  const record = {
     id: digest,
     eventName: singleLine(raw.eventName, 160) || 'Untitled Bout',
     date: singleLine(raw.date, 60) || singleLine(bundle.timestamp, 60),
@@ -74,6 +75,11 @@ export function sanitizeBoutRecord(raw) {
         : null,
     proof: sanitizeProof(raw.proof)
   };
+
+  // v0.2 additive field: absent on v0.1 records, preserved defensively when present.
+  const legalLineage = sanitizeLegalLineage(raw.legal_lineage);
+  if (legalLineage) record.legal_lineage = legalLineage;
+  return record;
 }
 
 export function createBoutRecord({
@@ -85,6 +91,7 @@ export function createBoutRecord({
   isMma = false,
   proof = null,
   status = 'ANCHORED',
+  legalLineage = null,
   now = new Date().toISOString()
 } = {}) {
   if (!bundle || typeof bundle !== 'object') {
@@ -105,7 +112,8 @@ export function createBoutRecord({
     updatedAt: now,
     publicBundle: bundle,
     privateReceipt,
-    proof
+    proof,
+    legal_lineage: legalLineage || undefined
   });
   if (!record) throw new Error('Could not build a bout record from this contract.');
   return record;
@@ -136,12 +144,17 @@ export function upsertBout(bouts, record) {
   }
 
   const previous = list[index];
-  list[index] = {
+  const next = {
     ...clean,
     createdAt: previous.createdAt || clean.createdAt,
     status: previous.status || clean.status,
     updatedAt: clean.updatedAt
   };
+  // Re-saving a contract from Create Contract must not wipe existing v0.2 lineage.
+  const lineage = clean.legal_lineage || previous.legal_lineage;
+  if (lineage) next.legal_lineage = lineage;
+  else delete next.legal_lineage;
+  list[index] = next;
   return { bouts: list, created: false };
 }
 
@@ -176,11 +189,15 @@ export function mergeBouts(existing, incoming) {
     }
     const previous = merged[index];
     // Restoring a backup intentionally reflects the imported record's status.
-    merged[index] = {
+    const next = {
       ...record,
       createdAt: previous.createdAt || record.createdAt,
       updatedAt: new Date().toISOString()
     };
+    const lineage = record.legal_lineage || previous.legal_lineage;
+    if (lineage) next.legal_lineage = lineage;
+    else delete next.legal_lineage;
+    merged[index] = next;
   }
   return merged;
 }

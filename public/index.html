@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Portable Trust Ledger — MMA v0.1: tamper-evident bout contracts with private party hashes and printable PDFs.">
+  <meta name="description" content="Portable Trust Ledger — MMA v0.2: tamper-evident bout contracts, local contract dashboard, and Legal Diff reference comparison with Final Stamp lineage.">
   <title>Portable Trust Ledger — MMA</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
@@ -15,8 +15,8 @@
       <div class="brand">
         <div class="mark" aria-hidden="true">PTL</div>
         <div>
-          <h1>Portable Trust Ledger — MMA <span class="version-badge">v0.1</span></h1>
-          <p class="tagline">Tamper-evident bout contracts with private party hashes and printable PDFs.</p>
+          <h1>Portable Trust Ledger — MMA <span class="version-badge">v0.2</span></h1>
+          <p class="tagline">Tamper-evident bout contracts, a local bout dashboard, and Legal Diff reference comparison with Final Stamp lineage.</p>
         </div>
       </div>
       <div class="header-badges" aria-label="Properties">
@@ -41,6 +41,9 @@
     </button>
     <button type="button" role="tab" id="tab-pilot" aria-controls="panel-pilot" aria-selected="false" tabindex="-1" data-tab="pilot">
       Pilot Study
+    </button>
+    <button type="button" role="tab" id="tab-legal" aria-controls="panel-legal" aria-selected="false" tabindex="-1" data-tab="legal">
+      Legal Diff
     </button>
     <button type="button" role="tab" id="tab-developer" class="tab-developer" aria-controls="panel-developer" aria-selected="false" tabindex="-1" data-tab="developer">
       Developer Tools
@@ -845,6 +848,203 @@
       </article>
     </section>
 
+    <!-- Legal Diff (v0.2) ---------------------------------------------------->
+    <section role="tabpanel" id="panel-legal" aria-labelledby="tab-legal" tabindex="0" hidden>
+      <div class="panel-head">
+        <h2>Legal Diff</h2>
+        <p>Compare a contract against MMA reference language, review structural flags, draft a redline, and attach a Final Stamp to a local lineage record. This is a <strong>reference comparison</strong> — not legal advice, not a compliance check, and not a substitute for licensed counsel.</p>
+      </div>
+
+      <div class="card note-card legal-disclaimer-card">
+        <p><strong>Not legal advice.</strong> <span id="legal-disclaimer-top">This tool produces a structural comparison between a contract and reference language. It is not legal advice, not a compliance check, and not a substitute for licensed counsel. Athletic commission rules, union agreements, and jurisdiction-specific enforceability may apply and are outside the scope of this comparison. Consult a licensed attorney in the relevant jurisdiction before signing.</span></p>
+      </div>
+
+      <form id="legal-form" class="card form-card" autocomplete="off" novalidate>
+        <div class="card-head">
+          <h3>1 · Contract intake &amp; reference baseline</h3>
+          <span class="chip chip-none" id="legal-stage-chip">Not reviewed</span>
+        </div>
+
+        <div class="grid two">
+          <label class="field">
+            <span>Reference category</span>
+            <select id="legal-reference"></select>
+          </label>
+          <label class="field">
+            <span>Prefill baseline from saved bout <em>(optional)</em></span>
+            <select id="legal-bout-select"></select>
+          </label>
+        </div>
+        <p class="hint" id="legal-bout-note" hidden>Baseline prefilled from saved bout terms. Edit if the intent differs from what was recorded.</p>
+
+        <div class="legal-reference-box" id="legal-reference-box">
+          <p class="legal-reference-meta">
+            <strong id="legal-reference-title">Loading reference library…</strong>
+            <span class="badge" id="legal-reference-flag-badge" hidden>Flag-only category</span>
+          </p>
+          <p class="hint" id="legal-reference-description"></p>
+          <div id="legal-reference-language-wrap">
+            <p class="legal-label">Reference language <em>(comparison baseline only — not a contract template)</em></p>
+            <pre class="legal-reference-language" id="legal-reference-language"></pre>
+          </div>
+          <p class="hint" id="legal-reference-jurisdiction"></p>
+          <p class="hint" id="legal-reference-escalation-prompt"></p>
+        </div>
+
+        <label class="field">
+          <span>Recorded baseline / stated intent <em>(hashed as baseline_hash for the audit trail; max 50 KB)</em></span>
+          <textarea id="legal-baseline" rows="3" placeholder="What did you understand the deal to be? This text is hashed into the lineage record; it is not compared against the contract."></textarea>
+        </label>
+        <p class="hint">The baseline is recorded and hashed as an audit trail. The review below compares your contract text against the selected <strong>reference language</strong> (reference comparison), not against this baseline. <span id="legal-baseline-count"></span></p>
+
+        <label class="field">
+          <span>Contract text to review <em>(paste, .txt or .md — max 200 KB; PDF text extraction is not supported)</em></span>
+          <textarea id="legal-text" rows="10" placeholder="Paste the contract text here, or load a .txt / .md file."></textarea>
+        </label>
+        <div class="btn-row legal-intake-tools">
+          <input type="file" id="legal-file" accept=".txt,.md,text/plain,text/markdown" hidden>
+          <button type="button" class="btn small" id="btn-legal-load-file">Load .txt / .md file</button>
+          <span class="hint legal-count" id="legal-text-count">0 / 204800 bytes</span>
+        </div>
+
+        <fieldset class="field legal-mode-group">
+          <legend>Review mode</legend>
+          <div class="legal-mode-row">
+            <label class="key-choice">
+              <input type="radio" name="legal-mode" value="heuristic" checked>
+              <span><strong>Heuristic (offline)</strong> — deterministic reference comparison; no external calls.</span>
+            </label>
+            <label class="key-choice">
+              <input type="radio" name="legal-mode" value="external">
+              <span><strong>External (server-configured)</strong> — optional LLM comparison using server-side provider keys; likely PII is redacted before sending.</span>
+            </label>
+          </div>
+          <div id="legal-external-fields" class="legal-external-fields" hidden>
+            <div class="grid two">
+              <label class="field">
+                <span>Provider</span>
+                <select id="legal-provider">
+                  <option value="openai">OpenAI</option>
+                  <option value="anthropic">Anthropic</option>
+                  <option value="ollama">Ollama</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Custom base URL <em>(optional — HTTPS; localhost HTTP allowed for Ollama only)</em></span>
+                <input id="legal-base-url" type="url" placeholder="https://api.openai.com/v1">
+              </label>
+            </div>
+            <p class="hint" id="legal-provider-status">Checking server-side provider availability…</p>
+            <p class="hint">API keys are configured only through server environment variables (<code>OPENAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>, <code>OLLAMA_HOST</code>). Never paste keys here. If the external call fails, the deterministic heuristic result is returned with a warning.</p>
+          </div>
+        </fieldset>
+
+        <div class="btn-row">
+          <button type="submit" class="btn primary" id="btn-legal-run">Run Legal Diff</button>
+          <button type="button" class="btn" id="btn-legal-reset">Clear review</button>
+        </div>
+        <p class="hint bad-text" id="legal-error" hidden></p>
+      </form>
+
+      <article class="card result-card legal-report-card" id="legal-report" hidden>
+        <div class="card-head">
+          <h3>2 · Reference comparison report</h3>
+          <div class="legal-chip-row">
+            <span class="chip chip-none" id="legal-report-mode-chip">—</span>
+            <span class="chip chip-none" id="legal-report-escalation-chip">—</span>
+          </div>
+        </div>
+
+        <p class="legal-disclaimer" id="legal-report-disclaimer"></p>
+        <p class="hint legal-warning" id="legal-report-warning" hidden></p>
+
+        <dl class="meta">
+          <div><dt>Reference</dt><dd id="legal-report-reference">—</dd></div>
+          <div><dt>Reference version</dt><dd id="legal-report-reference-version">—</dd></div>
+          <div><dt>Baseline hash</dt><dd id="legal-report-baseline-hash" class="mono break">—</dd></div>
+          <div><dt>Review report hash</dt><dd id="legal-report-hash" class="mono break">—</dd></div>
+          <div><dt>Flags</dt><dd id="legal-report-flag-summary">—</dd></div>
+        </dl>
+
+        <div class="legal-flags" id="legal-flags"></div>
+        <p class="hint" id="legal-flags-empty" hidden>No deviations from the selected reference language were flagged by the deterministic rules. This is not a legal clearance or compliance check.</p>
+
+        <div class="legal-escalation" id="legal-escalation" hidden>
+          <h4>Escalation recommended</h4>
+          <p id="legal-escalation-summary"></p>
+          <p class="hint" id="legal-escalation-prompt"></p>
+        </div>
+
+        <div class="legal-redline" id="legal-redline" hidden>
+          <h4>Draft redline <em>(deterministic reference-language suggestions, max 5)</em></h4>
+          <pre class="legal-redline-text" id="legal-redline-text"></pre>
+          <label class="escrow-toggle legal-redline-accept">
+            <input type="checkbox" id="legal-redline-accept">
+            <span><strong>Accept proposed redline for the Final Stamp</strong> <em>The accepted redline is appended to the reviewed contract text when final_text_sha256 is computed; the review report itself is unchanged.</em></span>
+          </label>
+        </div>
+
+        <div class="legal-redline" id="legal-redline-empty" hidden>
+          <h4>Draft redline</h4>
+          <p class="hint">No redline suggestions were generated for this comparison.</p>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-legal-download-report">Download Review Report (.json)</button>
+        </div>
+
+        <div class="legal-stage-log" id="legal-stage-log-wrap" hidden>
+          <h4>Review chain stages</h4>
+          <p class="hint" id="legal-stage-log-key"></p>
+          <ul class="legal-stage-log-list" id="legal-stage-log"></ul>
+        </div>
+      </article>
+
+      <article class="card result-card legal-stamp-card" id="legal-stamp" hidden>
+        <div class="card-head">
+          <h3>3 · Final Stamp</h3>
+          <span class="chip chip-none" id="legal-stamp-status">Not stamped</span>
+        </div>
+        <p class="hint" id="legal-stamp-identity-note"></p>
+        <p class="hint legal-stamp-identity" id="legal-stamp-identity" hidden></p>
+        <p class="hint" id="legal-stamp-redline-summary"></p>
+        <dl class="meta">
+          <div><dt>Final text SHA-256</dt><dd id="legal-stamp-final-text-hash" class="mono break">—</dd></div>
+          <div><dt>Bout ID</dt><dd id="legal-stamp-bout-id" class="mono break">—</dd></div>
+        </dl>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="btn-legal-stamp">Create Final Stamp</button>
+          <button type="button" class="btn" id="btn-legal-open-keys" hidden>Open Developer Tools → Keys</button>
+        </div>
+        <p class="hint bad-text" id="legal-stamp-error" hidden></p>
+      </article>
+
+      <article class="card result-card legal-stamped-card" id="legal-stamped" hidden>
+        <div class="card-head">
+          <h3>Final Stamp bundle</h3>
+          <span class="chip chip-verified" id="legal-stamped-chip">Stamped</span>
+        </div>
+        <dl class="meta">
+          <div><dt>Final stamp hash</dt><dd id="legal-stamped-hash" class="mono break">—</dd></div>
+          <div><dt>Final text SHA-256</dt><dd id="legal-stamped-text-hash" class="mono break">—</dd></div>
+          <div><dt>Review report hash</dt><dd id="legal-stamped-report-hash" class="mono break">—</dd></div>
+          <div><dt>Baseline hash</dt><dd id="legal-stamped-baseline-hash" class="mono break">—</dd></div>
+          <div><dt>Reference</dt><dd id="legal-stamped-reference">—</dd></div>
+          <div><dt>Bout ID</dt><dd id="legal-stamped-bout-id" class="mono break">—</dd></div>
+          <div><dt>Signature</dt><dd id="legal-stamped-signature" class="mono break">—</dd></div>
+          <div><dt>Public key</dt><dd id="legal-stamped-pubkey" class="mono break">—</dd></div>
+          <div><dt>OTS reference</dt><dd id="legal-stamped-ots" class="break">—</dd></div>
+          <div><dt>Stamped at</dt><dd id="legal-stamped-at">—</dd></div>
+        </dl>
+        <p class="hint" id="legal-stamped-lineage-note"></p>
+        <p class="legal-disclaimer" id="legal-stamped-disclaimer"></p>
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="btn-legal-download-stamp">Download Final Stamp Bundle (.json)</button>
+          <button type="button" class="btn" id="btn-print-addendum">Print Final Stamp Addendum</button>
+        </div>
+      </article>
+    </section>
+
     <!-- Developer Tools ------------------------------------------------------>
     <section role="tabpanel" id="panel-developer" aria-labelledby="tab-developer" tabindex="0" hidden>
       <div class="dev-tabs" role="tablist" aria-label="Developer tools">
@@ -1116,7 +1316,7 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>Portable Trust Ledger — MMA · v0.1 · local-first demo · no central database</p>
+      <p>Portable Trust Ledger — MMA · v0.2 · local-first demo · no central database</p>
       <p class="muted">Ed25519 signatures, salted hashes and SHA-256 hashing happen in your browser. OpenTimestamps calendars only see a digest.</p>
     </div>
   </footer>
@@ -1124,7 +1324,7 @@
   <!-- Print-only contract layout (shown only by @media print) ----------------->
   <article class="print-contract" id="print-contract" aria-hidden="true">
     <header class="print-header">
-      <p class="print-kicker">Portable Trust Ledger — MMA · v0.1</p>
+      <p class="print-kicker">Portable Trust Ledger — MMA · v0.2</p>
       <h1 id="print-title">Agreement &amp; Cryptographic Verification Receipt</h1>
       <p class="print-timestamp-row"><span>Timestamp:</span> <strong id="print-timestamp">—</strong></p>
     </header>
@@ -1228,6 +1428,87 @@
     <footer class="print-disclaimer">
       Tamper-evident verification and coordination record generated by Portable Trust Ledger. Not a substitute for athletic commission contracts or independent legal counsel.
     </footer>
+  </article>
+
+  <!-- Print-only Final Stamp Addendum (shown only by @media print when body has .print-addendum) -->
+  <article class="final-stamp-addendum" id="final-stamp-addendum" aria-hidden="true">
+    <header class="print-header">
+      <p class="print-kicker">Portable Trust Ledger — MMA · v0.2 · Legal Diff Final Stamp Addendum</p>
+      <h1>Final Stamp Addendum</h1>
+      <p class="print-timestamp-row"><span>Stamped at:</span> <strong id="addendum-timestamp">—</strong></p>
+    </header>
+
+    <section class="print-section">
+      <h2>Review lineage</h2>
+      <dl class="print-meta-list">
+        <div class="print-row">
+          <dt>Bout ID</dt>
+          <dd id="addendum-bout-id" class="print-hash"></dd>
+        </div>
+        <div class="print-row">
+          <dt>Reference baseline used</dt>
+          <dd id="addendum-reference"></dd>
+        </div>
+        <div class="print-row">
+          <dt>Baseline SHA-256</dt>
+          <dd id="addendum-baseline-hash" class="print-hash"></dd>
+        </div>
+        <div class="print-row">
+          <dt>Review report SHA-256</dt>
+          <dd id="addendum-report-hash" class="print-hash"></dd>
+        </div>
+        <div class="print-row">
+          <dt>Final stamp SHA-256</dt>
+          <dd id="addendum-final-hash" class="print-hash"></dd>
+        </div>
+        <div class="print-row">
+          <dt>Final text SHA-256</dt>
+          <dd id="addendum-final-text-hash" class="print-hash"></dd>
+        </div>
+        <div class="print-row">
+          <dt>Redline accepted</dt>
+          <dd id="addendum-redline-accepted"></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="print-section">
+      <h2>Flags summary</h2>
+      <dl class="print-meta-list">
+        <div class="print-row">
+          <dt>Flags</dt>
+          <dd id="addendum-flags-summary"></dd>
+        </div>
+        <div class="print-row">
+          <dt>Escalation</dt>
+          <dd id="addendum-escalation"></dd>
+        </div>
+        <div class="print-row">
+          <dt>Reference language used</dt>
+          <dd id="addendum-reference-language" class="print-hash"></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="print-section">
+      <h2>Signature &amp; timestamp</h2>
+      <dl class="print-meta-list">
+        <div class="print-row">
+          <dt>Ed25519 signature</dt>
+          <dd id="addendum-signature" class="print-hash"></dd>
+        </div>
+        <div class="print-row">
+          <dt>Public key</dt>
+          <dd id="addendum-public-key" class="print-hash"></dd>
+        </div>
+        <div class="print-row">
+          <dt>OTS reference</dt>
+          <dd id="addendum-ots" class="print-hash"></dd>
+        </div>
+      </dl>
+    </section>
+
+    <footer class="print-disclaimer" id="addendum-disclaimer"></footer>
   </article>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

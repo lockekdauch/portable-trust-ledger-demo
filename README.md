@@ -1,8 +1,10 @@
-# Portable Trust Ledger — MMA (v0.1)
+# Portable Trust Ledger — MMA (v0.2)
 
-Portable Trust Ledger — MMA is a minimal, local-first, zero-dependency working prototype for fighters, promoters, managers, and reviewers who want a tamper-evident record of an MMA bout agreement alongside the formal paperwork. It pairs a structured **MMA Fight Contract** preset with salted party hashes, one-time Ed25519 signatures, SHA-256 digests, OpenTimestamps proofs, printable PDF contracts, and standalone proof bundles — with no central database and no account.
+Portable Trust Ledger — MMA is a minimal, local-first, zero-dependency working prototype for fighters, promoters, managers, and reviewers who want a tamper-evident record of an MMA bout agreement alongside the formal paperwork. It pairs a structured **MMA Fight Contract** preset with salted party hashes, one-time Ed25519 signatures, SHA-256 digests, OpenTimestamps proofs, printable PDF contracts, and standalone proof bundles — with no central database and no account. v0.2 adds **Legal Diff**, a client-side contract-review workflow that compares contract text against a bundled MMA reference library, drafts a redline, and records a signed **Final Stamp** lineage alongside a saved bout.
 
 > **Scope note:** Portable Trust Ledger is a tamper-evident verification and escrow coordination layer. It is **not** a replacement for athletic commission contracts, official bout agreements, regulatory filings, or legal counsel. Use it alongside formal contracts and the rules of the relevant commission and jurisdiction.
+
+> **Legal Diff disclaimer:** This tool produces a structural comparison between a contract and reference language. It is not legal advice, not a compliance check, and not a substitute for licensed counsel. Athletic commission rules, union agreements, and jurisdiction-specific enforceability may apply and are outside the scope of this comparison. Consult a licensed attorney in the relevant jurisdiction before signing.
 
 ## Features
 
@@ -13,6 +15,7 @@ Portable Trust Ledger — MMA is a minimal, local-first, zero-dependency working
 - **`Why PTL` comparison page.** A dedicated tab compares a traditional MMA fight contract with Portable Trust Ledger across record and integrity, privacy vs. verification, escrow and payout flow, portability and auditability, and the legal boundary, plus a 3-step workflow summary.
 - **Print / Save PDF contract.** The Contract Receipt includes a **Print / Save PDF Contract** button that opens the native print dialog with a clean print-only layout: exact terms, timestamp, SHA-256, Party A/Party B hashes, signature, OpenTimestamps status and accepted calendar pools, wet-ink signature lines, and the prototype disclaimer.
 - **My Bouts (Contract Dashboard).** A browser-local pilot dashboard (`localStorage` key `ptl_mma_bouts_v1`) tracks saved bouts across `DRAFTED` → `ANCHORED` → `WEIGH-IN` → `SETTLED` / `CANCELLED`, shows summary counts (Total Bouts, Anchored, Settled), and offers **Open / Verify**, **Delete**, and JSON **Export / Import** for portable backups. Nothing is sent to the server; exports can include saved private receipts, so backups should be kept private.
+- **Legal Diff reference comparison (v0.2).** A dedicated **Legal Diff** tab compares pasted contract text (`.txt` / `.md` only; no PDF extraction) against an 18-category MMA reference library (`public/js/legal-templates.json`): 14 full reference-language categories plus 4 flag-only categories that produce only a `FLAG_ONLY_CONSULT_COUNSEL` notice. The deterministic offline heuristic emits at most 20 flags sorted by severity, asymmetry, party impact, and clause reference (with a `TRUNCATED` flag when capped), an escalation panel when major deviations are present, and a draft redline of up to 5 reference-language suggestions. A review can be run without an identity, but a **Final Stamp** requires the persistent Ed25519 identity from **Developer Tools → Keys**; it signs the lineage record, anchors the final contract text digest with OpenTimestamps, includes `redline_accepted` in the Final Stamp hash, saves `legal_lineage` on the linked bout, and can print a Final Stamp Addendum or download a Final Stamp Bundle with `public_key` and `public_key_jwk`.
 - **Pilot Study tab.** Fight managers, gyms, coaches, fighters, and promoters can read the non-commercial pilot terms, complete a structured 5-question feedback form, generate a formatted summary, copy it, or send it via a pre-filled email to `lockekdauch@proton.me`.
 - **Optional 2-of-3 USDT escrow workflow (simulated in demo mode).** Bound to the contract SHA-256, capped at **100 USDT**, with Party A, Party B, and Arbiter sign-offs and a downloadable **Escrow Settlement Receipt**.
 - **Review notes and raw signed bundles.** Prove a salted hash belongs to you, chain signed status notes, or open **Developer Tools → Raw Bundle** to sign raw bundles, publish digests, and optionally pin to IPFS.
@@ -24,6 +27,9 @@ Portable Trust Ledger — MMA is a minimal, local-first, zero-dependency working
 - **Escrow is a simulated 2-of-3 state machine.** `AWAITING_DEPOSIT` → `FUNDED` → `RELEASED` or `REFUNDED`, driven by local Ed25519 sign-offs bound to the contract SHA-256. It never connects to a wallet, checks balances, or moves tokens. No real funds are touched, and networks/addresses are display-only.
 - **Render free-tier spin-down notice.** When this prototype is hosted on Render's free tier, the service spins down after a period of inactivity and the next request may take up to a minute or more to wake. In-memory state — including the mock IPFS store and escrow state held only in the served process — is not durable; downloaded bundles and receipts remain the portable artifacts. Browser-local state (active key, review chains, and the **My Bouts** dashboard in `localStorage`) stays in that browser only and is never sent to the server.
 - **Pilot Study submissions are never stored on disk.** The optional `PILOT_WEBHOOK_URL` environment variable forwards a sanitized summary of each Pilot Study submission to Discord, Slack, or a custom webhook (for example n8n or Make) without writing anything to local disk or a database. When `PILOT_WEBHOOK_URL` is unset, forwarding is skipped gracefully and the on-page summary, **Copy Pilot Summary**, and **Send via Email** actions remain the delivery path.
+- **Legal Diff is a structural reference comparison, not legal advice or a compliance check.** Heuristic rules compare the submitted contract text against the selected reference language only; the recorded baseline (`baselineTerms`, prefilled from a saved bout's `publicBundle.terms` when chosen) is stored and hashed as `baseline_hash` for the audit trail and is **not** used by any heuristic rule. Reference entries are comparison language, never downloadable contract templates or signable agreements. Flag-only categories cannot be compared and return only a consult-counsel notice.
+- **Legal Diff external mode is optional and server-keyed.** Heuristic mode is the default and runs fully offline. External mode is available only when `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, or `OLLAMA_HOST` is configured in the server environment; key-like fields in `providerConfig` are rejected with HTTP 400, and the browser never sends or stores provider keys. Likely PII in the contract text is redacted before the external `fetch()`, custom base URLs must be HTTPS (localhost HTTP allowed for Ollama only), requests time out after 30 seconds, and there is no streaming. If the provider is unconfigured the endpoint returns HTTP 400 with guidance to fall back to heuristic; if a configured provider fails, times out, or returns malformed JSON, the endpoint returns HTTP 200 with `mode: "heuristic"`, a warning, and the deterministic report.
+- **Final Stamp lineage lives only in browser storage and exported files.** The stamp uses the persistent `ptl.identity.v1` key (never an automatic ephemeral key), is stored in `legal_lineage` on the linked bout in `ptl_mma_bouts_v1`, and appends stage entries (`CLAUSE_REVIEWED`, `REDLINE_DRAFTED`, `FINAL_STAMPED`) to `ptl.review-chains.v1`. A stand-alone (unsaved) contract is keyed by its intake SHA-256 and its lineage exists only in the downloaded Final Stamp Bundle. As with contract proofs, OpenTimestamps anchoring can be pending or a clearly labelled mock reference.
 - **Fresh proofs are usually pending.** A calendar returns a real proof immediately, but Bitcoin anchoring completes only after the calendar batches the digest (normally minutes to hours). This demo does not upgrade pending proofs.
 - **Working prototype, not production infrastructure.** The app is for study, testing, and demonstration. Do not rely on it as legal advice, a commission filing, or a production custody/payment system.
 
@@ -54,6 +60,18 @@ PILOT_WEBHOOK_URL="https://example.com/pilot-webhook" node server.mjs
 ```
 
 The webhook receives a JSON body with `{ content, text, payload }`, where `content` and `text` carry the same sanitized summary text for Discord/Slack compatibility and `payload` carries the truncated fields plus an ISO timestamp. No file storage or database is used for pilot submissions. When `PILOT_WEBHOOK_URL` is not set, `POST /api/pilot-feedback` returns `200 { "ok": true, "forwarded": false, "reason": "PILOT_WEBHOOK_URL not set" }` without error and the pilot summary stays copy/email only.
+
+Legal Diff heuristic mode needs no configuration. Optional external LLM comparison is enabled only through server environment variables — API keys are never accepted from request bodies or browser storage:
+
+```sh
+OPENAI_API_KEY="<key>" OPENAI_MODEL="gpt-4o-mini" node server.mjs
+# or
+ANTHROPIC_API_KEY="<key>" ANTHROPIC_MODEL="claude-3-5-sonnet-latest" node server.mjs
+# or a local Ollama host
+OLLAMA_HOST="http://127.0.0.1:11434" OLLAMA_MODEL="llama3.1" node server.mjs
+```
+
+`OPENAI_MODEL` and `ANTHROPIC_MODEL` are optional overrides (defaults are sent to the respective default endpoints). `GET /api/health` reports provider availability booleans (`openai`, `anthropic`, `ollama`) plus `heuristic: true` and never returns keys. The startup log also prints which providers are configured.
 
 Run the test suite with:
 
@@ -88,7 +106,7 @@ npm test
 
 ## Using the tabs
 
-The top navigation keeps everyday tabs — **Create Contract** (default, with the MMA Fight Contract preset selected), **My Bouts**, **Verify**, **Why PTL**, and **Pilot Study** — with a muted **Developer Tools** link on the far right containing **Keys (Ed25519)**, **Raw Bundle**, and **For Developers**.
+The v0.2 top navigation order is **Create Contract** (default, with the MMA Fight Contract preset selected) · **My Bouts** · **Verify** · **Why PTL** · **Pilot Study** · **Legal Diff** · **Developer Tools**. Developer Tools is the muted tab on the far right containing **Keys (Ed25519)**, **Raw Bundle**, and **For Developers**.
 
 ### Create Contract (Human Mode, default)
 
@@ -129,11 +147,23 @@ A zero-dependency, client-side dashboard for pilot participants. Records live on
 
 - **Privacy note:** *"Stored locally in this browser only — no server database. Export a backup before clearing browser data."* Because exported backups can include saved private receipts (real names and salts), keep them private.
 - **Summary bar:** **Total Bouts**, **Anchored** (status `ANCHORED`), and **Settled** (status `SETTLED`) counts update live as you save, change status, import, or delete.
-- **Saved contracts table:** each row shows Event / Bout, Date, Weight Class, short SHA-256 hash (hover for the full digest), a status dropdown (`DRAFTED`, `ANCHORED`, `WEIGH-IN`, `SETTLED`, `CANCELLED`), and quick actions. Changing the status saves immediately.
+- **Saved contracts table:** each row shows Event / Bout, Date, Weight Class, short SHA-256 hash (hover for the full digest), a status dropdown (`DRAFTED`, `ANCHORED`, `WEIGH-IN`, `SETTLED`, `CANCELLED`), and quick actions. Changing the status saves immediately. Bouts with v0.2 `legal_lineage` also show a **Legal reviewed** or **Final stamped** lineage badge and a short review-report hash; v0.1 records without `legal_lineage` are unchanged.
+- **Legal Diff:** opens the **Legal Diff** tab and prefills the baseline from that saved bout's `publicBundle.terms`, showing *"Baseline prefilled from saved bout terms. Edit if the intent differs from what was recorded."* Linkage to the saved bout is kept by its digest so the review chain, lineage, and Final Stamp attach to that bout.
 - **Open / Verify:** loads the saved public bundle and proof (if present) into the **Verify** tab, clears any previous review state, runs the existing verification and OpenTimestamps checks unchanged, and shows the full contract receipt details.
 - **Delete:** asks for confirmation, then removes the record from this browser only.
 - **Export Dashboard (.json)** writes `ptl-mma-my-bouts-<date>.json` with format `ptl-mma-bouts-dashboard`, version `1`, an export timestamp, and the saved bouts. **Import Dashboard (.json)** accepts that export format (or a raw array of bout records), validates each record, merges by SHA-256 digest (imported records update matching bouts and preserve their workflow status), appends new bouts, and persists the result locally.
 - **Print safety:** the My Bouts tab and panel are hidden in `@media print` so the printable bout contract stays clean.
+
+### Legal Diff (v0.2)
+
+Legal Diff is a four-step client-side workflow: **contract intake → reference comparison → redline draft → Final Stamp**. Every report, stamp, and export view carries the required disclaimer: *"This tool produces a structural comparison between a contract and reference language. It is not legal advice, not a compliance check, and not a substitute for licensed counsel. Athletic commission rules, union agreements, and jurisdiction-specific enforceability may apply and are outside the scope of this comparison. Consult a licensed attorney in the relevant jurisdiction before signing."*
+
+1. **Contract intake & reference baseline.** Choose one of 18 categories from `public/js/legal-templates.json` (14 with full reference language + 4 **flag-only** categories that say *"This category cannot be compared against a reference. Consult licensed counsel."*). Reference language is shown read-only as a comparison baseline, never as a fill-in contract template. Paste the contract or load a `.txt` / `.md` file (PDF extraction is not supported); the counter shows the 200 KB limit. The **recorded baseline / stated intent** field (50 KB limit) can be prefilled from a saved bout's `publicBundle.terms`; it is trimmed and hashed as `baseline_hash` for the audit trail only. **Reference comparison:** heuristic rules compare the contract text against the selected reference language, not against the baseline — the UI says so explicitly.
+2. **Reference comparison report.** Choose **Heuristic (offline)** (default) or **External (server-configured)** mode. Heuristic mode is deterministic and makes no external requests. External mode shows which providers `GET /api/health` reports as configured and offers an optional custom base URL (HTTPS only; localhost HTTP allowed for Ollama only). API keys are never entered in the UI. The report card shows the mode and escalation chips, reference ID/version, `baseline_hash`, `report_hash`, a flag summary, each flag (severity, asymmetric/symmetric, party impact, clause reference, summary, contract/reference excerpts), an escalation panel when `escalation_required` is true, and a deterministic **Draft redline** (up to 5 suggestions; flag-only categories get none). Flags are capped at 20 and sorted major → minor, asymmetric → symmetric, fighter → mutual → promoter, then `clause_ref`; a `TRUNCATED` flag is appended when capped. **Download Review Report (.json)** exports the report with the disclaimer.
+3. **Redline acceptance.** If a redline was generated, tick **Accept proposed redline for the Final Stamp** to make `redline_accepted: true`. The proposed redline is appended to the reviewed contract text when `final_text_sha256` is computed; the review report itself is unchanged. Changing acceptance changes `final_text_sha256` and `final_stamped_hash`, so any existing stamp becomes stale and is hidden.
+4. **Final Stamp.** Requires the persistent Ed25519 identity stored under `ptl.identity.v1`. Without one, the button is disabled and the UI shows: *"Final Stamp requires a persistent identity. Generate one in Developer Tools → Keys first."* — with a shortcut to that tab. The app never auto-generates an ephemeral key for a Final Stamp. With an identity, **Create Final Stamp** computes `final_text_sha256`, requests a best-effort OpenTimestamps anchor for that digest, signs the canonical stamp payload with the persistent key, and builds the Final Stamp Bundle with `public_key` and `public_key_jwk`. The stamp card lists the final stamp hash, final text hash, review report hash, baseline hash, reference, bout ID (the saved bout ID, or the intake contract SHA-256 for an unsaved contract), signature, public key, OTS reference, timestamp, and disclaimers. **Download Final Stamp Bundle (.json)** also downloads the `.ots` proof when OTS accepted the digest; otherwise the bundle records a clearly labelled mock OTS reference.
+5. **Lineage and review-chain stages.** When the review is linked to a saved bout, the Final Stamp writes `legal_lineage` to that bout in `ptl_mma_bouts_v1` (v0.1 records without it still load, sanitize, upsert, merge, and export unchanged). Review-chain entries are appended to `ptl.review-chains.v1` under the saved bout digest or, for unsaved contracts, the contract text's SHA-256: `CLAUSE_REVIEWED` after a review, `REDLINE_DRAFTED` when a redline is first accepted, and `FINAL_STAMPED` after stamping. Stage entries are `{ stage, at, hash }` objects stored beside v0.1 signed review notes; **Verify** renders them as `stage · …` lines while still chaining new signed review notes only to the previous signed review.
+6. **Print Final Stamp Addendum.** Toggles `body.print-addendum` for the print dialog and cleans up on `afterprint`. In print mode the addendum prints alone (the contract and app chrome are hidden) with Bout ID, reference baseline used, baseline hash, review report hash, final stamp hash, final text hash, redline acceptance, flags summary, escalation, signature, public key, OTS reference, timestamp, and the required legal disclaimers. Normal **Print / Save PDF Contract** removes `print-addendum`, so the v0.1 contract print layout is unchanged and the addendum stays hidden on screen and in normal print.
 
 ### Verify
 
@@ -148,7 +178,7 @@ Simple Contract receipts (`ptl-simple-contract-v1` or `ptl-private-receipt-v1`) 
 - **OpenTimestamps receipt**: same proof checks as raw bundles — **Verified · Bitcoin**, **Pending · real .ots**, **Mock receipt**, **Proof invalid**, or **No proof**.
 - **USDT multi-sig escrow** (shown only when the loaded bundle includes an `escrow` section): displays the USDT amount, network, escrow ID, threshold, current status chip, `RELEASE x/2 · REFUND x/2` counts, the 2-of-3 signer checklist with each role's signed action (`✓ FUND`, `✓ RELEASE`, `✓ REFUND`, or **Not signed**), and the settlement receipt (action, SHA-256, settled time, and whether an `.ots` proof or mock receipt is attached). It always carries the warning **DEMO SIMULATION — verify on-chain before sending real USDT**. If `escrow.amount_usdt` is greater than 100, a red badge reads **Exceeds 100 USDT pilot cap**, the escrow is rejected with a clear error, and the contract itself still verifies; an escrow whose `contract_digest` differs from the contract's verified SHA-256 is rejected with **Escrow is bound to a different contract digest** (or a malformed-record error).
 - **Does this hash belong to you?**: type your real name and the 32-hex salt from My Private Receipt (prefilled when a private receipt is loaded). The app recomputes `SHA-256(name + ":" + salt)` in the browser and says whether it matches Party A, Party B, or neither. Nothing is uploaded.
-- **Add review / status note**: choose **Neutral**, **Fulfilled**, or **Disputed**, optionally add a note, and press **Add review / status note**. The note is canonicalised as `{alg, contract_digest_sha256, note, previous_review_sha256, public_key, status, timestamp, type:"contract-review"}`, hashed with SHA-256 (`review_sha256`), signed with a fresh one-time Ed25519 key, and chained: the first review has `previous_review_sha256: ""`; each later review for the same contract points at the previous review's `review_sha256`. Reviews are only accepted for a currently valid contract. The chain for this browser is listed under **Review chain for this contract** and stored in `localStorage` (`ptl.review-chains.v1`); **Download review JSON** saves the latest note so it can be shared. A review note is not itself submitted to OpenTimestamps by this demo — stamp its `review_sha256` as a raw record if you need an external timestamp for it.
+- **Add review / status note**: choose **Neutral**, **Fulfilled**, or **Disputed**, optionally add a note, and press **Add review / status note**. The note is canonicalised as `{alg, contract_digest_sha256, note, previous_review_sha256, public_key, status, timestamp, type:"contract-review"}`, hashed with SHA-256 (`review_sha256`), signed with a fresh one-time Ed25519 key, and chained: the first review has `previous_review_sha256: ""`; each later review for the same contract points at the previous review's `review_sha256`. Reviews are only accepted for a currently valid contract. The chain for this browser is listed under **Review chain for this contract** and stored in `localStorage` (`ptl.review-chains.v1`); **Download review JSON** saves the latest note so it can be shared. A review note is not itself submitted to OpenTimestamps by this demo — stamp its `review_sha256` as a raw record if you need an external timestamp for it. If Legal Diff stage entries (`CLAUSE_REVIEWED`, `REDLINE_DRAFTED`, `FINAL_STAMPED`) are present for the same contract, they are listed as `stage · …` lines and ignored when computing the previous signed review; v0.1 chains without stage entries behave exactly as before.
 
 Raw signed bundles (`bundle_version: 1`) still show the **Signed bundle result** card:
 
@@ -405,6 +435,109 @@ The canonical review payload hashed and signed is:
 
 Note that `format`, `review_version`, `review_sha256`, `signature`, `key_mode`, and `created_at` are outside the canonical payload. Each review uses a new one-time key, so chaining is by hash: `previous_review_sha256` points at the previous review's `review_sha256` for the same `contract_digest_sha256`. In this browser, chains are stored in `localStorage` as `{ "<contractDigest>": [review1, review2, …] }` under `ptl.review-chains.v1`.
 
+### Legal Diff review report export (`ptl-legal-review-<reference>-<report12>.json`)
+
+```json
+{
+  "format": "ptl-legal-review-export-v1",
+  "exported_at": "2026-12-30T12:00:00.000Z",
+  "mode": "heuristic | external",
+  "requested_mode": "heuristic | external",
+  "warning": "<present when external fell back to heuristic>",
+  "baseline_hash": "<64 hex: SHA-256 of the trimmed recorded baseline>",
+  "baseline_terms": "<recorded baseline text>",
+  "reference_id": "ref_exclusivity_bout",
+  "reference_version": "0.2.0",
+  "review_report": {
+    "reference_id": "ref_exclusivity_bout",
+    "reference_version": "0.2.0",
+    "flags": [
+      {
+        "id": "EXCLUSIVITY_TERM_LONG",
+        "severity": "major",
+        "asymmetry_flag": true,
+        "party_impact": "fighter",
+        "clause_ref": "4.1",
+        "summary": "…",
+        "contract_excerpt": "…",
+        "reference_excerpt": "…",
+        "escalation_recommended": true
+      }
+    ],
+    "escalation_required": true,
+    "redline_draft": "…",
+    "disclaimer": "This tool produces a structural comparison…"
+  },
+  "review_report_hash": "<64 hex: SHA-256 of canonical review_report>",
+  "disclaimer": "This tool produces a structural comparison…"
+}
+```
+
+`review_report.flags` is capped at 20 and sorted by severity (major before minor), `asymmetry_flag` (`true` before `false`), `party_impact` (`fighter`, `mutual`, `promoter`), then `clause_ref` lexicographically; a final flag with `id: "TRUNCATED"` is appended when more flags were dropped. Flag-only categories return a single `FLAG_ONLY_CONSULT_COUNSEL` notice and no `redline_draft`. When at least two major flags are present, an aggregate `ESCALATION_MULTI_MAJOR` flag is added alongside the individual major flags.
+
+### Final Stamp Bundle (`ptl-final-stamp-<bout12>.json`, optional `.ots`)
+
+```json
+{
+  "format": "ptl-final-stamp-bundle-v1",
+  "version": 1,
+  "bout_id": "<saved bout ID, or intake contract SHA-256 for an unsaved contract>",
+  "final_text_sha256": "<64 hex: SHA-256 of reviewed text, plus accepted redline if redline_accepted>",
+  "final_signature": "<base64url Ed25519 signature by the persistent key>",
+  "ots_ref": "<calendar or mock reference bound to final_text_sha256>",
+  "review_report_hash": "<64 hex>",
+  "baseline_hash": "<64 hex>",
+  "reference_id": "ref_exclusivity_bout",
+  "reference_version": "0.2.0",
+  "redline_accepted": true,
+  "final_stamped_hash": "<64 hex>",
+  "stamped_at": "2026-12-30T12:00:00.000Z",
+  "public_key": "<base64url, 32 bytes — persistent identity>",
+  "public_key_jwk": { "kty": "OKP", "crv": "Ed25519", "x": "…" },
+  "disclaimer": "This stamp confirms the existence and integrity of the reviewed documents. It does not constitute legal advice or validation of contract enforceability.",
+  "ots_status": "pending | mock",
+  "ots_base64": "<base64 .ots bytes when ots_status is pending>",
+  "signature_algorithm": "Ed25519",
+  "signed_payload": { "format": "ptl-final-stamp-bundle-v1", "version": 1, "bout_id": "…", "final_text_sha256": "…", "review_report_hash": "…", "baseline_hash": "…", "reference_id": "…", "reference_version": "0.2.0", "redline_accepted": true, "ots_ref": "…", "stamped_at": "…", "disclaimer": "…" },
+  "review_report": { "…": "the full review report object" },
+  "legal_review_disclaimer": "This tool produces a structural comparison…"
+}
+```
+
+`final_signature` signs the canonical JSON of `signed_payload` with the persistent `ptl.identity.v1` key. `final_stamped_hash` is the SHA-256 of the canonical JSON of `{ baseline_hash, final_signature, final_text_sha256, ots_ref, redline_accepted, reference_id, review_report_hash }`, so changing `redline_accepted` (or any bound hash/reference/signature) changes the stamped hash. `public_key` and `public_key_jwk` are the persistent identity public key.
+
+### Bout `legal_lineage` and review-chain stages
+
+A stamped bout in `ptl_mma_bouts_v1` gains an optional `legal_lineage` object (v0.1 records without it are left unchanged):
+
+```json
+{
+  "baseline_hash": "<64 hex>",
+  "baseline_ots_ref": null,
+  "intake_doc_sha256": "<64 hex: SHA-256 of reviewed contract text>",
+  "intake_filename": "contract.md | null",
+  "intake_source": "paste | text-file",
+  "review_report_hash": "<64 hex>",
+  "reference_id": "ref_exclusivity_bout",
+  "reference_version": "0.2.0",
+  "flags": [ "sanitized review flags" ],
+  "proposed_redline_hash": "<64 hex | null>",
+  "redline_accepted": true,
+  "final_stamped_hash": "<64 hex | null>",
+  "final_ots_ref": "…",
+  "final_signature": "<base64url | null>",
+  "stamped_at": "2026-12-30T12:00:00.000Z"
+}
+```
+
+Review chains in `ptl.review-chains.v1` keep the v0.1 shape `{ "<contractDigest>": [review1, review2, …] }`; Legal Diff appends stage entries to the same array beside signed review notes:
+
+```json
+{ "stage": "CLAUSE_REVIEWED | REDLINE_DRAFTED | FINAL_STAMPED", "at": "2026-12-30T12:00:00.000Z", "hash": "<64 hex>" }
+```
+
+`CLAUSE_REVIEWED.hash` is `review_report_hash`, `REDLINE_DRAFTED.hash` is `SHA-256(redline_draft)`, and `FINAL_STAMPED.hash` is `final_stamped_hash`. Chain keys are the saved bout digest, or the intake contract SHA-256 for an unsaved contract.
+
 ### Mock IPFS CID (`ptlmock…`)
 
 Without a working Pinata JWT the pin endpoint derives a deterministic 59-character CID from the bundle's SHA-256:
@@ -419,6 +552,8 @@ The alphabet is lowercase RFC 4648 base32 (`a–z`, `2–7`). The `ptlmock` pref
 
 The static server also proxies OpenTimestamps so the browser does not hit calendar CORS or redirect behavior.
 
+- `GET /api/health` returns provider availability booleans without secrets: `{ "providers": { "openai": false, "anthropic": false, "ollama": false }, "heuristic": true }` (booleans reflect whether the corresponding server environment variable is set).
+- `POST /api/legal-review` accepts `{ baselineTerms, baselineHash, legalText, referenceId?, mode?, providerConfig? }`. `baselineTerms` is capped at **50 KB** and `legalText` at **200 KB** (HTTP 413 if exceeded). `baselineHash` must be a 64-character SHA-256 hex digest. `mode` defaults to `"heuristic"`; the other allowed value is `"external"`. `referenceId` is optional but must match an entry in `public/js/legal-templates.json` if present. Heuristic mode returns `200 { mode: "heuristic", review_report, report_hash, timing_ms }` and is deterministic/offline. External mode uses `providerConfig.providerId` (`openai`, `anthropic`, or `ollama`) and optional `providerConfig.baseUrl` (HTTPS only; HTTP allowed only for localhost Ollama); any API-key-like field in `providerConfig` (keys matching `api_key`, `api-key`, `apiKey`, `key`, `token`, or `secret`, at any nesting depth) is rejected with `400 { error: "API keys must be configured via server environment variables, not passed in requests." }`. A missing server-side key returns `400 { error: "External mode requires server-side API key configuration. Set OPENAI_API_KEY or ANTHROPIC_API_KEY env var. Falling back to heuristic is recommended." }`. Configured external calls redact likely PII before `fetch()`, time out after 30 s, do not stream, and never log keys or provider config; if the provider fails, times out, or returns malformed JSON, the endpoint returns `200` with `mode: "heuristic"`, a `warning`, and the deterministic report. Flag-only categories also return the deterministic heuristic response with a warning in external mode.
 - `POST /api/ots/stamp` with `{ "digest": "<64 hex>" }` tries all four calendars in parallel (8 s timeout each). It returns `{ "status": "stamped", "calendar", "ms", "ots_base64", "attempts" }` or `{ "status": "unavailable", "attempts" }`.
 - `POST /api/ots/verify` with `{ "digest": "<64 hex>", "ots": "<base64 .ots>" }` returns `{ "status": "verified" | "pending" | "invalid", "digest_match", "attestations", "error?" }`.
 - `POST /api/escrow/validate` with `{ "amount_usdt": 100 }` enforces the pilot cap: it returns `200 { "ok": true, "amount_usdt": 100, "max_usdt": 100, "threshold": "2 of 3" }` for `0 < amount_usdt <= 100` (at most two decimals), and `400 { "error": "…", "max_usdt": 100 }` for `100.01`, `0`, negative, missing, or non-numeric amounts. If an `"escrow"` object is included in the body (optionally with `"contract_digest"`), the full record shape, cap, threshold, signers, and contract binding are validated too.
@@ -434,21 +569,23 @@ The default bind address is `127.0.0.1`; override with `HOST`. The server serves
 npm test
 ```
 
-Runs Node's built-in test runner covering canonical JSON, base64url helpers, public key normalization, persistent and one-time Ed25519 signing, OpenTimestamps serialization/parsing (multi-branch trees, long varints, block-height attestations), invalid proof rejection, IPFS helpers (deterministic mock CIDs, CID input normalization, Pinata upload and failure fallback, private-key rejection, mock store, and gateway fallback), Human Mode helpers (16-byte salts, salted party hashes, canonical simple-contract records, public bundles free of names/salts, private receipts, master validation errors, and chained review payloads), the MMA Fight Contract preset (deterministic terms compilation, whitespace/CRLF/numeric normalisation, money and title-bout formatting, field validation, and unchanged record/bundle hashing without leaking fighter names), Pilot Study helpers (required-field validation, optional bouts count, formatted summary, mailto subject/body encoding, and webhook payload shape), Developer Tools inquiry helpers (focus options, validation, summary, developer mailto subject/body, and feedback payload), My Bouts dashboard helpers (localStorage key and statuses, record validation/defaults, upsert preserving workflow status, status updates, summaries, JSON export/import, and merge behavior), and escrow helpers (100 USDT accept / 100.01 and 0 reject, deterministic escrow ID from contract digest + terms, record validation, 2-of-3 release and refund settlement, 1-of-3 never settling, duplicate/conflicting signers, and settlement digest stability).
+Runs Node's built-in test runner covering canonical JSON, base64url helpers, public key normalization, persistent and one-time Ed25519 signing, OpenTimestamps serialization/parsing (multi-branch trees, long varints, block-height attestations), invalid proof rejection, IPFS helpers (deterministic mock CIDs, CID input normalization, Pinata upload and failure fallback, private-key rejection, mock store, and gateway fallback), Human Mode helpers (16-byte salts, salted party hashes, canonical simple-contract records, public bundles free of names/salts, private receipts, master validation errors, and chained review payloads), the MMA Fight Contract preset (deterministic terms compilation, whitespace/CRLF/numeric normalisation, money and title-bout formatting, field validation, and unchanged record/bundle hashing without leaking fighter names), Pilot Study helpers (required-field validation, optional bouts count, formatted summary, mailto subject/body encoding, and webhook payload shape), Developer Tools inquiry helpers (focus options, validation, summary, developer mailto subject/body, and feedback payload), My Bouts dashboard helpers (localStorage key and statuses, record validation/defaults, upsert preserving workflow status, status updates, summaries, JSON export/import, and merge behavior), and escrow helpers (100 USDT accept / 100.01 and 0 reject, deterministic escrow ID from contract digest + terms, record validation, 2-of-3 release and refund settlement, 1-of-3 never settling, duplicate/conflicting signers, and settlement digest stability). The suite currently has **97 tests** (the 65 v0.1 tests unchanged plus 32 v0.2 Legal Diff tests in `test/legal-review.test.mjs`): reference library structure (14 full + 4 flag-only with null reference language), baseline hash and flag sorting/cap/`TRUNCATED`, heuristic flags and escalation, redline draft and flag-only behaviour, review-chain stage helpers and v0.1/v0.2 compatibility, `legal_lineage` sanitize/upsert/merge/export preservation, Final Stamp bundle fields and `redline_accepted` hash binding, print CSS rules, PII redaction, and `GET /api/health` / `POST /api/legal-review` integration including size limits, forbidden provider key fields, external fallback, external PII redaction with a local mock provider, and exact disclaimers.
 
 ## Project layout
 
 ```
-server.mjs          static server + OTS, IPFS, escrow validation, and optional pilot feedback webhook endpoints (Node built-ins only)
+server.mjs          static server + OTS, IPFS, escrow validation, optional pilot feedback webhook, and v0.2 Legal Diff endpoints (Node built-ins only)
 .github/ISSUE_TEMPLATE/pilot-feedback.yml  GitHub issue form for structured MMA pilot feedback
 lib/ots.mjs         .ots wrapping, parsing, calendar submission, Bitcoin header check
 lib/ipfs.mjs        Pinata upload, local mock CID/store, gateway fetch
-public/index.html   tabbed UI: Create Contract (with optional escrow and MMA preset), My Bouts, Verify, Why PTL, Pilot Study, Developer Tools (Keys, Raw Bundle, For Developers)
-public/styles.css   responsive light/dark styling
-public/js/app.js    UI wiring, simple-contract + escrow + review flow, My Bouts dashboard, verification, downloads, drag and drop
+public/index.html   tabbed UI: Create Contract (with optional escrow and MMA preset), My Bouts, Verify, Why PTL, Pilot Study, Legal Diff, Developer Tools (Keys, Raw Bundle, For Developers), plus print-only Final Stamp Addendum
+public/styles.css   responsive light/dark styling and print/addendum rules
+public/js/app.js    UI wiring, simple-contract + escrow + review flow, My Bouts dashboard, Legal Diff workflow, verification, downloads, drag and drop
 public/js/simple.js Human Mode helpers: salts, salted party hashes, bundles, private receipts, review payloads
 public/js/mma.js   MMA Fight Contract preset: deterministic structured-field terms compiler
-public/js/bouts.js My Bouts dashboard helpers: localStorage parsing, record validation, upsert/status/delete, summaries, JSON export/import
+public/js/bouts.js My Bouts dashboard helpers: localStorage parsing, record validation, upsert/status/delete, summaries, JSON export/import, optional legal_lineage preservation
+public/js/legal-review.js  Legal Diff helpers: reference library lookup, heuristic rules, flag sorting/cap, redline draft, review-chain stages, PII redaction, Final Stamp hashing/bundle, legal_lineage sanitizer
+public/js/legal-templates.json  v0.2 reference library: 18 MMA clause categories (14 full references + 4 flag-only)
 public/js/pilot.js Pilot Study helpers: validation, formatted summary, mailto link, webhook payload
 public/js/developer.js Developer Tools inquiry helpers: validation, summary, mailto link, feedback payload
 public/js/escrow.js USDT 2-of-3 escrow helpers: cap validation, escrow ID, sign-offs, settlement receipt
@@ -461,6 +598,7 @@ test/ipfs.test.mjs  IPFS unit tests
 test/simple.test.mjs  Human Mode unit tests
 test/mma.test.mjs  MMA Fight Contract preset compiler tests
 test/bouts.test.mjs  My Bouts dashboard helper tests
+test/legal-review.test.mjs  v0.2 Legal Diff unit, print CSS, backward-compatibility, and server endpoint integration tests
 test/pilot.test.mjs  Pilot Study form helper tests
 test/developer.test.mjs  Developer Tools inquiry helper tests
 test/escrow.test.mjs  USDT escrow cap and 2-of-3 threshold tests
@@ -491,3 +629,7 @@ PolyForm Noncommercial 1.0.0 is a source-available license, not an OSI-approved 
 - **Raw bundle verification and simple contract review are separate result cards.** Dropping a simple contract receipt shows the Review contract terms card; dropping a raw signed bundle shows the Signed bundle result card. Both share the same OpenTimestamps proof status logic.
 - **Escrow state is not saved in `localStorage`.** It lives in the in-page receipt and in the Public Proof Bundle you download. Re-downloading the Public Proof Bundle after sign-offs or settlement is how you keep the updated `escrow` section; the settlement JSON can be shared and timestamped on its own.
 - **Escrow fields are not covered by the contract's Ed25519 signature.** The escrow is bound to the signed contract only through `contract_digest` (and its own `escrow_id` hash of the terms). Verify checks the record shape, cap, signer list, and that `contract_digest` matches the verified contract, but it does not prove the addresses/network were the ones originally agreed off-chain, and it does not check real wallet ownership or on-chain state. Treat the escrow as an educational mock only.
+- **Legal Diff is a structural reference comparison, not a legal service.** Its 14 full categories use deterministic keyword/quantity heuristics that flag deviations from bundled reference language; they do not exhaustively model every clause, and the 4 flag-only categories perform no comparison at all. There is no PDF text extraction, no multi-language support, no streaming, no commission or union rule checking, no automated attorney referral, and no signable contract template. Reference language is a comparison baseline only — always consult licensed counsel in the relevant jurisdiction before signing.
+- **`baseline_hash` records intent; it is not compared.** `baselineTerms` is trimmed, hashed into `baseline_hash`, stored in the lineage/bundle, and never read by any heuristic rule. Editing the baseline changes `baseline_hash` and the Final Stamp hash, but it does not change the flags or redline — those come only from comparing the contract text against the selected reference language. A saved bout's prefill is a convenience and its text remains editable.
+- **Legal Diff external mode sends redacted contract text to a third party.** Only use external mode when the server operator has configured a provider and the contract text may be shared with that provider. PII redaction is pattern-based and may miss identifiers; names embedded in unusual forms can remain. Heuristic mode is fully local/offline. External responses are validated and capped, but an LLM may still misclassify clauses; the deterministic heuristic is returned instead when the provider fails.
+- **Final Stamp proves integrity of a local lineage record, not enforceability.** It is signed with the same unencrypted persistent `ptl.identity.v1` key used elsewhere in the demo and anchors `final_text_sha256` (reviewed text, plus any accepted redline) with OpenTimestamps. It does not validate that the reference language is enforceable, that the contract is lawful, or that any party signed. A pending OTS proof is not yet Bitcoin-anchored, and a mock OTS reference is not an external timestamp. The addendum is hidden on screen and in normal print, appears only in the opt-in addendum print layout, and is not a substitute for the full contract or legal review.
