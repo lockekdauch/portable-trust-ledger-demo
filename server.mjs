@@ -449,9 +449,23 @@ function safeJoin(pathname) {
   return full;
 }
 
+// Static page routes: `/` is the marketing landing page and the app lives at
+// `/app` (all API routes and static assets stay at their existing paths).
+const STATIC_PAGE_ROUTES = {
+  '/': '/landing.html',
+  '/landing.html': '/landing.html',
+  '/app': '/index.html',
+  '/app/': '/index.html'
+};
+
 async function serveStatic(req, res, pathname) {
-  // Static marketing landing page. `/` remains the app (index.html) unchanged.
-  const target = pathname === '/landing' || pathname === '/landing/' ? '/landing.html' : pathname;
+  // Old `/landing` bookmarks redirect to the landing page at `/`.
+  if (pathname === '/landing' || pathname === '/landing/') {
+    res.writeHead(301, { Location: '/', ...SECURITY_HEADERS });
+    res.end();
+    return;
+  }
+  const target = STATIC_PAGE_ROUTES[pathname] || pathname;
   const full = safeJoin(target);
   if (!full) return sendText(res, 403, 'Forbidden');
 

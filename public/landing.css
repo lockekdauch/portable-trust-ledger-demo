@@ -217,6 +217,20 @@ p {
   border-color: var(--accent);
 }
 
+.landing-btn-tertiary {
+  background: transparent;
+  color: var(--accent);
+  border-color: transparent;
+  padding-inline: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 500;
+}
+
+.landing-btn-tertiary:hover {
+  color: var(--accent-hover);
+}
+
 /* Sections ---------------------------------------------------------------- */
 
 .landing-section {

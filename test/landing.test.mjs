@@ -89,15 +89,33 @@ test('landing page carries the exact marketing copy, pricing, pilot block, CTA l
   assert.ok(disclaimerMatch, 'disclaimer paragraph exists');
   assert.equal(normalize(disclaimerMatch[1]), LEGAL_REVIEW_DISCLAIMER);
 
-  // Primary and secondary CTAs.
+  // Hero CTAs: "Try it now — free" (primary → /app), email pilot (secondary),
+  // sample report (tertiary), in that order.
+  const ctaRow = landingHtml.match(/<div class="landing-cta-row">([\s\S]*?)<\/div>/);
+  assert.ok(ctaRow, 'hero CTA row exists');
   assert.match(
-    landingHtml,
+    ctaRow[1],
+    /<a[^>]*class="landing-btn landing-btn-primary"[^>]*href="\/app"[^>]*>\s*Try it now — free\s*<\/a\s*>/
+  );
+  assert.match(
+    ctaRow[1],
     /<a[^>]*href="mailto:lockekdauch@proton\.me"[^>]*>\s*Email to start a pilot\s*<\/a\s*>/
   );
   assert.match(
-    landingHtml,
+    ctaRow[1],
     /<a[^>]*href="\/sample-report\.pdf"[^>]*>\s*See a sample report\s*<\/a\s*>/
   );
+  const tryIndex = ctaRow[1].indexOf('Try it now — free');
+  const emailIndex = ctaRow[1].indexOf('Email to start a pilot');
+  const sampleIndex = ctaRow[1].indexOf('See a sample report');
+  assert.ok(
+    tryIndex >= 0 && tryIndex < emailIndex && emailIndex < sampleIndex,
+    'hero CTA hierarchy should be Try it now → Email pilot → Sample report'
+  );
+  // The header link also points into the app at /app.
+  assert.match(landingHtml, /<a class="landing-header-link" href="\/app">Open the app<\/a>/);
+  // No remaining link on the landing page points at `/` as if it were the app.
+  assert.equal(landingHtml.includes('href="/"'), false);
 
   // Footer with SII / open-source protocol link + copyright line.
   assert.ok(
@@ -119,14 +137,14 @@ test('landing page uses no scripts, trackers, animations, inline styles or prohi
   assert.doesNotMatch(landingHtml, /javascript:/i);
   assert.doesNotMatch(landingHtml, /<iframe\b|<form\b|<img\b/i);
 
-  // Only self-hosted stylesheet/favicon, plus mailto, the sample PDF and the
-  // single GitHub repo link in the footer.
+  // Only self-hosted stylesheet/favicon, the app at /app, mailto, the sample
+  // PDF and the single GitHub repo link in the footer.
   const urls = [...landingHtml.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
   for (const url of urls) {
     const allowed =
       url === '/landing.css' ||
       url === '/favicon.svg' ||
-      url === '/' ||
+      url === '/app' ||
       url === '/sample-report.pdf' ||
       url === '#main' ||
       url === 'mailto:lockekdauch@proton.me' ||
@@ -300,41 +318,116 @@ after(async () => {
   if (appServer) await appServer.stop();
 });
 
-test('GET /landing returns 200 with the static page; / stays the unchanged app; sample PDF and CSS are served', async () => {
-  const landing = await fetch(`${appServer.baseUrl}/landing`);
-  assert.equal(landing.status, 200);
-  assert.match(landing.headers.get('content-type'), /^text\/html; charset=utf-8/);
-  const landingBody = await landing.text();
-  assert.equal(landingBody, landingHtml);
-  assert.equal(landing.headers.get('x-content-type-options'), 'nosniff');
-  assert.equal(landing.headers.get('referrer-policy'), 'no-referrer');
-  assert.match(landing.headers.get('content-security-policy'), /script-src 'self'/);
+test('app header links back to / and all app asset/fetch paths are absolute so /app works', async () => {
+  const appText = appHtml.toString('utf8');
+  const appJs = await readFile(path.join(ROOT, 'public/js/app.js'), 'utf8');
 
-  // `/landing/` and `/landing.html` resolve to the same static page.
-  const landingSlash = await fetch(`${appServer.baseUrl}/landing/`, { redirect: 'manual' });
-  assert.equal(landingSlash.status, 200);
-  assert.equal(await landingSlash.text(), landingHtml);
+  // Brand/title is wrapped in an anchor back to the landing page, plus a small
+  // "Back to home" link in the header. No Home tab is added to the nav.
+  const header = appText.match(/<header class="site-header">[\s\S]*?<\/header>/);
+  assert.ok(header, 'app header exists');
+  assert.match(header[0], /<a class="brand brand-link" href="\/" title="Back to PTL MMA home">/);
+  assert.match(
+    header[0],
+    /<a class="brand brand-link" href="\/"[^>]*>\s*<div class="mark" aria-hidden="true">PTL<\/div>\s*<div>\s*<h1>Portable Trust Ledger — MMA/
+  );
+  assert.match(header[0], /<a class="header-home-link" href="\/">← Back to home<\/a>/);
+  assert.equal(/id="tab-home"/.test(appText), false);
+  const mainTabs = appText.match(/<nav class="wrap tabs" role="tablist"[\s\S]*?<\/nav>/);
+  assert.ok(mainTabs, 'main tablist exists');
+  assert.equal(
+    [...mainTabs[0].matchAll(/role="tab"/g)].length,
+    7,
+    'still 7 main app tabs (no Home tab added)'
+  );
+
+  // Every asset reference in index.html is root-absolute (no `js/...` that
+  // would resolve to `/app/js/...`).
+  const assetUrls = [...appText.matchAll(/(?:href|src)="([^"]+)"/g)]
+    .map((match) => match[1])
+    .filter((url) => !url.startsWith('#'));
+  assert.ok(assetUrls.length > 0);
+  for (const url of assetUrls) {
+    assert.equal(
+      url.startsWith('/') || url.startsWith('mailto:') || url.startsWith('https://'),
+      true,
+      `non-absolute asset/reference URL in index.html: ${url}`
+    );
+  }
+  assert.ok(assetUrls.includes('/js/app.js'));
+  assert.ok(assetUrls.includes('/styles.css'));
+  assert.ok(assetUrls.includes('/favicon.svg'));
+  assert.equal(appText.includes('src="js/app.js"'), false);
+
+  // Every fetch() in app.js targets a root-absolute path.
+  const fetchUrls = [...appJs.matchAll(/fetch\(\s*(['"`])([^'"`]+)\1/g)].map((m) => m[2]);
+  assert.ok(fetchUrls.length > 0);
+  for (const url of fetchUrls) {
+    assert.equal(url.startsWith('/'), true, `non-absolute fetch() path in app.js: ${url}`);
+  }
+  assert.ok(fetchUrls.includes('/js/legal-templates.json'));
+  assert.ok(fetchUrls.includes('/api/health'));
+  assert.ok(fetchUrls.includes('/api/legal-review'));
+});
+
+test('GET / serves the landing page; /landing redirects to /; /app serves the app; assets and API stay put', async () => {
+  // `/` is the static landing page.
+  const root = await fetch(`${appServer.baseUrl}/`);
+  assert.equal(root.status, 200);
+  assert.match(root.headers.get('content-type'), /^text\/html; charset=utf-8/);
+  assert.equal(await root.text(), landingHtml);
+  assert.equal(root.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(root.headers.get('referrer-policy'), 'no-referrer');
+  assert.match(root.headers.get('content-security-policy'), /script-src 'self'/);
+
+  // Old `/landing` bookmarks 301 to `/`; `/landing.html` still serves the page.
+  for (const oldPath of ['/landing', '/landing/']) {
+    const redirect = await fetch(`${appServer.baseUrl}${oldPath}`, { redirect: 'manual' });
+    assert.equal(redirect.status, 301, `${oldPath} should 301`);
+    assert.equal(redirect.headers.get('location'), '/');
+  }
   const landingHtmlDirect = await fetch(`${appServer.baseUrl}/landing.html`);
   assert.equal(landingHtmlDirect.status, 200);
   assert.equal(await landingHtmlDirect.text(), landingHtml);
 
-  // `/` is still the application, byte-for-byte.
-  const app = await fetch(`${appServer.baseUrl}/`);
-  assert.equal(app.status, 200);
-  assert.match(app.headers.get('content-type'), /^text\/html; charset=utf-8/);
-  const appBody = Buffer.from(await app.arrayBuffer());
-  assert.equal(Buffer.compare(appBody, appHtml), 0);
-  assert.ok(appBody.toString('utf8').includes('id="tab-legal"'));
-  assert.ok(appBody.toString('utf8').includes('src="/js/app.js"'));
+  // `/app` and `/app/` serve the application byte-for-byte.
+  for (const appPath of ['/app', '/app/']) {
+    const app = await fetch(`${appServer.baseUrl}${appPath}`);
+    assert.equal(app.status, 200, `${appPath} should 200`);
+    assert.match(app.headers.get('content-type'), /^text\/html; charset=utf-8/);
+    const appBody = Buffer.from(await app.arrayBuffer());
+    assert.equal(Buffer.compare(appBody, appHtml), 0, `${appPath} should be index.html`);
+  }
+  const appBodyText = appHtml.toString('utf8');
+  assert.ok(appBodyText.includes('id="tab-legal"'));
+  assert.ok(appBodyText.includes('src="/js/app.js"'));
+  assert.ok(appBodyText.includes('<a class="brand brand-link" href="/"'));
 
-  // CSS and favicon referenced by the landing page are served.
+  // Static assets remain at the same root-absolute paths.
   const css = await fetch(`${appServer.baseUrl}/landing.css`);
   assert.equal(css.status, 200);
   assert.match(css.headers.get('content-type'), /^text\/css; charset=utf-8/);
   assert.equal(await css.text(), landingCss);
+
+  const appCss = await fetch(`${appServer.baseUrl}/styles.css`);
+  assert.equal(appCss.status, 200);
+  assert.match(appCss.headers.get('content-type'), /^text\/css; charset=utf-8/);
+
   const favicon = await fetch(`${appServer.baseUrl}/favicon.svg`);
   assert.equal(favicon.status, 200);
   assert.match(favicon.headers.get('content-type'), /^image\/svg\+xml/);
+
+  const appJsRes = await fetch(`${appServer.baseUrl}/js/app.js`);
+  assert.equal(appJsRes.status, 200);
+  assert.match(appJsRes.headers.get('content-type'), /^text\/javascript; charset=utf-8/);
+  const appJsText = await appJsRes.text();
+  assert.ok(appJsText.includes("fetch('/api/health')"));
+  assert.ok(appJsText.includes("fetch('/js/legal-templates.json')"));
+
+  const lib = await fetch(`${appServer.baseUrl}/js/legal-templates.json`);
+  assert.equal(lib.status, 200);
+  assert.match(lib.headers.get('content-type'), /^application\/json; charset=utf-8/);
+  assert.equal((await lib.json()).templates.length, 18);
 
   // Sample report PDF is served as a real PDF, byte-for-byte.
   const pdf = await fetch(`${appServer.baseUrl}/sample-report.pdf`);
@@ -344,7 +437,19 @@ test('GET /landing returns 200 with the static page; / stays the unchanged app; 
   assert.equal(Buffer.compare(pdfBody, samplePdf), 0);
   assert.ok(pdfBody.subarray(0, 8).toString('latin1').startsWith('%PDF-1.4'));
 
+  // API health stays at /api/health and reports provider booleans + heuristic.
+  const health = await fetch(`${appServer.baseUrl}/api/health`);
+  assert.equal(health.status, 200);
+  assert.match(health.headers.get('content-type'), /^application\/json; charset=utf-8/);
+  const healthBody = await health.json();
+  assert.deepEqual(healthBody, {
+    providers: { openai: false, anthropic: false, ollama: false },
+    heuristic: true
+  });
+
   // Unknown paths stay 404.
-  const missing = await fetch(`${appServer.baseUrl}/landing-missing`);
-  assert.equal(missing.status, 404);
+  for (const missingPath of ['/landing-missing', '/app/missing', '/app/extra/page']) {
+    const missing = await fetch(`${appServer.baseUrl}${missingPath}`);
+    assert.equal(missing.status, 404, `${missingPath} should 404`);
+  }
 });
