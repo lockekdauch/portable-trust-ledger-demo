@@ -396,8 +396,12 @@ export function buildSimpleReportPdf(record = {}) {
 
   push('Portable Trust Ledger - MMA');
   push('Contract Review Report (Simple mode)');
+  if (record.sample === true) {
+    push('SAMPLE REPORT - illustrative data only; not a real client contract and not legal advice.');
+  }
+  if (record.title) push(`Contract: ${record.title}`);
   push(`Generated: ${record.updated_at || record.created_at || new Date().toISOString()}`);
-  push(`Reference scope: All 14 reference categories (${report.reference_version || record.referenceVersion || ''})`);
+  push(`Reference baseline: All 14 reference categories (library v${report.reference_version || record.referenceVersion || ''})`);
   push(`Mode: deterministic heuristic (offline) - no external calls`);
   push('');
   push('REQUIRED DISCLAIMER');
@@ -447,7 +451,8 @@ export function buildSimpleReportPdf(record = {}) {
     push(`Baseline SHA-256: ${bundle.baseline_hash || '-'}`);
     push(`Reference ID: ${bundle.reference_id || '-'}`);
     push(`redline_accepted: ${bundle.redline_accepted === true ? 'true' : 'false'}`);
-    push(`Ed25519 signature: ${bundle.final_signature || '-'}`);
+    push('Ed25519 signature:');
+    push(bundle.final_signature || '-');
     push(`Public key: ${bundle.public_key || '-'}`);
     push(`OTS reference: ${bundle.ots_ref || '-'}`);
     push(`Stamped at: ${bundle.stamped_at || '-'}`);

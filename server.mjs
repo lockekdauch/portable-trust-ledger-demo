@@ -310,7 +310,8 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.pdf': 'application/pdf'
 };
 
 const SECURITY_HEADERS = {
@@ -449,7 +450,9 @@ function safeJoin(pathname) {
 }
 
 async function serveStatic(req, res, pathname) {
-  const full = safeJoin(pathname);
+  // Static marketing landing page. `/` remains the app (index.html) unchanged.
+  const target = pathname === '/landing' || pathname === '/landing/' ? '/landing.html' : pathname;
+  const full = safeJoin(target);
   if (!full) return sendText(res, 403, 'Forbidden');
 
   try {

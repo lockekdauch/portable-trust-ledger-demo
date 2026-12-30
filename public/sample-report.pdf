@@ -1,0 +1,408 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R 10 0 R 12 0 R 14 0 R] /Count 6 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 3784 >>
+stream
+BT
+/F1 10 Tf
+13 TL
+54 738 Td
+(Portable Trust Ledger - MMA) Tj
+T* (Contract Review Report \(Simple mode\)) Tj
+T* (SAMPLE REPORT - illustrative data only; not a real client contract and not legal advice.) Tj
+T* (Contract: SAMPLE REPORT - Illustrative bout agreement \(no real client data\)) Tj
+T* (Generated: 2026-12-30T15:00:00.000Z) Tj
+T* (Reference baseline: All 14 reference categories \(library v0.2.0\)) Tj
+T* (Mode: deterministic heuristic \(offline\) - no external calls) Tj
+T* () Tj
+T* (REQUIRED DISCLAIMER) Tj
+T* (This tool produces a structural comparison between a contract and reference language. It is) Tj
+T* (not legal advice, not a compliance check, and not a substitute for licensed counsel.) Tj
+T* (Athletic commission rules, union agreements, and jurisdiction-specific enforceability may) Tj
+T* (apply and are outside the scope of this comparison. Consult a licensed attorney in the) Tj
+T* (relevant jurisdiction before signing.) Tj
+T* () Tj
+T* (REVIEW METADATA) Tj
+T* (Baseline SHA-256: 988fd95845f95308db748055927726f01bd9554ca7f2d948045d579d62d0726a) Tj
+T* (Review report SHA-256: 7777d053c24aa0f177a10d47d5ad3ff3e1e697fddcd5ab84b4c6ce33a7064260) Tj
+T* (Intake contract SHA-256: 704cfd4603ad8d58f3dbe93c40b5e4cbadc2fdbd29625465f726673166d6e78f) Tj
+T* (Flags: 20 \(19 major, 1 minor\) - capped at 20 \(TRUNCATED\)) Tj
+T* (Escalation required: YES - consult licensed counsel before signing) Tj
+T* () Tj
+T* (FLAGS \(sorted major -> minor, asymmetric first, fighter -> mutual -> promoter\)) Tj
+T* (1. [major] Preamble [Exclusivity]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: No guaranteed bout minimum is stated; the reference baseline is not fewer than 3) Tj
+T* (bouts during the term.) Tj
+T* (Contract excerpt: SAMPLE BOUT AGREEMENT \(ILLUSTRATIVE ONLY - NOT A REAL CONTRACT\) This) Tj
+T* (Professional Mixed Martial Arts Bout Agreement \("Agreement"\) is entered into between) Tj
+T* (Frontier Fighting Championship \("Promoter"\) and the Fighter identified in the bout offer.) Tj
+T* (Reference excerpt: Fighter grants Promoter exclusive rights to promote Fighter's) Tj
+T* (professional mixed martial arts bouts for a period not exceeding 24 months from the date of) Tj
+T* (execution, within a geographic radius not exceeding 500 miles of a designated city, subject) Tj
+T* (to Promoter offering Fighter not fewer than 3 bouts during the term.) Tj
+T* (2. [major] Section 1 [Exclusivity]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Exclusivity is worldwide or has no geographic limit; the reference baseline is) Tj
+T* (limited to 500 miles.) Tj
+T* (Contract excerpt: EXCLUSIVITY. The Fighter grants the Promoter exclusive worldwide rights to) Tj
+T* (promote the Fighter's professional mixed martial arts bouts for a term of 60 months. The) Tj
+T* (Promoter has no obligation to offer any minimum number of bouts during the term, and the) Tj
+T* (exclusivity territory is worldwide with no geographic limit. The exclusivity also covers) Tj
+T* (boxing, kickboxing, and other combat sports.) Tj
+T* (Reference excerpt: Fighter grants Promoter exclusive rights to promote Fighter's) Tj
+T* (professional mixed martial arts bouts for a period not exceeding 24 months from the date of) Tj
+T* (execution, within a geographic radius not exceeding 500 miles of a designated city, subject) Tj
+T* (to Promoter offering Fighter not fewer than 3 bouts during the term.) Tj
+T* (3. [major] Section 1 [Exclusivity]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Exclusivity term of 60 months exceeds the 24-month reference maximum.) Tj
+T* (Contract excerpt: EXCLUSIVITY. The Fighter grants the Promoter exclusive worldwide rights to) Tj
+T* (promote the Fighter's professional mixed martial arts bouts for a term of 60 months. The) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 3984 >>
+stream
+BT
+/F1 10 Tf
+13 TL
+54 738 Td
+(Promoter has no obligation to offer any minimum number of bouts during the term, and the) Tj
+T* (exclusivity territory is worldwide with no geographic limit. The exclusivity also covers) Tj
+T* (boxing, kickboxing, and other combat sports.) Tj
+T* (Reference excerpt: Fighter grants Promoter exclusive rights to promote Fighter's) Tj
+T* (professional mixed martial arts bouts for a period not exceeding 24 months from the date of) Tj
+T* (execution, within a geographic radius not exceeding 500 miles of a designated city, subject) Tj
+T* (to Promoter offering Fighter not fewer than 3 bouts during the term.) Tj
+T* (4. [major] Section 1 [Term / Duration]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Agreement term of 60 months exceeds the 24-month reference maximum.) Tj
+T* (Contract excerpt: EXCLUSIVITY. The Fighter grants the Promoter exclusive worldwide rights to) Tj
+T* (promote the Fighter's professional mixed martial arts bouts for a term of 60 months. The) Tj
+T* (Promoter has no obligation to offer any minimum number of bouts during the term, and the) Tj
+T* (exclusivity territory is worldwide with no geographic limit. The exclusivity also covers) Tj
+T* (boxing, kickboxing, and other combat sports.) Tj
+T* (Reference excerpt: The agreement term should be clearly stated with a fixed duration not) Tj
+T* (exceeding 24 months, a defined start date, and a defined expiration date. Any automatic) Tj
+T* (extension requires the Fighter's prior written consent and agreed compensation.) Tj
+T* (5. [major] Section 10 [PPV / Revenue Share]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: No audit or inspection right for Fighter is stated.) Tj
+T* (Contract excerpt: PAY-PER-VIEW AND REVENUE. The Promoter shall retain all pay-per-view) Tj
+T* (revenue, sponsorship revenue, and broadcast revenue. The Promoter may deduct expenses from) Tj
+T* (revenue at its sole discretion and has no obligation to pay the Fighter any share of) Tj
+T* (revenue.) Tj
+T* (Reference excerpt: Revenue-share terms should identify the revenue pool, calculation period,) Tj
+T* (permitted expense deductions, audit rights, and payment timing. Reference structure only -) Tj
+T* (not a formula. The percentage, thresholds, and deductions must be negotiated and stated) Tj
+T* (expressly.) Tj
+T* (6. [major] Section 10 [PPV / Revenue Share]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: The revenue pool or calculation period is not expressly defined.) Tj
+T* (Contract excerpt: PAY-PER-VIEW AND REVENUE. The Promoter shall retain all pay-per-view) Tj
+T* (revenue, sponsorship revenue, and broadcast revenue. The Promoter may deduct expenses from) Tj
+T* (revenue at its sole discretion and has no obligation to pay the Fighter any share of) Tj
+T* (revenue.) Tj
+T* (Reference excerpt: Revenue-share terms should identify the revenue pool, calculation period,) Tj
+T* (permitted expense deductions, audit rights, and payment timing. Reference structure only -) Tj
+T* (not a formula. The percentage, thresholds, and deductions must be negotiated and stated) Tj
+T* (expressly.) Tj
+T* (7. [major] Section 10 [PPV / Revenue Share]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Deductions from revenue appear open-ended, unexplained or discretionary.) Tj
+T* (Contract excerpt: PAY-PER-VIEW AND REVENUE. The Promoter shall retain all pay-per-view) Tj
+T* (revenue, sponsorship revenue, and broadcast revenue. The Promoter may deduct expenses from) Tj
+T* (revenue at its sole discretion and has no obligation to pay the Fighter any share of) Tj
+T* (revenue.) Tj
+T* (Reference excerpt: Revenue-share terms should identify the revenue pool, calculation period,) Tj
+T* (permitted expense deductions, audit rights, and payment timing. Reference structure only -) Tj
+T* (not a formula. The percentage, thresholds, and deductions must be negotiated and stated) Tj
+T* (expressly.) Tj
+T* (8. [major] Section 10 [Sponsorship Rights]) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 4006 >>
+stream
+BT
+/F1 10 Tf
+13 TL
+54 738 Td
+(Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Sponsor placement or approval by Fighter is not stated.) Tj
+T* (Contract excerpt: PAY-PER-VIEW AND REVENUE. The Promoter shall retain all pay-per-view) Tj
+T* (revenue, sponsorship revenue, and broadcast revenue. The Promoter may deduct expenses from) Tj
+T* (revenue at its sole discretion and has no obligation to pay the Fighter any share of) Tj
+T* (revenue.) Tj
+T* (Reference excerpt: Sponsorship terms should identify approved sponsor categories, placement) Tj
+T* (and approval process, revenue allocation, and exclusions for conflicting sponsors or) Tj
+T* (personal endorsements.) Tj
+T* (9. [major] Section 10 [Sponsorship Rights]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: No exclusion or process for conflicting personal sponsors is stated.) Tj
+T* (Contract excerpt: PAY-PER-VIEW AND REVENUE. The Promoter shall retain all pay-per-view) Tj
+T* (revenue, sponsorship revenue, and broadcast revenue. The Promoter may deduct expenses from) Tj
+T* (revenue at its sole discretion and has no obligation to pay the Fighter any share of) Tj
+T* (revenue.) Tj
+T* (Reference excerpt: Sponsorship terms should identify approved sponsor categories, placement) Tj
+T* (and approval process, revenue allocation, and exclusions for conflicting sponsors or) Tj
+T* (personal endorsements.) Tj
+T* (10. [major] Section 11 [Likeness / Image Rights]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Likeness rights appear perpetual or indefinite.) Tj
+T* (Contract excerpt: LIKENESS AND IMAGE RIGHTS. The Fighter grants the Promoter perpetual,) Tj
+T* (worldwide, irrevocable rights to use the Fighter's name, image, likeness, and biography in) Tj
+T* (any media, now known or later developed, without additional compensation, and those rights) Tj
+T* (survive termination of this Agreement. The Promoter may use the Fighter's likeness in) Tj
+T* (merchandise and endorsement campaigns.) Tj
+T* (Reference excerpt: Likeness and image rights should specify the permitted uses, scope,) Tj
+T* (duration, territory, and compensation. Rights should not extend to unrelated endorsements or) Tj
+T* (perpetual worldwide use without the Fighter's prior written consent.) Tj
+T* (11. [major] Section 11 [Likeness / Image Rights]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Worldwide or unlimited likeness use is stated without Fighter approval.) Tj
+T* (Contract excerpt: LIKENESS AND IMAGE RIGHTS. The Fighter grants the Promoter perpetual,) Tj
+T* (worldwide, irrevocable rights to use the Fighter's name, image, likeness, and biography in) Tj
+T* (any media, now known or later developed, without additional compensation, and those rights) Tj
+T* (survive termination of this Agreement. The Promoter may use the Fighter's likeness in) Tj
+T* (merchandise and endorsement campaigns.) Tj
+T* (Reference excerpt: Likeness and image rights should specify the permitted uses, scope,) Tj
+T* (duration, territory, and compensation. Rights should not extend to unrelated endorsements or) Tj
+T* (perpetual worldwide use without the Fighter's prior written consent.) Tj
+T* (12. [major] Section 11 [Likeness / Image Rights]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Likeness rights appear to extend to endorsements or merchandise without Fighter) Tj
+T* (approval.) Tj
+T* (Contract excerpt: LIKENESS AND IMAGE RIGHTS. The Fighter grants the Promoter perpetual,) Tj
+T* (worldwide, irrevocable rights to use the Fighter's name, image, likeness, and biography in) Tj
+T* (any media, now known or later developed, without additional compensation, and those rights) Tj
+T* (survive termination of this Agreement. The Promoter may use the Fighter's likeness in) Tj
+T* (merchandise and endorsement campaigns.) Tj
+T* (Reference excerpt: Likeness and image rights should specify the permitted uses, scope,) Tj
+T* (duration, territory, and compensation. Rights should not extend to unrelated endorsements or) Tj
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 4197 >>
+stream
+BT
+/F1 10 Tf
+13 TL
+54 738 Td
+(perpetual worldwide use without the Fighter's prior written consent.) Tj
+T* (13. [major] Section 13 [Champion's Clause]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Champion's clause trigger, maximum extension or compensation is not clearly stated.) Tj
+T* (Contract excerpt: CHAMPION'S CLAUSE. If the Fighter becomes a champion, the Promoter may) Tj
+T* (extend the term indefinitely at the Promoter's sole option, and the terms of the extension) Tj
+T* (are not specified.) Tj
+T* (Reference excerpt: A champion's clause should state only a clearly defined extension) Tj
+T* (trigger, the maximum extension duration, notice requirements, and additional compensation.) Tj
+T* (Reference description only - not a formula. An extension should not be open-ended.) Tj
+T* (14. [major] Section 14 [Assignment / Transfer]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Promoter appears able to assign the agreement without Fighter's consent.) Tj
+T* (Contract excerpt: ASSIGNMENT. The Promoter may assign or transfer this Agreement to any) Tj
+T* (third party without the Fighter's consent. The Fighter may not assign this Agreement.) Tj
+T* (Reference excerpt: Assignment or transfer of the agreement should require written consent) Tj
+T* (from the other party. Neither party should transfer the Fighter's personal-services) Tj
+T* (obligations or assign the agreement to an affiliate without notice and consent.) Tj
+T* (15. [major] Section 2 [One-Sided Termination]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Promoter has a termination right without a matching Fighter termination right.) Tj
+T* (Contract excerpt: TERM. The initial term of this Agreement is 60 months and renews) Tj
+T* (automatically for successive 12-month periods unless either party gives notice. The Promoter) Tj
+T* (may terminate this Agreement at any time for any reason without cause or cure period.) Tj
+T* (Reference excerpt: Termination rights should be mutual. If one party may terminate without) Tj
+T* (cause, the other party should have equivalent termination rights or specified compensation) Tj
+T* (for the remaining term and lost opportunities.) Tj
+T* (16. [major] Section 2 [Termination for Cause]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Termination appears immediate or without notice, contrary to the reference cure) Tj
+T* (process.) Tj
+T* (Contract excerpt: TERM. The initial term of this Agreement is 60 months and renews) Tj
+T* (automatically for successive 12-month periods unless either party gives notice. The Promoter) Tj
+T* (may terminate this Agreement at any time for any reason without cause or cure period.) Tj
+T* (Reference excerpt: Termination for cause should require written notice describing the) Tj
+T* (material breach, a reasonable cure period where curable, and an opportunity to respond.) Tj
+T* (Accrued payment and medical obligations should survive termination.) Tj
+T* (17. [major] Section 2 [Termination for Cause]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Survival of accrued purse or medical obligations after termination is not stated.) Tj
+T* (Contract excerpt: TERM. The initial term of this Agreement is 60 months and renews) Tj
+T* (automatically for successive 12-month periods unless either party gives notice. The Promoter) Tj
+T* (may terminate this Agreement at any time for any reason without cause or cure period.) Tj
+T* (Reference excerpt: Termination for cause should require written notice describing the) Tj
+T* (material breach, a reasonable cure period where curable, and an opportunity to respond.) Tj
+T* (Accrued payment and medical obligations should survive termination.) Tj
+T* (18. [major] Section 3 [Purse & Payment Schedule]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Deductions, fines or withholdings are discretionary or unbounded.) Tj
+T* (Contract excerpt: PURSE AND PAYMENT. The Promoter shall pay the Fighter a purse of $25,000) Tj
+T* (for a winning performance. Payment is due within 90 days after the bout. The Promoter may) Tj
+T* (deduct taxes, travel, licensing, and training expenses from the purse without limit, and no) Tj
+ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 3759 >>
+stream
+BT
+/F1 10 Tf
+13 TL
+54 738 Td
+(win bonus or additional compensation is provided.) Tj
+T* (Reference excerpt: The agreement should state the total purse, show money, win bonus,) Tj
+T* (payment timing \(including any payment due at signing or weigh-in and the deadline after the) Tj
+T* (bout\), and payment method. Any deduction, fine, or withholding must be itemized and tied to) Tj
+T* (a stated breach.) Tj
+T* (19. [major] Section 4 [Cancellation / Replacement]) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
+T* (Summary: Promoter has a cancellation right without a matching Fighter cancellation right.) Tj
+T* (Contract excerpt: CANCELLATION AND REPLACEMENT. The Promoter may cancel the bout at any) Tj
+T* (time, with or without notice, and shall have no obligation to reschedule or pay the Fighter.) Tj
+T* (The Fighter shall have no right to cancel or withdraw from a scheduled bout.) Tj
+T* (Reference excerpt: Cancellation and replacement terms should define notice periods,) Tj
+T* (replacement-opponent rights, and payment consequences symmetrically. A fighter should not) Tj
+T* (forfeit accrued purse for a cancellation caused by the other party or by commission or) Tj
+T* (medical direction.) Tj
+T* (20. [minor] General) Tj
+T* (Party impact: mutual) Tj
+T* (Summary: 6 additional flags suppressed; see full report) Tj
+T* () Tj
+T* (ESCALATION RECOMMENDED) Tj
+T* (- Preamble: No guaranteed bout minimum is stated; the reference baseline is not fewer than 3) Tj
+T* (bouts during the term.) Tj
+T* (- Section 1: Exclusivity is worldwide or has no geographic limit; the reference baseline is) Tj
+T* (limited to 500 miles.) Tj
+T* (- Section 1: Exclusivity term of 60 months exceeds the 24-month reference maximum.) Tj
+T* (- Section 1: Agreement term of 60 months exceeds the 24-month reference maximum.) Tj
+T* (- Section 10: No audit or inspection right for Fighter is stated.) Tj
+T* (- Section 10: The revenue pool or calculation period is not expressly defined.) Tj
+T* (- Section 10: Deductions from revenue appear open-ended, unexplained or discretionary.) Tj
+T* (- Section 10: Sponsor placement or approval by Fighter is not stated.) Tj
+T* (- Section 10: No exclusion or process for conflicting personal sponsors is stated.) Tj
+T* (- Section 11: Likeness rights appear perpetual or indefinite.) Tj
+T* (- Section 11: Worldwide or unlimited likeness use is stated without Fighter approval.) Tj
+T* (- Section 11: Likeness rights appear to extend to endorsements or merchandise without) Tj
+T* (Fighter approval.) Tj
+T* (- Section 13: Champion's clause trigger, maximum extension or compensation is not clearly) Tj
+T* (stated.) Tj
+T* (- Section 14: Promoter appears able to assign the agreement without Fighter's consent.) Tj
+T* (- Section 2: Promoter has a termination right without a matching Fighter termination right.) Tj
+T* (- Section 2: Termination appears immediate or without notice, contrary to the reference cure) Tj
+T* (process.) Tj
+T* (- Section 2: Survival of accrued purse or medical obligations after termination is not) Tj
+T* (stated.) Tj
+T* (- Section 3: Deductions, fines or withholdings are discretionary or unbounded.) Tj
+T* (- Section 4: Promoter has a cancellation right without a matching Fighter cancellation) Tj
+T* (right.) Tj
+T* (This is reference guidance, not legal advice. Consult a licensed attorney before signing.) Tj
+T* () Tj
+T* (DRAFT REDLINE \(text only; redline_accepted=false in Simple mode; not appended to final text\)) Tj
+T* (1. Preamble - No guaranteed bout minimum is stated; the reference baseline is not fewer than) Tj
+T* (3 bouts during the term. Proposed reference language: "Fighter grants Promoter exclusive) Tj
+T* (rights to promote Fighter's professional mixed martial arts bouts for a period not exceeding) Tj
+ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 3040 >>
+stream
+BT
+/F1 10 Tf
+13 TL
+54 738 Td
+(24 months from the date of execution, within a geographic radius not exceeding 500 miles of) Tj
+T* (a designated city, subject to Promoter offering Fighter not fewer than 3 bouts during the) Tj
+T* (term."?2. Section 1 - Exclusivity is worldwide or has no geographic limit; the reference) Tj
+T* (baseline is limited to 500 miles. Proposed reference language: "Fighter grants Promoter) Tj
+T* (exclusive rights to promote Fighter's professional mixed martial arts bouts for a period not) Tj
+T* (exceeding 24 months from the date of execution, within a geographic radius not exceeding 500) Tj
+T* (miles of a designated city, subject to Promoter offering Fighter not fewer than 3 bouts) Tj
+T* (during the term."?3. Section 1 - Exclusivity term of 60 months exceeds the 24-month) Tj
+T* (reference maximum. Proposed reference language: "Fighter grants Promoter exclusive rights to) Tj
+T* (promote Fighter's professional mixed martial arts bouts for a period not exceeding 24 months) Tj
+T* (from the date of execution, within a geographic radius not exceeding 500 miles of a) Tj
+T* (designated city, subject to Promoter offering Fighter not fewer than 3 bouts during the) Tj
+T* (term."?4. Section 1 - Agreement term of 60 months exceeds the 24-month reference maximum.) Tj
+T* (Proposed reference language: "The agreement term should be clearly stated with a fixed) Tj
+T* (duration not exceeding 24 months, a defined start date, and a defined expiration date. Any) Tj
+T* (automatic extension requires the Fighter's prior written consent and agreed) Tj
+T* (compensation."?5. Section 10 - No audit or inspection right for Fighter is stated. Proposed) Tj
+T* (reference language: "Revenue-share terms should identify the revenue pool, calculation) Tj
+T* (period, permitted expense deductions, audit rights, and payment timing. Reference structure) Tj
+T* (only - not a formula. The percentage, thresholds, and deductions must be negotiated and) Tj
+T* (stated expressly.") Tj
+T* () Tj
+T* (FINAL STAMP) Tj
+T* (Final stamp SHA-256: 2c308e1670265122b996ed91c2336268128f22b85d719cc654f559b9d6fc5950) Tj
+T* (Final text SHA-256: 704cfd4603ad8d58f3dbe93c40b5e4cbadc2fdbd29625465f726673166d6e78f) Tj
+T* (Review report SHA-256: 7777d053c24aa0f177a10d47d5ad3ff3e1e697fddcd5ab84b4c6ce33a7064260) Tj
+T* (Baseline SHA-256: 988fd95845f95308db748055927726f01bd9554ca7f2d948045d579d62d0726a) Tj
+T* (Reference ID: all_reference_categories) Tj
+T* (redline_accepted: false) Tj
+T* (Ed25519 signature:) Tj
+T* (MMI14tfBUZ7fQgmt2rOSESOCdOqVo6QU7-5HYtkHci9OhLz6rrIRfSu-ecIugKrRCVRA1t-V6M254H3LsbdNCA) Tj
+T* (Public key: nGVrNOVvUwIcX5l0_6ay7vdEIqLBKdGVDBjm2weMdeA) Tj
+T* (OTS reference: mock \(sample report - not submitted to OpenTimestamps calendars\) -) Tj
+T* (704cfd4603ad8d58f3dbe93c40b5e4cbadc2fdbd29625465f726673166d6e78f) Tj
+T* (Stamped at: 2026-12-30T15:02:00.000Z) Tj
+T* (This stamp confirms the existence and integrity of the reviewed documents. It does not) Tj
+T* (constitute legal advice or validation of contract enforceability.) Tj
+ET
+endstream
+endobj
+xref
+0 16
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000148 00000 n 
+0000000218 00000 n 
+0000000344 00000 n 
+0000004180 00000 n 
+0000004306 00000 n 
+0000008342 00000 n 
+0000008468 00000 n 
+0000012526 00000 n 
+0000012654 00000 n 
+0000016904 00000 n 
+0000017032 00000 n 
+0000020844 00000 n 
+0000020972 00000 n 
+trailer
+<< /Size 16 /Root 1 0 R >>
+startxref
+24065
+%%EOF
