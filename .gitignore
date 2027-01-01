@@ -15,3 +15,6 @@ secrets/
 ptl-private-*.json
 *private*receipt*.json
 local-receipts/
+
+# SATR simulation generated output
+simulations/satr/out/

@@ -1,0 +1,18 @@
+{
+  "contract_id": "SIM-B-vague",
+  "module_active": true,
+  "grades": {
+    "SM-01": "Red",
+    "SM-02": "Red",
+    "SM-03": "Red",
+    "SM-06": "Red",
+    "SM-09": "Red"
+  },
+  "red_count": 5,
+  "exposure_low": 15500,
+  "exposure_high": 40500,
+  "recoverable_low": 10850,
+  "recoverable_high": 36450,
+  "purse_multiple_low": 5.2,
+  "purse_multiple_high": 13.5
+}

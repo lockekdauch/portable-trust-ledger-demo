@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  FINANCIAL_DISCLAIMER,
   SATR_DISCLAIMER,
   SATR_TERMS,
   attachSocialAdvertising,
@@ -93,7 +94,8 @@ const BASE_AGGREGATE_KEYS = [
 const ACTIVE_AGGREGATE_KEYS = [
   ...BASE_AGGREGATE_KEYS,
   'social_advertising',
-  'social_advertising_disclaimer'
+  'social_advertising_disclaimer',
+  'financial_impact'
 ];
 
 async function reviewSingle(legalText, template = likenessTemplate) {
@@ -141,6 +143,9 @@ test('report builder appends SATR only when active, keeps the old schema byte-id
   assert.equal('social_advertising' in baseReport, false);
   assert.equal(attached.social_advertising.length, 12);
   assert.equal(attached.social_advertising_disclaimer, SATR_DISCLAIMER);
+  assert.equal(typeof attached.financial_impact, 'object');
+  assert.equal(attached.financial_impact.disclaimer, FINANCIAL_DISCLAIMER);
+  assert.ok(Array.isArray(attached.financial_impact.line_items));
 
   const inactive = await reviewSingle(INACTIVE_CONTRACT);
   assert.deepEqual(Object.keys(inactive.review_report), BASE_SINGLE_KEYS);
@@ -158,10 +163,12 @@ test('report builder appends SATR only when active, keeps the old schema byte-id
   assert.deepEqual(Object.keys(active.review_report), [
     ...BASE_SINGLE_KEYS,
     'social_advertising',
-    'social_advertising_disclaimer'
+    'social_advertising_disclaimer',
+    'financial_impact'
   ]);
   assert.equal(active.review_report.social_advertising.length, 12);
   assert.equal(active.review_report.social_advertising_disclaimer, SATR_DISCLAIMER);
+  assert.equal(active.review_report.financial_impact.disclaimer, FINANCIAL_DISCLAIMER);
   assert.equal(active.review_report.disclaimer, LEGAL_REVIEW_DISCLAIMER);
   assert.equal(active.report_hash, await hashReviewReport(active.review_report));
   assert.notEqual(active.report_hash, inactive.report_hash);
@@ -198,7 +205,12 @@ test('external review normalization attaches SATR from legalText and stays uncha
   assert.deepEqual(Object.keys(plain), BASE_SINGLE_KEYS);
 
   const active = normalizeExternalReview(payload, { ...options, legalText: ACTIVE_CONTRACT });
-  assert.deepEqual(Object.keys(active), [...BASE_SINGLE_KEYS, 'social_advertising', 'social_advertising_disclaimer']);
+  assert.deepEqual(Object.keys(active), [
+    ...BASE_SINGLE_KEYS,
+    'social_advertising',
+    'social_advertising_disclaimer',
+    'financial_impact'
+  ]);
   assert.equal(active.social_advertising.length, 12);
   assert.equal(active.social_advertising_disclaimer, SATR_DISCLAIMER);
   assert.equal(active.disclaimer, LEGAL_REVIEW_DISCLAIMER);
@@ -245,6 +257,7 @@ test('14-category aggregate carries SATR once when active and is unchanged when 
   assert.equal(activeAggregate.review_report.social_advertising[2].term_id, 'SM-03');
   assert.equal(activeAggregate.review_report.social_advertising[2].grade, 'Standard');
   assert.equal(activeAggregate.review_report.social_advertising_disclaimer, SATR_DISCLAIMER);
+  assert.equal(activeAggregate.review_report.financial_impact.disclaimer, FINANCIAL_DISCLAIMER);
   assert.equal(activeAggregate.review_report.disclaimer, LEGAL_REVIEW_DISCLAIMER);
   assert.equal(activeAggregate.review_report.compared_reference_ids.length, 14);
   assert.equal(activeAggregate.report_hash, await hashReviewReport(activeAggregate.review_report));
@@ -282,6 +295,10 @@ test('SATR PDF and UI surfaces are gated on the section and keep the disclaimer'
   assert.ok(activePdf.includes('SM-03 Image and likeness licence [Standard]'));
   assert.ok(activePdf.includes('[Red]'));
   assert.ok(activePdf.includes('Suggested counter:'));
+  assert.ok(activePdf.includes('FINANCIAL IMPACT'));
+  assert.ok(activePdf.includes('USD'));
+  assert.ok(activePdf.includes('Assumptions: events/yr'));
+  assert.ok(activePdf.includes(FINANCIAL_DISCLAIMER));
   assert.match(activePdf, /REQUIRED DISCLAIMER/);
 
   const inactivePdf = new TextDecoder().decode(
@@ -293,6 +310,7 @@ test('SATR PDF and UI surfaces are gated on the section and keep the disclaimer'
   );
   assert.equal(inactivePdf.includes('SOCIAL & ADVERTISING'), false);
   assert.equal(inactivePdf.includes('Screening aid only'), false);
+  assert.equal(inactivePdf.includes('FINANCIAL IMPACT'), false);
 
   // HTML lanes exist hidden by default and app.js renders rows safely.
   for (const id of [
@@ -301,7 +319,9 @@ test('SATR PDF and UI surfaces are gated on the section and keep the disclaimer'
     'simple-social-terms',
     'legal-social',
     'legal-social-disclaimer',
-    'legal-social-terms'
+    'legal-social-terms',
+    'simple-social-financial',
+    'legal-social-financial'
   ]) {
     assert.match(indexHtml, new RegExp(`id="${id}"`));
   }
@@ -497,10 +517,13 @@ test('POST /api/legal-review returns SATR and a canonical report hash only when 
       assert.deepEqual(Object.keys(body.review_report), [
         ...BASE_SINGLE_KEYS,
         'social_advertising',
-        'social_advertising_disclaimer'
+        'social_advertising_disclaimer',
+        'financial_impact'
       ]);
       assert.equal(body.review_report.social_advertising.length, 12);
       assert.equal(body.review_report.social_advertising_disclaimer, SATR_DISCLAIMER);
+      assert.equal(body.review_report.financial_impact.disclaimer, FINANCIAL_DISCLAIMER);
+      assert.ok(Array.isArray(body.review_report.financial_impact.line_items));
     } else {
       assert.deepEqual(Object.keys(body.review_report), BASE_SINGLE_KEYS);
       assert.equal('social_advertising' in body.review_report, false);

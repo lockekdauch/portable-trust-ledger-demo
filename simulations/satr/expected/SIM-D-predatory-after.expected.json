@@ -1,0 +1,20 @@
+{
+  "contract_id": "SIM-D-predatory-after",
+  "module_active": true,
+  "grades": {
+    "SM-01": "Standard",
+    "SM-02": "Standard",
+    "SM-03": "Negotiable",
+    "SM-04": "Standard",
+    "SM-05": "Negotiable",
+    "SM-06": "Negotiable",
+    "SM-09": "Standard",
+    "SM-10": "Standard"
+  },
+  "red_count": 0,
+  "exposure_low": 0,
+  "exposure_high": 5000,
+  "recoverable_low": 0,
+  "recoverable_high": 0,
+  "purse_multiple_high": 2.5
+}

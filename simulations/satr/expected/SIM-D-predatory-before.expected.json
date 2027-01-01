@@ -1,0 +1,21 @@
+{
+  "contract_id": "SIM-D-predatory-before",
+  "module_active": true,
+  "grades": {
+    "SM-01": "Red",
+    "SM-02": "Red",
+    "SM-03": "Red",
+    "SM-04": "Red",
+    "SM-05": "Red",
+    "SM-06": "Red",
+    "SM-09": "Red",
+    "SM-10": "Red"
+  },
+  "red_count": 8,
+  "exposure_low": 29000,
+  "exposure_high": 97000,
+  "recoverable_low": 20300,
+  "recoverable_high": 87300,
+  "purse_multiple_low": 14.5,
+  "purse_multiple_high": 48.5
+}

@@ -82,6 +82,20 @@ export function validateSatrTerms(library) {
       const error = validatePhraseList(term.standard_triggers, `${label}.standard_triggers`);
       if (error) return error;
     }
+    for (const field of ['mitigable_red_triggers', 'mitigation_triggers']) {
+      if (term[field] !== undefined) {
+        const error = validatePhraseList(term[field], `${label}.${field}`);
+        if (error) return error;
+      }
+    }
+    if (term.mitigation_max_days !== undefined) {
+      if (typeof term.mitigation_max_days !== 'number' || !(term.mitigation_max_days > 0)) {
+        return `${label}.mitigation_max_days must be a positive number.`;
+      }
+    }
+    if (term.red_requires_duration !== undefined && typeof term.red_requires_duration !== 'boolean') {
+      return `${label}.red_requires_duration must be a boolean.`;
+    }
   }
   return '';
 }

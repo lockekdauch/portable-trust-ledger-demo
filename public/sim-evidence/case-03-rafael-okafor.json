@@ -52,7 +52,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "1f8b7795babde8f091e9a57d09c1e11e04e22f0446608c8ebcc712edf0803a1c"
+        "report_hash": "f016eb26fe02ddcd3a1d19abf9fac5d4c242a07ba45270d7f02aeda8ba27381f"
       },
       {
         "reference_id": "ref_term_duration",
@@ -60,7 +60,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "c117f07f39bfcf7be2f818e811a4f2ac22cddba739d8316f585bdb63a036d18b"
+        "report_hash": "5c7da0c34e0d0f7a9f8797155cbca9af30b0c3e5480ffc109ec3b408fe13bab3"
       },
       {
         "reference_id": "ref_purse_schedule",
@@ -68,7 +68,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "099eca5408e1e7f50dcdf7d1773d3afc8fd807ef57268886800218cd5c16bf1a"
+        "report_hash": "7a9800a1f03ad7bf3c50132aa7fd922201186874e8e9618c274d1df30fb5a119"
       },
       {
         "reference_id": "ref_cancellation",
@@ -76,7 +76,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "5fba8a944c7ee3c6141962cf150a6af0f6951411eb22daa2f48dbd014f17fb08"
+        "report_hash": "ef664bcd07cf8ef1803dad372c2560f6e4727f02fd8a0928a7b229cbacef3247"
       },
       {
         "reference_id": "ref_medical_suspension",
@@ -84,7 +84,7 @@
         "flag_count": 2,
         "suppressed": 0,
         "escalation_required": true,
-        "report_hash": "fdce9e40824a0669a14deac455c80f9a7e015b32b08a737fb60f1a2fd148136c"
+        "report_hash": "c797aaa94a61af0f8da5467e6cb10a6dc82251f9a495cfcff4ef2f5dc77aeb8e"
       },
       {
         "reference_id": "ref_matchmaking",
@@ -92,7 +92,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "06d864caef79e2a015495815f25ea4cad03b5af41055fc8855be6ad838a8a2b0"
+        "report_hash": "a70579b80cb6e3485d1cf6b69ac35475e2b1163f7aaacbaa3a3bd44d94945bc1"
       },
       {
         "reference_id": "ref_weight_cut",
@@ -100,7 +100,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "3b180b5845a5a8873e64ae20909f0b43115400e6884487eb8a518ea50915fd9c"
+        "report_hash": "f0ebfd0b21a89f411e615839ca3d50c0c00ce285f490b0a745082e98a1fbc5f6"
       },
       {
         "reference_id": "ref_termination_cause",
@@ -108,7 +108,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "1c6eab38c5bb8b7a7f0923c4dc9fa96f392e00367202a4ceb1100e33762c0f96"
+        "report_hash": "3b6f223ba40faa7d7d63f9d3eae5e1b85ec3e94ca90ac108f38d5c3f70aa7519"
       },
       {
         "reference_id": "ref_termination_asymmetric",
@@ -116,7 +116,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "dcf79d7923c4c24d68529e2114a5b1a1bf26a4b7f65f99624d7886568a210669"
+        "report_hash": "d1e5d6765afec5a2685dd089f8b0179295a7776dba08104bfe7722c821b71588"
       },
       {
         "reference_id": "ref_ppv_revenue",
@@ -124,7 +124,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "435022f40847ae445625396664704198808d1f969c317de33af0345594972ad2"
+        "report_hash": "64106a6b2e9f4b05d4ad420484e000ab51872ec4be7e3363aa2847b4244b851f"
       },
       {
         "reference_id": "ref_likeness_rights",
@@ -132,7 +132,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "fd5cb49a8c09d8dbe16772d67b7c97e7d867b47ae693d11f78bc5aa233555bbd"
+        "report_hash": "3c7055ed981397fefd93a77af57688eaf7678d98c5c3ac13143124cc419c6048"
       },
       {
         "reference_id": "ref_sponsorship_rights",
@@ -140,7 +140,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "ba7ec9ebecaab9a6c259da6f2e54df75cb7ef17673d5e9e6e2144a66bf8fe44c"
+        "report_hash": "97a0c7bd9712fea446a9fe42fcee195248c3ebe4695102baf16a035fb2ce5ed0"
       },
       {
         "reference_id": "ref_champions_clause",
@@ -148,7 +148,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "cf46154ede0d5e319f07eaa166bd328036b8226691f21216eba953679d101509"
+        "report_hash": "89c58204c44a0104097f3e22ce8437af53555376bd1646dbd624e46b315d75d5"
       },
       {
         "reference_id": "ref_assignment_transfer",
@@ -156,7 +156,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "9ad206a87b3d281e32c35d8622435dd557b45888cdc2d48e2e057745e0d3b76d"
+        "report_hash": "d3ee3c2abc79f30658bd185b9f90144886fdedf68f4449e896e6b94c0baf6d67"
       }
     ],
     "flags": [
@@ -262,10 +262,10 @@
         "term_name": "Exclusivity",
         "found": true,
         "extracted_text": "Fighter grants Promoter exclusive rights to promote Fighter's professional mixed martial arts bouts for a period not exceeding 24 months from the date of execution, within a geographic radius not exceeding 500 miles of a designated city, subject to Promoter offering Fighter not fewer than three (3) bouts during the term.",
-        "grade": "Standard",
+        "grade": "Negotiable",
         "favors": "promotion",
         "severity": 3,
-        "note": "Standard language matched: not exceeding.",
+        "note": "Trigger matched (exclusive); no standard markers found, default Negotiable.",
         "suggested_counter": "Cap at 30 days pre/post event; require reciprocal fee."
       },
       {
@@ -335,9 +335,102 @@
         "suggested_counter": "Aggregate metrics only; no login or raw data."
       }
     ],
-    "social_advertising_disclaimer": "Screening aid only — not legal advice."
+    "social_advertising_disclaimer": "Screening aid only — not legal advice.",
+    "financial_impact": {
+      "contract_id": "default",
+      "currency": "USD",
+      "exposure_low": 0,
+      "exposure_high": 75,
+      "recoverable_low": 0,
+      "recoverable_high": 0,
+      "purse_multiple_low": 0,
+      "purse_multiple_high": 0.03,
+      "line_items": [
+        {
+          "term_id": "SM-06",
+          "term_name": "Exclusivity",
+          "mechanism": "Foregone appearance fees",
+          "grade": "Negotiable",
+          "currency": "USD",
+          "quantified": true,
+          "amount_low": 0,
+          "amount_high": 75,
+          "note": "Negotiable: high-side residual exposure only (low = $0)."
+        },
+        {
+          "term_id": "SM-07",
+          "term_name": "Approval rights",
+          "mechanism": "Unquantified review / negotiation item",
+          "grade": "Standard",
+          "currency": "USD",
+          "quantified": false,
+          "amount_low": 0,
+          "amount_high": 0,
+          "note": "Unquantified — no dollar value assigned."
+        },
+        {
+          "term_id": "SM-12",
+          "term_name": "Data and analytics",
+          "mechanism": "Unquantified review / negotiation item",
+          "grade": "Negotiable",
+          "currency": "USD",
+          "quantified": false,
+          "amount_low": 0,
+          "amount_high": 0,
+          "note": "Unquantified — no dollar value assigned."
+        }
+      ],
+      "one_liner": "default: SATR active — 0 Red / 4 Negotiable; illustrative exposure $0–$75 (0–0.03× purse).",
+      "model_label": "Illustrative model — not verified market rates",
+      "disclaimer": "Illustrative exposure model; not legal advice or a valuation. Assumptions in appendix.",
+      "assumptions": {
+        "currency": "USD",
+        "events_per_year": 3,
+        "post_rate_usd": 300,
+        "licence_value_per_year_usd": 1000,
+        "sponsor_category_value_per_year_usd": 2000,
+        "appearance_fee_usd": 1500,
+        "content_rev_per_year_usd": 500,
+        "purse_usd": 3000,
+        "horizon_low_years": 3,
+        "horizon_high_years": 10,
+        "withheld_pay_probability": 1,
+        "recoverable_fraction_low": 0.7,
+        "recoverable_fraction_high": 0.9,
+        "mechanism_factors": {
+          "SM-02": {
+            "red": 0.5555555555555556,
+            "negotiable": 0
+          },
+          "SM-03": {
+            "red": 1.1428571428571428,
+            "negotiable": 0.025
+          },
+          "SM-04": {
+            "red": 1,
+            "negotiable": 0
+          },
+          "SM-05": {
+            "red": 0.3333333333333333,
+            "negotiable": 0.1475
+          },
+          "SM-06": {
+            "red": 1.2857142857142858,
+            "negotiable": 0.005
+          },
+          "SM-09": {
+            "red": 1.5952380952380953,
+            "negotiable": 0
+          },
+          "SM-10": {
+            "red": 1.3333333333333333,
+            "negotiable": 0
+          }
+        }
+      }
+    }
   },
-  "review_report_hash": "b715e8bb84a517521bdbdff82e30dadafe4bfb0ed4c7daebf76e17ab4d16f6c6",
+  "review_report_hash": "3157be6edf4508cda7723362583f897c2208d24ed82b1d1ed09d7b1c413dca74",
   "flags_summary": {
     "total": 3,
     "major": 3,
@@ -349,14 +442,14 @@
     "version": 1,
     "bout_id": "e75729289e9bf395002543f70410ddb81207979fa66a7ef59992f7268685da63",
     "final_text_sha256": "e75729289e9bf395002543f70410ddb81207979fa66a7ef59992f7268685da63",
-    "final_signature": "I67RIav-h5nPAom1I6QIa-PmsHOwaJGTECeQPIYJfw4Ww2N4vZDtkK38NuygPbxuSyAR7ADrID-fJy7kcr4LAA",
+    "final_signature": "WWdSe-1-iHswoUcewdvg737ynZ3pD_Au_wjjKyWKBN72x6Soccd1DAXloQR46z3Ye8lDA9rsvpc_0-nGGZFSDA",
     "ots_ref": "mock (simulated projection — offline fixture build, no OpenTimestamps calendar contacted) · e75729289e9bf395002543f70410ddb81207979fa66a7ef59992f7268685da63",
-    "review_report_hash": "b715e8bb84a517521bdbdff82e30dadafe4bfb0ed4c7daebf76e17ab4d16f6c6",
+    "review_report_hash": "3157be6edf4508cda7723362583f897c2208d24ed82b1d1ed09d7b1c413dca74",
     "baseline_hash": "4734cd946e5a4386df650df901fa9e96205231d75b689e7ecf015f834340695f",
     "reference_id": "all_reference_categories",
     "reference_version": "0.2.0",
     "redline_accepted": false,
-    "final_stamped_hash": "7743bdc792d78d04bcf46798e42ac4bf857e60b2e19a5b1c1c3f8db8b59df6f6",
+    "final_stamped_hash": "34d188609dbf1b4c7aeeac262aec4f0a342418e269a9e9cbd641f69bbfa4393a",
     "stamped_at": "2026-03-11T14:18:00.000Z",
     "public_key": "9SNDxTVat10zMUHAib94q5E0Va7kHV68NwwaSlIjNTM",
     "public_key_jwk": {
@@ -373,7 +466,7 @@
       "version": 1,
       "bout_id": "e75729289e9bf395002543f70410ddb81207979fa66a7ef59992f7268685da63",
       "final_text_sha256": "e75729289e9bf395002543f70410ddb81207979fa66a7ef59992f7268685da63",
-      "review_report_hash": "b715e8bb84a517521bdbdff82e30dadafe4bfb0ed4c7daebf76e17ab4d16f6c6",
+      "review_report_hash": "3157be6edf4508cda7723362583f897c2208d24ed82b1d1ed09d7b1c413dca74",
       "baseline_hash": "4734cd946e5a4386df650df901fa9e96205231d75b689e7ecf015f834340695f",
       "reference_id": "all_reference_categories",
       "reference_version": "0.2.0",
@@ -398,21 +491,21 @@
     "alg": "Ed25519",
     "counterparty_pubkey": "",
     "public_key": "9SNDxTVat10zMUHAib94q5E0Va7kHV68NwwaSlIjNTM",
-    "statement": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns. Simulated Final Stamp Public Proof Bundle for case-03-rafael-okafor: fictional fighter Rafael Okafor, fictional manager Nia Mensah, fictional promoter Meridian Fight League. Failure archetype: Medical suspension penalty. Hash chain — baseline 4734cd946e5a4386df650df901fa9e96205231d75b689e7ecf015f834340695f; review b715e8bb84a517521bdbdff82e30dadafe4bfb0ed4c7daebf76e17ab4d16f6c6; final 7743bdc792d78d04bcf46798e42ac4bf857e60b2e19a5b1c1c3f8db8b59df6f6.",
+    "statement": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns. Simulated Final Stamp Public Proof Bundle for case-03-rafael-okafor: fictional fighter Rafael Okafor, fictional manager Nia Mensah, fictional promoter Meridian Fight League. Failure archetype: Medical suspension penalty. Hash chain — baseline 4734cd946e5a4386df650df901fa9e96205231d75b689e7ecf015f834340695f; review 3157be6edf4508cda7723362583f897c2208d24ed82b1d1ed09d7b1c413dca74; final 34d188609dbf1b4c7aeeac262aec4f0a342418e269a9e9cbd641f69bbfa4393a.",
     "timestamp": "2026-03-11T14:18:00.000Z",
     "type": "contract",
-    "signature": "MzBHhd7Utti8-XKhiT3XrtZ5GN9V48NWZvEwLgtCZL6CKmzeUhhy0LPqUsMhMOUAA0zQwCCbkHoQd3Zgm-rCAA",
-    "digest_sha256": "c7e10836ccaf226e2a22b8f7b32509193d544f6889b887737abdc6665d7ed70c",
+    "signature": "SRGeykEQIHD9wYkkkXsWNRsgqAyFbbVKncDBgN34tlvPvS6ymt9MgDja6LyaaeE_kuTtjGVwboZB1OrGKVMnBA",
+    "digest_sha256": "c7dd6cfe56fedb17cb3bf96564644a4ae5a3b1725552442e9c8dac1611db5a73",
     "key_mode": "simulated_demo",
     "key_tag": "sim-demo-key",
     "key_note": "Deterministic demo-only Ed25519 key for simulated evidence. It is not a secret, not a user identity, and must never be used for real contracts.",
     "baseline_hash": "4734cd946e5a4386df650df901fa9e96205231d75b689e7ecf015f834340695f",
-    "review_report_hash": "b715e8bb84a517521bdbdff82e30dadafe4bfb0ed4c7daebf76e17ab4d16f6c6",
-    "final_stamped_hash": "7743bdc792d78d04bcf46798e42ac4bf857e60b2e19a5b1c1c3f8db8b59df6f6",
+    "review_report_hash": "3157be6edf4508cda7723362583f897c2208d24ed82b1d1ed09d7b1c413dca74",
+    "final_stamped_hash": "34d188609dbf1b4c7aeeac262aec4f0a342418e269a9e9cbd641f69bbfa4393a",
     "ots_receipt": {
       "format": "ptl-mock-ots-v1",
       "mock": true,
-      "digest_sha256": "c7e10836ccaf226e2a22b8f7b32509193d544f6889b887737abdc6665d7ed70c",
+      "digest_sha256": "c7dd6cfe56fedb17cb3bf96564644a4ae5a3b1725552442e9c8dac1611db5a73",
       "created_at": "2026-03-11T14:18:00.000Z",
       "reason": "Offline simulated fixture build; no OpenTimestamps calendar was contacted.",
       "calendar_attempts": [],

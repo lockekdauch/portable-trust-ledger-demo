@@ -95,8 +95,8 @@
       "flags_total": 5,
       "flags_major": 4,
       "baseline_hash": "6415daa410fc63d48d87b0372b8f8a643edda76676039d823decf9f7ed53772d",
-      "review_report_hash": "cade2f17cfc81958be7693a4d801467a4bb6286d70d43ef4b5a570b22529c9d3",
-      "final_stamped_hash": "35efcd3f56ba917cc750f63e8a135a7db12c18eed1cb8314de639fa4014756e3",
+      "review_report_hash": "94a7825968993fd8a9a9eb4a7b03ad491c2612a56d1e938605dfea6048b7ee27",
+      "final_stamped_hash": "351f3ba480b768fc2e2bb9300ce808ed81e2f3608fd20cd2409db873bebbd798",
       "has_post_bout_attestation": false
     },
     {
@@ -115,8 +115,8 @@
       "flags_total": 1,
       "flags_major": 1,
       "baseline_hash": "82cb20587d43bd4153110a26a48088f345c913e44bb3a10f78f988cf76cb732a",
-      "review_report_hash": "01ff2c77e446cb30ee3fc90366366710313339f92a70e796035ba2d36b8b5001",
-      "final_stamped_hash": "22f24061f9cb237a7ce13dc4ae6142e3cb73e4e033191960a724de13c618bb2b",
+      "review_report_hash": "845cc5377fc5e917e07183bfee2a8d82410e74939db70ab0e39643bb01292d98",
+      "final_stamped_hash": "ae08d2a2393aab41a198dc87d5e3689dcb8e40fd9dce36dc15573599d80f2c12",
       "has_post_bout_attestation": false
     },
     {
@@ -135,8 +135,8 @@
       "flags_total": 3,
       "flags_major": 3,
       "baseline_hash": "4734cd946e5a4386df650df901fa9e96205231d75b689e7ecf015f834340695f",
-      "review_report_hash": "b715e8bb84a517521bdbdff82e30dadafe4bfb0ed4c7daebf76e17ab4d16f6c6",
-      "final_stamped_hash": "7743bdc792d78d04bcf46798e42ac4bf857e60b2e19a5b1c1c3f8db8b59df6f6",
+      "review_report_hash": "3157be6edf4508cda7723362583f897c2208d24ed82b1d1ed09d7b1c413dca74",
+      "final_stamped_hash": "34d188609dbf1b4c7aeeac262aec4f0a342418e269a9e9cbd641f69bbfa4393a",
       "has_post_bout_attestation": true
     },
     {
@@ -155,8 +155,8 @@
       "flags_total": 1,
       "flags_major": 1,
       "baseline_hash": "d4e0211dc6987907fbe54668675425dfab27ac5627fdcc0e29a3e18b39729234",
-      "review_report_hash": "a0daf524e3803d33cf2c6c6ab19a1d3d468f1513dc5ba137ecf2329ead4115f8",
-      "final_stamped_hash": "374627c744f91ffaa89fdf7fbcbd82eeb154f74cfda10ef4b15d81bb0a927801",
+      "review_report_hash": "3b51ea38b686670fb6c18503f38a45df3da070bad69c419cbd4dfa9fb6a5d2d2",
+      "final_stamped_hash": "7797ec694d7edd720a5af4ec8470e50c12bf21574671becc515e7d109bbd39c6",
       "has_post_bout_attestation": false
     },
     {
@@ -175,8 +175,8 @@
       "flags_total": 5,
       "flags_major": 5,
       "baseline_hash": "57d0f9ce5a345884ec8a2c4243fba09572ed1edca827d1edbe9a34935117a0a5",
-      "review_report_hash": "7a6c8593d2a65896bf973e0c810e41a2a6c8a5c803ac46bdb6e241d38576f8d9",
-      "final_stamped_hash": "0350f42ce362d942658775570cdcc4cf7b3ba3a614e0adb5869001a11f4808b5",
+      "review_report_hash": "81e73a6a694d7ce76f251a06404d9127783420ae1cebb780074b93b7237ad09c",
+      "final_stamped_hash": "f22fca4cd647c8a90be02adb2322ea4778ee6aa6bbab518eaaf471037cc4b732",
       "has_post_bout_attestation": true
     },
     {
@@ -195,8 +195,8 @@
       "flags_total": 6,
       "flags_major": 6,
       "baseline_hash": "4c74c2222a6925d4d782fd08650a758f0c703e4aa24622b6d0756d87a4ef45d8",
-      "review_report_hash": "42adf4769d84f0115de92c2047d3ea21d967cf1fc40326bd93c92e49afbb2edd",
-      "final_stamped_hash": "abb4b831c6ff6eb5911a35e62707fcef2b2533fb92c296e41b80655239af159c",
+      "review_report_hash": "5616e01564aeebc78df32d9e855efef5005f658becc28733c828f859d1f05e9c",
+      "final_stamped_hash": "45f4930fe6078582ac187e3bde77929e6bbabcf6113ae4c76c97a9e0d483ac83",
       "has_post_bout_attestation": false
     }
   ],

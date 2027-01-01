@@ -18,3 +18,13 @@ export {
 } from './detect.mjs';
 export { matchedActivationPhrases, shouldActivate } from './activation.mjs';
 export { attachSocialAdvertising, buildSocialAdvertising } from './report.mjs';
+export {
+  FINANCIAL_DISCLAIMER,
+  FINANCIAL_FACTORS,
+  FINANCIAL_MODEL,
+  UNQUANTIFIED_TERM_IDS,
+  computeFinancialImpact,
+  getFinancialModel,
+  loadFinancialModel,
+  validateFinancialModel
+} from './financial.mjs';

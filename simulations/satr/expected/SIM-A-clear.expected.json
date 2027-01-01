@@ -1,0 +1,18 @@
+{
+  "contract_id": "SIM-A-clear",
+  "module_active": true,
+  "grades": {
+    "SM-01": "Standard",
+    "SM-02": "Standard",
+    "SM-03": "Negotiable",
+    "SM-05": "Standard",
+    "SM-06": "Negotiable",
+    "SM-10": "Standard"
+  },
+  "red_count": 0,
+  "exposure_low": 0,
+  "exposure_high": 1000,
+  "recoverable_low": 0,
+  "recoverable_high": 0,
+  "purse_multiple_high": 0.03
+}

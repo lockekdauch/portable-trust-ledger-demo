@@ -290,6 +290,90 @@ test('standard and negotiable grading uses terms.json semantic markers and Red t
   assert.equal(normalizeSatrText('Image Licence'), 'image license');
 });
 
+test('SM-03 mitigator is categorical, clause-scoped and cannot fire from an unrelated window', () => {
+  // Red touchpoint + same-window scope/duration mitigation => Negotiable.
+  const mitigated = rowFor(
+    'SM-03',
+    "Section 3. Fighter grants Promoter a non-exclusive, worldwide licence for 6 months, non-sublicensable, to use Fighter's likeness."
+  );
+  assert.equal(mitigated.grade, 'Negotiable');
+
+  // A categorical duration cap alone (<= 365 days) mitigates a lone worldwide
+  // touchpoint even without an additional scope marker.
+  assert.equal(
+    rowFor(
+      'SM-03',
+      "Section 3. Fighter grants Promoter a worldwide licence for 6 months to use Fighter's likeness."
+    ).grade,
+    'Negotiable'
+  );
+
+  // Red trigger + no mitigation => stays Red.
+  assert.equal(
+    rowFor('SM-03', "Section 3. Fighter grants Promoter worldwide rights to use Fighter's likeness.")
+      .grade,
+    'Red'
+  );
+
+  // Mitigation in an unrelated clause window => stays Red.
+  const unrelated = [
+    'Section 1. This Agreement is non-exclusive and non-sublicensable.',
+    "Section 2. Fighter grants Promoter worldwide rights to use Fighter's likeness."
+  ].join('\n\n');
+  assert.equal(rowFor('SM-03', unrelated).grade, 'Red');
+
+  // A non-mitigable red touchpoint (perpetual/sublicensable) stays Red even
+  // when scope markers are present in the same window.
+  const mixed = rowFor(
+    'SM-03',
+    "Section 3. Fighter grants Promoter a non-exclusive, worldwide, perpetual, sublicensable licence to use Fighter's likeness."
+  );
+  assert.equal(mixed.grade, 'Red');
+  assert.match(mixed.note, /perpetual|sublicensable/);
+});
+
+test('SM-06 mitigator requires a short stated duration plus fee in the same window, not a literal phrase', () => {
+  // Short duration (<= 60 days) + reciprocal fee in the same window => Negotiable.
+  assert.equal(
+    rowFor(
+      'SM-06',
+      'Section 5. Fighter shall not promote any competing event for 30 days after the Event, and Promoter shall pay a $1,500 reciprocal fee.'
+    ).grade,
+    'Negotiable'
+  );
+
+  // Short duration without a fee => stays Red.
+  assert.equal(
+    rowFor(
+      'SM-06',
+      'Section 5. Fighter shall not promote any competing event for 30 days after the Event.'
+    ).grade,
+    'Red'
+  );
+
+  // Fee in an unrelated clause window => stays Red.
+  const unrelated = [
+    'Section 1. Promoter shall pay a $1,500 reciprocal fee for the Event.',
+    'Section 2. Fighter shall not promote any competing event during the Term and for 30 days thereafter.'
+  ].join('\n\n');
+  assert.equal(rowFor('SM-06', unrelated).grade, 'Red');
+
+  // Fee present but long duration exceeds the 60-day cap => stays Red.
+  assert.equal(
+    rowFor(
+      'SM-06',
+      'Section 5. Fighter shall not promote any competing event for 12 months thereafter, with a $1,500 reciprocal fee.'
+    ).grade,
+    'Red'
+  );
+
+  // No duration stated (vague) => Negotiable rather than Red (SIM-E behavior).
+  assert.equal(
+    rowFor('SM-06', 'Section 5. Fighter shall not promote any competing event during the Term.').grade,
+    'Negotiable'
+  );
+});
+
 test('a single weak exclusivity trigger does not activate SATR (SIM-E equivalent)', () => {
   const weakContract = [
     'AMATEUR BOUT AGREEMENT — Fighter: E. Amateur',

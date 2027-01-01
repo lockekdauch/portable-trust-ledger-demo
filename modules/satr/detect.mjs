@@ -78,6 +78,7 @@ function phraseMatches(normalizedText, normalizedPhrase) {
 function isNegatedRedMatch(normalizedText, index, needle) {
   if (/^(?:no|not|without)\b/.test(needle)) return false;
   const before = normalizedText.slice(Math.max(0, index - 28), index);
+  if (/\bnon-$/.test(before)) return true;
   return /\b(?:no|not|never|without)\s+(?:be\s+|any\s+|such\s+|prior\s+)?$/.test(before);
 }
 
@@ -91,6 +92,28 @@ function matchedPhrases(normalizedText, phrases, { requireAffirmative = false } 
     }
     return false;
   });
+}
+
+/** Largest numeric duration stated in a clause window, converted to days. */
+function maxDurationDays(windowText) {
+  const source = String(windowText ?? '');
+  const values = [];
+  for (const match of source.matchAll(
+    /\b(\d+(?:\.\d+)?)\s*[- ]?\s*(days?|weeks?|months?|years?)\b/gi
+  )) {
+    const amount = Number(match[1]);
+    if (!Number.isFinite(amount)) continue;
+    const unit = match[2].toLowerCase();
+    const days = unit.startsWith('day')
+      ? amount
+      : unit.startsWith('week')
+        ? amount * 7
+        : unit.startsWith('month')
+          ? amount * 30
+          : amount * 365;
+    values.push(days);
+  }
+  return values.length ? Math.max(...values) : 0;
 }
 
 /**
@@ -170,15 +193,50 @@ function detectOneTerm(term, windows) {
   const triggers = Array.isArray(term.triggers) ? term.triggers : [];
   const redTriggers = Array.isArray(term.red_triggers) ? term.red_triggers : [];
   const standardTriggers = Array.isArray(term.standard_triggers) ? term.standard_triggers : [];
+  const mitigableRed = new Set(
+    (Array.isArray(term.mitigable_red_triggers) ? term.mitigable_red_triggers : []).map(
+      normalizeSatrText
+    )
+  );
+  const mitigationTriggers = Array.isArray(term.mitigation_triggers)
+    ? term.mitigation_triggers
+    : [];
+  const mitigationMaxDays =
+    typeof term.mitigation_max_days === 'number' && term.mitigation_max_days > 0
+      ? term.mitigation_max_days
+      : 0;
 
   const candidates = [];
   for (const windowText of windows) {
     const normalized = normalizeSatrText(windowText);
     const triggerMatches = matchedPhrases(normalized, triggers);
     if (!triggerMatches.length) continue;
-    const redMatches = matchedPhrases(normalized, redTriggers, { requireAffirmative: true });
+    const rawRedMatches = matchedPhrases(normalized, redTriggers, { requireAffirmative: true });
+    const mitigationMatches = matchedPhrases(normalized, mitigationTriggers);
+    // Mitigation is categorical and scoped to this clause window:
+    // - A soft red touchpoint (e.g. "worldwide") is downgraded only when all
+    //   matched red phrases are mitigable and the same window has a scope
+    //   marker or a duration at/below the library's duration cap.
+    // - A term that requires an exclusivity duration (SM-06) is downgraded
+    //   only for an unspecified duration (vague, Negotiable) or a short
+    //   duration at/below the cap together with a fee marker.
+    const allRedMitigable =
+      rawRedMatches.length > 0 &&
+      rawRedMatches.every((phrase) => mitigableRed.has(normalizeSatrText(phrase)));
+    const durationDays = maxDurationDays(windowText);
+    const durationCapped = durationDays > 0 && mitigationMaxDays > 0 && durationDays <= mitigationMaxDays;
+    const durationUnspecified = term.red_requires_duration === true && durationDays === 0;
+    let mitigated = false;
+    if (allRedMitigable) {
+      if (term.red_requires_duration === true) {
+        mitigated = durationUnspecified || (durationCapped && mitigationMatches.length > 0);
+      } else {
+        mitigated = mitigationMatches.length > 0 || durationCapped;
+      }
+    }
+    const redMatches = mitigated ? [] : rawRedMatches;
     const standardMatches = matchedPhrases(normalized, standardTriggers);
-    candidates.push({ windowText, triggerMatches, redMatches, standardMatches });
+    candidates.push({ windowText, triggerMatches, redMatches, standardMatches, mitigated });
   }
 
   if (!candidates.length) {
@@ -196,15 +254,30 @@ function detectOneTerm(term, windows) {
   }
 
   const redCandidates = candidates.filter((candidate) => candidate.redMatches.length > 0);
-  const standardCandidates = candidates.filter((candidate) => candidate.standardMatches.length > 0);
-  const grade = redCandidates.length ? 'Red' : standardCandidates.length ? 'Standard' : 'Negotiable';
-  const chosen = redCandidates[0] || standardCandidates[0] || candidates[0];
+  const standardCandidates = candidates.filter(
+    (candidate) => !candidate.mitigated && candidate.standardMatches.length > 0
+  );
+  const grade = redCandidates.length
+    ? 'Red'
+    : standardCandidates.length
+      ? 'Standard'
+      : 'Negotiable';
+  const chosen =
+    redCandidates[0] ||
+    standardCandidates[0] ||
+    candidates.find((candidate) => candidate.mitigated) ||
+    candidates[0];
 
   let note;
   if (grade === 'Red') {
     note = `Red-flag language matched: ${chosen.redMatches.join(', ')}.`;
   } else if (grade === 'Standard') {
     note = `Standard language matched: ${chosen.standardMatches.join(', ')}.`;
+  } else if (chosen.mitigated) {
+    note =
+      term.red_requires_duration === true && maxDurationDays(chosen.windowText) === 0
+        ? `No exclusivity duration stated for ${chosen.triggerMatches.join(', ')}; graded Negotiable.`
+        : `Mitigating scope/duration and fee markers found for ${chosen.triggerMatches.join(', ')}; graded Negotiable.`;
   } else {
     note = `Trigger matched (${chosen.triggerMatches.join(', ')}); no standard markers found, default Negotiable.`;
   }

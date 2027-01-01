@@ -1,0 +1,8 @@
+{
+  "contract_id": "SIM-E-amateur-none",
+  "module_active": false,
+  "satr_section": null,
+  "activation_note": "Only one weak trigger (exclusivity); below min_terms_found threshold.",
+  "exposure_low": 0,
+  "exposure_high": 0
+}

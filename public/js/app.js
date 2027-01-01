@@ -3583,13 +3583,18 @@ function buildSocialTermItem(row) {
   return item;
 }
 
-function renderSocialAdvertising({ containerId, disclaimerId, listId }, report) {
+function renderSocialAdvertising({ containerId, disclaimerId, listId, financialId }, report) {
   const container = $(containerId);
   const disclaimer = $(disclaimerId);
   const list = $(listId);
+  const financial = financialId ? $(financialId) : null;
   if (!container || !disclaimer || !list) return;
   const rows = Array.isArray(report?.social_advertising) ? report.social_advertising : [];
   list.replaceChildren();
+  if (financial) {
+    financial.textContent = '';
+    financial.hidden = true;
+  }
   if (!rows.length) {
     container.hidden = true;
     disclaimer.textContent = '';
@@ -3599,6 +3604,14 @@ function renderSocialAdvertising({ containerId, disclaimerId, listId }, report) 
   disclaimer.textContent = report.social_advertising_disclaimer || SATR_DISCLAIMER;
   for (const row of rows) {
     if (row && typeof row === 'object') list.append(buildSocialTermItem(row));
+  }
+  const impact = report.financial_impact;
+  if (financial && impact && typeof impact === 'object') {
+    const parts = [];
+    if (impact.one_liner) parts.push(impact.one_liner);
+    if (impact.disclaimer) parts.push(impact.disclaimer);
+    financial.textContent = parts.join(' ');
+    financial.hidden = parts.length === 0;
   }
 }
 
@@ -3644,7 +3657,8 @@ function renderSimpleScreen2() {
     {
       containerId: 'simple-social',
       disclaimerId: 'simple-social-disclaimer',
-      listId: 'simple-social-terms'
+      listId: 'simple-social-terms',
+      financialId: 'simple-social-financial'
     },
     report
   );
@@ -4560,7 +4574,8 @@ function renderLegalReport() {
     {
       containerId: 'legal-social',
       disclaimerId: 'legal-social-disclaimer',
-      listId: 'legal-social-terms'
+      listId: 'legal-social-terms',
+      financialId: 'legal-social-financial'
     },
     report
   );

@@ -52,7 +52,7 @@
         "flag_count": 3,
         "suppressed": 0,
         "escalation_required": true,
-        "report_hash": "36c3fbe01134005965ff052bbc10afac498e6800c52fc7724e42a3fcdb1fdefb"
+        "report_hash": "0924d88a58ef02a7eebbed8e7df62aca4b04b8908b497fce904e43513a7ae2bf"
       },
       {
         "reference_id": "ref_term_duration",
@@ -60,7 +60,7 @@
         "flag_count": 1,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "f5a4430aac7f2a460e2e03297c7f22eb9111e170fae8f50ee9ca399d34ebf59e"
+        "report_hash": "a12e3dbd1e904b378140770e0fc84cde7d6ab0880f2de274ad3121350c02f454"
       },
       {
         "reference_id": "ref_purse_schedule",
@@ -68,7 +68,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "de6f55ff340bdd92a50ddb5dd0d754a53a54f24df55b055b6fc2a4beab52716a"
+        "report_hash": "6c71af9cb618a475a589fd16711bcfde6e93ff95706981bb05d5d849177cf48d"
       },
       {
         "reference_id": "ref_cancellation",
@@ -76,7 +76,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "cc334ab349bfc0e1750b00d536deea9f2a3cb22a93c9f890b41ba279fc993bdc"
+        "report_hash": "36dc4e40d9fb5b3c4d249b4052ff7f2bf293cbd9d8a93154e992136344a7a04e"
       },
       {
         "reference_id": "ref_medical_suspension",
@@ -84,7 +84,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "14acb22b10a263f2aefaba2dd475df23752c046e1a5719fa9fb3a3eca8aa2ef9"
+        "report_hash": "1d000aab40fb19671b11e7ac5d37903ed1bdadc15b403959caeb3688504038de"
       },
       {
         "reference_id": "ref_matchmaking",
@@ -92,7 +92,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "0c9a84e6cf8298ed34fcbb39cba86a75c3be1a8fdd67f0a2af2d3b9a6c2b8247"
+        "report_hash": "566aca1f7d069a48a47a201deace4906db83c1d9b62072bf7997f16ec8cadddc"
       },
       {
         "reference_id": "ref_weight_cut",
@@ -100,7 +100,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "7c973276e66def4edb1f814fedf962d55af250986eb6bd4fe42bf2fd8d12e1a3"
+        "report_hash": "83743a3d6c8e52d6fcf7e7a85a96ab5aa1d5b7d41eac1be71d722a1aacd8902d"
       },
       {
         "reference_id": "ref_termination_cause",
@@ -108,7 +108,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "ea4039f9d0f7f2346271627ad90755c638376a62a0a4cb9979b21151b96344a3"
+        "report_hash": "e58fc3fd4026f52473136d9ab1c2d3fb71c16d195cc053209b1900e0d33bd075"
       },
       {
         "reference_id": "ref_termination_asymmetric",
@@ -116,7 +116,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "dc60048cfce8b44b17d66e529876feda430724ff12048dc232fa33acf6cb5669"
+        "report_hash": "32c4f355ec9ad3373971df835cea0b175fb7d33d9c618ef4740197c93f0f5eae"
       },
       {
         "reference_id": "ref_ppv_revenue",
@@ -124,7 +124,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "6ca1c1ec02d7c5e63a3abf17102fc2c7be2dcea2b804d539a8eb0060d9a3cc1a"
+        "report_hash": "194105c36c99a1d7d675e681e09331d72cde6bbeb74349db8ed47e892f68e3e5"
       },
       {
         "reference_id": "ref_likeness_rights",
@@ -132,7 +132,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "405d67b2d496047d78b21e215d745c041231a68c49776cd6e09ad90b7fae70c4"
+        "report_hash": "58547ed7ac6af7f3dd3228769d51ef39234542b9add79b8b2a71583f30fedaea"
       },
       {
         "reference_id": "ref_sponsorship_rights",
@@ -140,7 +140,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "52895fa1fa2a64c3fd97fadaf6e3af78bc341e7d35f82630c509a726a5c1dc8a"
+        "report_hash": "e73d8b2bd00193695d5df8a2acbaa17a577c97b6d664a96d4ed8cea64fc58bcc"
       },
       {
         "reference_id": "ref_champions_clause",
@@ -148,7 +148,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "15d07e1879033779a658632be598ca2f59a67dfb0b24ac6998d25fcd86f4ec51"
+        "report_hash": "7f1a88e9c546d9ff6448a30494fd191801a7a3fad82b5df50cb9c958093fc9da"
       },
       {
         "reference_id": "ref_assignment_transfer",
@@ -156,7 +156,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "4f7b2bfec331617d317d056ae093beaff5b174df2b52577e4ea1acb3c81cadec"
+        "report_hash": "85755d8b02153a70ab4723d567783d8cc0b31c5903daad364edceceedbeb8c60"
       }
     ],
     "flags": [
@@ -361,9 +361,102 @@
         "suggested_counter": "Aggregate metrics only; no login or raw data."
       }
     ],
-    "social_advertising_disclaimer": "Screening aid only — not legal advice."
+    "social_advertising_disclaimer": "Screening aid only — not legal advice.",
+    "financial_impact": {
+      "contract_id": "default",
+      "currency": "USD",
+      "exposure_low": 0,
+      "exposure_high": 75,
+      "recoverable_low": 0,
+      "recoverable_high": 0,
+      "purse_multiple_low": 0,
+      "purse_multiple_high": 0.03,
+      "line_items": [
+        {
+          "term_id": "SM-06",
+          "term_name": "Exclusivity",
+          "mechanism": "Foregone appearance fees",
+          "grade": "Negotiable",
+          "currency": "USD",
+          "quantified": true,
+          "amount_low": 0,
+          "amount_high": 75,
+          "note": "Negotiable: high-side residual exposure only (low = $0)."
+        },
+        {
+          "term_id": "SM-07",
+          "term_name": "Approval rights",
+          "mechanism": "Unquantified review / negotiation item",
+          "grade": "Standard",
+          "currency": "USD",
+          "quantified": false,
+          "amount_low": 0,
+          "amount_high": 0,
+          "note": "Unquantified — no dollar value assigned."
+        },
+        {
+          "term_id": "SM-12",
+          "term_name": "Data and analytics",
+          "mechanism": "Unquantified review / negotiation item",
+          "grade": "Negotiable",
+          "currency": "USD",
+          "quantified": false,
+          "amount_low": 0,
+          "amount_high": 0,
+          "note": "Unquantified — no dollar value assigned."
+        }
+      ],
+      "one_liner": "default: SATR active — 0 Red / 4 Negotiable; illustrative exposure $0–$75 (0–0.03× purse).",
+      "model_label": "Illustrative model — not verified market rates",
+      "disclaimer": "Illustrative exposure model; not legal advice or a valuation. Assumptions in appendix.",
+      "assumptions": {
+        "currency": "USD",
+        "events_per_year": 3,
+        "post_rate_usd": 300,
+        "licence_value_per_year_usd": 1000,
+        "sponsor_category_value_per_year_usd": 2000,
+        "appearance_fee_usd": 1500,
+        "content_rev_per_year_usd": 500,
+        "purse_usd": 3000,
+        "horizon_low_years": 3,
+        "horizon_high_years": 10,
+        "withheld_pay_probability": 1,
+        "recoverable_fraction_low": 0.7,
+        "recoverable_fraction_high": 0.9,
+        "mechanism_factors": {
+          "SM-02": {
+            "red": 0.5555555555555556,
+            "negotiable": 0
+          },
+          "SM-03": {
+            "red": 1.1428571428571428,
+            "negotiable": 0.025
+          },
+          "SM-04": {
+            "red": 1,
+            "negotiable": 0
+          },
+          "SM-05": {
+            "red": 0.3333333333333333,
+            "negotiable": 0.1475
+          },
+          "SM-06": {
+            "red": 1.2857142857142858,
+            "negotiable": 0.005
+          },
+          "SM-09": {
+            "red": 1.5952380952380953,
+            "negotiable": 0
+          },
+          "SM-10": {
+            "red": 1.3333333333333333,
+            "negotiable": 0
+          }
+        }
+      }
+    }
   },
-  "review_report_hash": "cade2f17cfc81958be7693a4d801467a4bb6286d70d43ef4b5a570b22529c9d3",
+  "review_report_hash": "94a7825968993fd8a9a9eb4a7b03ad491c2612a56d1e938605dfea6048b7ee27",
   "flags_summary": {
     "total": 5,
     "major": 4,
@@ -375,14 +468,14 @@
     "version": 1,
     "bout_id": "3ab32a190b094f4f8b79e5fcc9e82be50b808161a62ca5520f81a777602c7a0f",
     "final_text_sha256": "3ab32a190b094f4f8b79e5fcc9e82be50b808161a62ca5520f81a777602c7a0f",
-    "final_signature": "ECD8tbOKYbbjTzcg9SovJknXrtJMo3oea_pjc38DOhDoaRE7U9SXdnMA5FkYY5UOgkSDgF0H9zyw-N7p249VBQ",
+    "final_signature": "Ge5ZTz1hH5diwvHhKkmVbReX42FgvzzGG34i6OrB-Nfl00VXd4qYC3udG5bwkaHz9mKMq7-KtPHaZxAX-O9MAw",
     "ots_ref": "mock (simulated projection — offline fixture build, no OpenTimestamps calendar contacted) · 3ab32a190b094f4f8b79e5fcc9e82be50b808161a62ca5520f81a777602c7a0f",
-    "review_report_hash": "cade2f17cfc81958be7693a4d801467a4bb6286d70d43ef4b5a570b22529c9d3",
+    "review_report_hash": "94a7825968993fd8a9a9eb4a7b03ad491c2612a56d1e938605dfea6048b7ee27",
     "baseline_hash": "6415daa410fc63d48d87b0372b8f8a643edda76676039d823decf9f7ed53772d",
     "reference_id": "all_reference_categories",
     "reference_version": "0.2.0",
     "redline_accepted": false,
-    "final_stamped_hash": "35efcd3f56ba917cc750f63e8a135a7db12c18eed1cb8314de639fa4014756e3",
+    "final_stamped_hash": "351f3ba480b768fc2e2bb9300ce808ed81e2f3608fd20cd2409db873bebbd798",
     "stamped_at": "2026-01-14T09:32:00.000Z",
     "public_key": "9SNDxTVat10zMUHAib94q5E0Va7kHV68NwwaSlIjNTM",
     "public_key_jwk": {
@@ -399,7 +492,7 @@
       "version": 1,
       "bout_id": "3ab32a190b094f4f8b79e5fcc9e82be50b808161a62ca5520f81a777602c7a0f",
       "final_text_sha256": "3ab32a190b094f4f8b79e5fcc9e82be50b808161a62ca5520f81a777602c7a0f",
-      "review_report_hash": "cade2f17cfc81958be7693a4d801467a4bb6286d70d43ef4b5a570b22529c9d3",
+      "review_report_hash": "94a7825968993fd8a9a9eb4a7b03ad491c2612a56d1e938605dfea6048b7ee27",
       "baseline_hash": "6415daa410fc63d48d87b0372b8f8a643edda76676039d823decf9f7ed53772d",
       "reference_id": "all_reference_categories",
       "reference_version": "0.2.0",
@@ -424,21 +517,21 @@
     "alg": "Ed25519",
     "counterparty_pubkey": "",
     "public_key": "9SNDxTVat10zMUHAib94q5E0Va7kHV68NwwaSlIjNTM",
-    "statement": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns. Simulated Final Stamp Public Proof Bundle for case-01-marcus-vale: fictional fighter Marcus Vale, fictional manager Tessa Lindqvist, fictional promoter Meridian Fight League. Failure archetype: Exclusivity overreach. Hash chain — baseline 6415daa410fc63d48d87b0372b8f8a643edda76676039d823decf9f7ed53772d; review cade2f17cfc81958be7693a4d801467a4bb6286d70d43ef4b5a570b22529c9d3; final 35efcd3f56ba917cc750f63e8a135a7db12c18eed1cb8314de639fa4014756e3.",
+    "statement": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns. Simulated Final Stamp Public Proof Bundle for case-01-marcus-vale: fictional fighter Marcus Vale, fictional manager Tessa Lindqvist, fictional promoter Meridian Fight League. Failure archetype: Exclusivity overreach. Hash chain — baseline 6415daa410fc63d48d87b0372b8f8a643edda76676039d823decf9f7ed53772d; review 94a7825968993fd8a9a9eb4a7b03ad491c2612a56d1e938605dfea6048b7ee27; final 351f3ba480b768fc2e2bb9300ce808ed81e2f3608fd20cd2409db873bebbd798.",
     "timestamp": "2026-01-14T09:32:00.000Z",
     "type": "contract",
-    "signature": "9je2yR06--AE_kpKaBBhzqRX9jxJ_G6VVgN_78p2iOfu8FuV1QIwVdrIDs6t5ZtPRv-FBeaZwYWXPHgmAGZ5Cw",
-    "digest_sha256": "9083f9f0d8b2d42743778775ece634e66335844945183efc8fb17d2476b94948",
+    "signature": "l5IA4_2IlFTS8GizcGbw9kWK_lj2ezfOlJ4uLSNucXBMU0MwhnCIWcK2MJzmFia_-YXSHJjwg8PnsF90q4IDDw",
+    "digest_sha256": "bdf12d84717e62f3b089fe9741e8d2d70d2203642e6552a13a27894ac6661c37",
     "key_mode": "simulated_demo",
     "key_tag": "sim-demo-key",
     "key_note": "Deterministic demo-only Ed25519 key for simulated evidence. It is not a secret, not a user identity, and must never be used for real contracts.",
     "baseline_hash": "6415daa410fc63d48d87b0372b8f8a643edda76676039d823decf9f7ed53772d",
-    "review_report_hash": "cade2f17cfc81958be7693a4d801467a4bb6286d70d43ef4b5a570b22529c9d3",
-    "final_stamped_hash": "35efcd3f56ba917cc750f63e8a135a7db12c18eed1cb8314de639fa4014756e3",
+    "review_report_hash": "94a7825968993fd8a9a9eb4a7b03ad491c2612a56d1e938605dfea6048b7ee27",
+    "final_stamped_hash": "351f3ba480b768fc2e2bb9300ce808ed81e2f3608fd20cd2409db873bebbd798",
     "ots_receipt": {
       "format": "ptl-mock-ots-v1",
       "mock": true,
-      "digest_sha256": "9083f9f0d8b2d42743778775ece634e66335844945183efc8fb17d2476b94948",
+      "digest_sha256": "bdf12d84717e62f3b089fe9741e8d2d70d2203642e6552a13a27894ac6661c37",
       "created_at": "2026-01-14T09:32:00.000Z",
       "reason": "Offline simulated fixture build; no OpenTimestamps calendar was contacted.",
       "calendar_attempts": [],

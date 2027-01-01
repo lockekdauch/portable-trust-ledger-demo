@@ -1,0 +1,56 @@
+{
+  "version": "0.1.0",
+  "label": "Illustrative model — not verified market rates",
+  "defaults": {
+    "events_per_year": 3,
+    "post_rate_usd": 300,
+    "licence_value_per_year_usd": 1000,
+    "sponsor_category_value_per_year_usd": 2000,
+    "appearance_fee_usd": 1500,
+    "content_rev_per_year_usd": 500,
+    "purse_usd": 3000,
+    "horizon_low_years": 3,
+    "horizon_high_years": 10,
+    "withheld_pay_probability": 1.0,
+    "recoverable_fraction_low": 0.7,
+    "recoverable_fraction_high": 0.9
+  },
+  "scenarios": {
+    "SIM-A-clear": {
+      "events_per_year": 2,
+      "post_rate_usd": 1500,
+      "licence_value_per_year_usd": 3000,
+      "sponsor_category_value_per_year_usd": 5000,
+      "appearance_fee_usd": 5000,
+      "content_rev_per_year_usd": 1500,
+      "purse_usd": 40000
+    },
+    "SIM-B-vague": {
+      "events_per_year": 3,
+      "post_rate_usd": 300,
+      "licence_value_per_year_usd": 1000,
+      "sponsor_category_value_per_year_usd": 1500,
+      "appearance_fee_usd": 1500,
+      "purse_usd": 3000
+    },
+    "SIM-D-predatory-before": {
+      "events_per_year": 4,
+      "post_rate_usd": 300,
+      "licence_value_per_year_usd": 2000,
+      "sponsor_category_value_per_year_usd": 3000,
+      "appearance_fee_usd": 1500,
+      "content_rev_per_year_usd": 500,
+      "purse_usd": 2000,
+      "withheld_pay_probability": 1.0
+    },
+    "SIM-D-predatory-after": {
+      "events_per_year": 4,
+      "post_rate_usd": 300,
+      "licence_value_per_year_usd": 2000,
+      "sponsor_category_value_per_year_usd": 3000,
+      "appearance_fee_usd": 1500,
+      "content_rev_per_year_usd": 500,
+      "purse_usd": 2000
+    }
+  }
+}

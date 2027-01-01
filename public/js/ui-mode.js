@@ -271,6 +271,13 @@ export async function aggregateSimpleReviews(library, results = []) {
       typeof report.social_advertising_disclaimer === 'string' && report.social_advertising_disclaimer
         ? report.social_advertising_disclaimer
         : SATR_DISCLAIMER;
+    const financialSource = (Array.isArray(results) ? results : []).find((entry) => {
+      const candidate = entry?.review_report || entry;
+      return candidate && candidate.financial_impact && typeof candidate.financial_impact === 'object';
+    });
+    if (financialSource) {
+      review_report.financial_impact = (financialSource.review_report || financialSource).financial_impact;
+    }
   }
 
   const report_hash = await hashReviewReport(review_report);
@@ -497,6 +504,24 @@ export function buildSimpleReportPdf(record = {}) {
     }
     push('');
   }
+  const financial = report.financial_impact;
+  if (financial && typeof financial === 'object') {
+    push('FINANCIAL IMPACT (ILLUSTRATIVE, USD)');
+    if (financial.one_liner) push(financial.one_liner);
+    else {
+      push(
+        `Exposure: $${financial.exposure_low ?? 0}-$${financial.exposure_high ?? 0}; recoverable: $${financial.recoverable_low ?? 0}-$${financial.recoverable_high ?? 0}; purse multiple: ${financial.purse_multiple_low ?? 0}-${financial.purse_multiple_high ?? 0}x.`
+      );
+    }
+    push(financial.disclaimer || 'Illustrative exposure model; not legal advice or a valuation. Assumptions in appendix.');
+    if (financial.assumptions && typeof financial.assumptions === 'object') {
+      const a = financial.assumptions;
+      push(
+        `Assumptions: events/yr ${a.events_per_year}; post rate $${a.post_rate_usd}; licence $${a.licence_value_per_year_usd}/yr; sponsor $${a.sponsor_category_value_per_year_usd}/yr; appearance $${a.appearance_fee_usd}; content $${a.content_rev_per_year_usd}/yr; purse $${a.purse_usd}; horizon ${a.horizon_low_years}-${a.horizon_high_years} yrs; withheld pay probability ${a.withheld_pay_probability}; recoverable ${a.recoverable_fraction_low}-${a.recoverable_fraction_high}.`
+      );
+    }
+    push('');
+  }
   push('FINAL STAMP');
   if (bundle) {
     push(`Final stamp SHA-256: ${bundle.final_stamped_hash || '-'}`);
@@ -518,8 +543,8 @@ export function buildSimpleReportPdf(record = {}) {
   // The gated SATR appendix uses a slightly denser page only when present so
   // reports without SATR keep their previous layout byte-for-byte.
   const hasSatr = Array.isArray(report.social_advertising) && report.social_advertising.length > 0;
-  const linesPerPage = hasSatr ? 58 : 52;
-  const leading = hasSatr ? '12 TL' : '13 TL';
+  const linesPerPage = hasSatr ? 60 : 52;
+  const leading = hasSatr ? '11 TL' : '13 TL';
   const pages = [];
   for (let i = 0; i < Math.max(1, lines.length); i += linesPerPage) {
     pages.push(lines.slice(i, i + linesPerPage));

@@ -2,15 +2,16 @@
  * SATR report integration helpers.
  *
  * `buildSocialAdvertising(contractText)` returns null when SATR is inactive
- * (so no keys are added), otherwise the deterministic rows. The disclaimer
- * is kept beside the section because the existing `disclaimer` field stays
- * the exact structural-comparison disclaimer.
+ * (so no keys are added), otherwise the deterministic rows. When active,
+ * `attachSocialAdvertising` also appends the illustrative `financial_impact`
+ * block and its disclaimer; when inactive the report is returned unchanged.
  */
 import { SATR_DISCLAIMER, getSatrTerms } from './loader.mjs';
 import { detectTerms } from './detect.mjs';
 import { shouldActivate } from './activation.mjs';
+import { FINANCIAL_DISCLAIMER, computeFinancialImpact } from './financial.mjs';
 
-export { SATR_DISCLAIMER };
+export { SATR_DISCLAIMER, FINANCIAL_DISCLAIMER };
 
 /**
  * Detect, grade and gate SATR. Returns null when inactive, else
@@ -25,15 +26,17 @@ export function buildSocialAdvertising(contractText) {
 
 /**
  * Return the report unchanged when SATR is inactive. When active, append
- * `social_advertising` (one row per term) and `social_advertising_disclaimer`
- * after the existing fields. Existing fields are never mutated.
+ * `social_advertising` (one row per term), `social_advertising_disclaimer`,
+ * and `financial_impact` (with its own illustrative-model disclaimer) after
+ * the existing fields. Existing fields are never mutated.
  */
-export function attachSocialAdvertising(reviewReport, contractText) {
+export function attachSocialAdvertising(reviewReport, contractText, context = {}) {
   const section = buildSocialAdvertising(contractText);
   if (!section) return reviewReport;
   return {
     ...reviewReport,
     social_advertising: section.rows,
-    social_advertising_disclaimer: section.disclaimer
+    social_advertising_disclaimer: section.disclaimer,
+    financial_impact: computeFinancialImpact(section.rows, context)
   };
 }

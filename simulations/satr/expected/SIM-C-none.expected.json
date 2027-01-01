@@ -1,0 +1,9 @@
+{
+  "contract_id": "SIM-C-none",
+  "module_active": false,
+  "satr_section": null,
+  "exposure_low": 0,
+  "exposure_high": 0,
+  "recoverable_low": 0,
+  "recoverable_high": 0
+}
