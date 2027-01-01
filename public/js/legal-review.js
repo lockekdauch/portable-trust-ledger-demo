@@ -11,7 +11,21 @@
  * structural-comparison disclaimer.
  */
 import { canonicalJSON, bytesToHex, sha256Bytes } from './canonical.js';
-import { attachSocialAdvertising } from '../../modules/satr/report.mjs';
+import {
+  AOC_FOOTER,
+  AOC_HEADER,
+  attachSocialAdvertising
+} from '../../modules/satr/report.mjs';
+
+export { AOC_FOOTER, AOC_HEADER };
+
+/**
+ * Display-only Architecture of Care chrome for rendered reports (UI and PDF).
+ * The report object schema and canonical report hash are unchanged.
+ */
+export function reportDisplayChrome() {
+  return { header: AOC_HEADER, footer: AOC_FOOTER };
+}
 
 const encoder = new TextEncoder();
 

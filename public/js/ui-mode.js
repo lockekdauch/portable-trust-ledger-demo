@@ -21,7 +21,7 @@ import {
   isFlagOnlyTemplate,
   sanitizeFlag
 } from './legal-review.js';
-import { SATR_DISCLAIMER } from '../../modules/satr/report.mjs';
+import { AOC_FOOTER, AOC_HEADER, SATR_DISCLAIMER } from '../../modules/satr/report.mjs';
 
 export const UI_MODE_STORAGE_KEY = 'ptl_mma_ui_mode';
 export const UI_MODES = ['simple', 'advanced'];
@@ -439,6 +439,8 @@ export function buildSimpleReportPdf(record = {}) {
     for (const line of wrapPdfText(text)) lines.push(line);
   };
 
+  push(AOC_HEADER);
+  push('');
   push('Portable Trust Ledger - MMA');
   push('Contract Review Report (Simple mode)');
   if (record.sample === true) {
@@ -539,12 +541,14 @@ export function buildSimpleReportPdf(record = {}) {
   } else {
     push('Not stamped yet. Use Generate Final Stamp in Simple mode to sign and OTS-anchor the final text.');
   }
+  push('');
+  push(AOC_FOOTER);
 
   // The gated SATR appendix uses a slightly denser page only when present so
   // reports without SATR keep their previous layout byte-for-byte.
   const hasSatr = Array.isArray(report.social_advertising) && report.social_advertising.length > 0;
-  const linesPerPage = hasSatr ? 60 : 52;
-  const leading = hasSatr ? '11 TL' : '13 TL';
+  const linesPerPage = hasSatr ? 62 : 52;
+  const leading = hasSatr ? '10.5 TL' : '13 TL';
   const pages = [];
   for (let i = 0; i < Math.max(1, lines.length); i += linesPerPage) {
     pages.push(lines.slice(i, i + linesPerPage));

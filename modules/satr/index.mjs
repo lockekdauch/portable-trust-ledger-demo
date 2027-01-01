@@ -2,8 +2,10 @@
  * SATR public surface (Node + browser ESM, zero dependencies).
  */
 export {
-  SATR_TERMS,
+  AOC_FOOTER,
+  AOC_HEADER,
   SATR_DISCLAIMER,
+  SATR_TERMS,
   getSatrTerms,
   loadSatrTerms,
   validateSatrTerms

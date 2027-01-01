@@ -89,6 +89,7 @@ import {
   findReferenceTemplate,
   isFlagOnlyTemplate,
   isReviewStageEntry,
+  reportDisplayChrome,
   reviewChainStageStatus
 } from './legal-review.js';
 import {
@@ -4171,6 +4172,16 @@ async function legalSha256Text(text) {
   return bytesToHex(await sha256Bytes(encoder.encode(String(text ?? ''))));
 }
 
+function setupAocChrome() {
+  const { header, footer } = reportDisplayChrome();
+  for (const element of document.querySelectorAll('[data-aoc="header"]')) {
+    element.textContent = header;
+  }
+  for (const element of document.querySelectorAll('[data-aoc="footer"]')) {
+    element.textContent = footer;
+  }
+}
+
 function setupLegalDisclaimer() {
   $('legal-disclaimer-top').textContent = LEGAL_REVIEW_DISCLAIMER;
   $('legal-report-disclaimer').textContent = LEGAL_REVIEW_DISCLAIMER;
@@ -5627,6 +5638,7 @@ selectDevTab('identity');
 updateVerifyFiles();
 resetContractReviewUi();
 resetPinUi();
+setupAocChrome();
 setupLegalDisclaimer();
 renderLegalBoutOptions();
 updateLegalCounts();

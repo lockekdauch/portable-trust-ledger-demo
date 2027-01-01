@@ -40,11 +40,14 @@ preamble or another clause never downgrades a red flag.
   `sublicensing`, `assign`, `any purpose`) are non-mitigable and stay `Red`;
   negated forms such as `non-sublicensable` do not count as red triggers.
 - `SM-06`: `any competing` requires a stated duration (`red_requires_duration`).
-  It is graded `Negotiable` only when the same window states a duration at
-  or below the 60-day cap **and** carries a fee marker (`reciprocal fee` or
-  `exclusivity fee`), or when no duration is stated at all (vague). A long
-  duration (for example 12 months), a short duration without a fee, or a fee
-  in another window stays `Red`.
+  It is graded `Negotiable` when the same window states a duration at or
+  below the 60-day cap **and** carries a fee marker (`reciprocal fee` or
+  `exclusivity fee`). An open-ended clause with no stated duration is also
+  `Negotiable`, never `Standard`, but is **not** presented as a mitigation:
+  - no duration and no fee marker → note `Duration not specified — require a cap and fee.`
+  - no duration with a fee marker → note `Duration not specified; fee present — require a cap.`
+  A duration above the 60-day cap (for example 90 days or 12 months) with a
+  fee, a short duration without a fee, or a fee in another window stays `Red`.
 - `SM-02` treats `without additional compensation` as the same red family as
   `no additional compensation`.
 - `SM-04` detects `fighter-generated content` / `all content` ownership
@@ -71,7 +74,7 @@ Append a `social_advertising` section to the existing report when activated:
         "purse_multiple_high": 0,
         "line_items": [],
         "one_liner": "…",
-        "model_label": "Illustrative model — not verified market rates",
+        "model_label": "Illustrative model",
         "disclaimer": "Illustrative exposure model; not legal advice or a valuation. Assumptions in appendix.",
         "assumptions": { }
       }
@@ -117,7 +120,17 @@ When active, the report also gets `financial_impact`:
   `defaults`; no fixture override leaks into unrelated contracts.
 - The mechanism calibration factors are illustrative overlays declared in
   `financial.mjs` (`FINANCIAL_FACTORS`) and echoed in `assumptions` in every
-  result; they are not verified market rates.
+  result; they are illustrative market assumptions.
+
+### Display framing and labels
+`AOC_HEADER` and `AOC_FOOTER` live in `loader.mjs` and are rendered as
+display-only chrome on every report view (Simple, Advanced, and the PDF top /
+bottom). They are not added to report JSON keys or hashes. In rendered UI and
+PDF output only, the illustrative financial section is labelled
+`EXTRACTION EXPOSURE (ILLUSTRATIVE, USD)`, with `recoverable via suggested
+counters` and `Extraction multiple = exposure / purse`; JSON keys stay
+`financial_impact`, `exposure_low`, `exposure_high`, `purse_multiple_low`, and
+`purse_multiple_high`.
 
 `modules/report.mjs` (`buildReport`) is a simulation-only builder over the
 existing `ptl-legal-review-all-v1` aggregate format. It appends the
@@ -125,7 +138,9 @@ simulation/SATR blocks and a canonical `report_hash` (SHA-256 of canonical
 JSON with the hash field omitted, using the existing `hashReviewReport`
 pipeline). The live browser/server report path does not import it; an
 inactive live report remains byte-identical to pre-SATR output and never
-receives a `financial_impact: null` placeholder.
+receives a `financial_impact: null` placeholder. Simulation inactive reports
+also omit `financial_impact` and `financial_disclaimer`, matching the live
+shape.
 
 The six-scenario fixture set (`simulations/satr/`) exercises activation,
 grading, exposure ranges, unquantified terms, the inactive edge case, and

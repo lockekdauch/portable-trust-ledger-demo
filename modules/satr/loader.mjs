@@ -140,3 +140,9 @@ export function getSatrTerms() {
 }
 
 export const SATR_DISCLAIMER = 'Screening aid only — not legal advice.';
+
+export const AOC_HEADER =
+  'This review applies the Architecture of Care to the whole agreement. AOC holds that extraction — shifting risk onto the party least able to carry it, or hiding asymmetry in clauses that outlast the deal — lowers coherence. PTL is the evidence layer: it makes those terms visible, grades them, and suggests counter-positions. Screening aid, not legal advice.';
+
+export const AOC_FOOTER =
+  'PTL is an Architecture of Care tool. It reviews whole contracts for extraction and produces a timestamped evidence record. Self-reported or model-derived findings are illustrative; not legal advice.';

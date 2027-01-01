@@ -6,12 +6,12 @@
  * `attachSocialAdvertising` also appends the illustrative `financial_impact`
  * block and its disclaimer; when inactive the report is returned unchanged.
  */
-import { SATR_DISCLAIMER, getSatrTerms } from './loader.mjs';
+import { AOC_FOOTER, AOC_HEADER, SATR_DISCLAIMER, getSatrTerms } from './loader.mjs';
 import { detectTerms } from './detect.mjs';
 import { shouldActivate } from './activation.mjs';
 import { FINANCIAL_DISCLAIMER, computeFinancialImpact } from './financial.mjs';
 
-export { SATR_DISCLAIMER, FINANCIAL_DISCLAIMER };
+export { AOC_FOOTER, AOC_HEADER, SATR_DISCLAIMER, FINANCIAL_DISCLAIMER };
 
 /**
  * Detect, grade and gate SATR. Returns null when inactive, else

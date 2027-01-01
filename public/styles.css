@@ -2137,6 +2137,26 @@ summary:hover {
   color: var(--muted);
 }
 
+.aoc-header,
+.aoc-footer {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--line-strong);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--paper) 30%, var(--surface));
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.aoc-footer {
+  margin: 14px 0 0;
+  border-left: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
 .legal-redline {
   margin-top: 18px;
 }
