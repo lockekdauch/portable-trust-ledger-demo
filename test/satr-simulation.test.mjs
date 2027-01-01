@@ -29,7 +29,8 @@ const SCENARIOS = [
   'SIM-C-none',
   'SIM-D-predatory-before',
   'SIM-D-predatory-after',
-  'SIM-E-amateur-none'
+  'SIM-E-amateur-none',
+  'SIM-F-open-ended-exclusivity'
 ];
 
 const fixtures = {};
@@ -67,6 +68,11 @@ for (const id of SCENARIOS) {
       const row = detected.find((item) => item.term_id === termId);
       assert.ok(row, `${id}: row ${termId} exists`);
       assert.equal(row.grade, grade, `${id}: ${termId} grade`);
+    }
+    for (const [termId, note] of Object.entries(expected.notes || {})) {
+      const row = detected.find((item) => item.term_id === termId);
+      assert.ok(row, `${id}: row ${termId} exists`);
+      assert.equal(row.note, note, `${id}: ${termId} note`);
     }
 
     if (!expected.module_active) return;
@@ -334,6 +340,73 @@ test('SIM-D-predatory-after literally contains the mitigators the 0-red result r
   assert.equal(detectTerms(fixtures['SIM-D-predatory-after'].text).filter((row) => row.grade === 'Red').length, 0);
 });
 
+test('SIM-F open-ended exclusivity grades SM-06 Negotiable with a non-mitigation note', () => {
+  const fixture = fixtures['SIM-F-open-ended-exclusivity'];
+  const detected = detectTerms(fixture.text);
+  assert.equal(shouldActivate(fixture.text, detected), true);
+  const row = detected.find((item) => item.term_id === 'SM-06');
+  assert.ok(row);
+  assert.equal(row.grade, 'Negotiable');
+  assert.equal(row.note, 'Duration not specified — require a cap and fee.');
+  assert.equal(row.note.includes('Mitigat'), false);
+  assert.equal(detected.filter((item) => item.grade === 'Red').length, 0);
+  assert.ok(fixture.text.includes('Fighter shall not promote any competing event or brand during the Term and thereafter, without compensation.'));
+
+  const fin = computeFinancialImpact(detected, { contract_id: 'SIM-F-open-ended-exclusivity' });
+  assert.ok(fin.exposure_high > 0);
+  // No stated duration mirrors the detector branch: price against the high
+  // horizon (default appearance fee $1,500 x 10 years = $15,000), not zero.
+  const expectedHigh =
+    FINANCIAL_MODEL.defaults.appearance_fee_usd * FINANCIAL_MODEL.defaults.horizon_high_years;
+  assert.equal(expectedHigh, 15000);
+  assert.equal(fin.exposure_low, expectedHigh);
+  assert.equal(fin.exposure_high, expectedHigh);
+  assert.equal(fin.recoverable_low, 10500);
+  assert.equal(fin.recoverable_high, 13500);
+  assert.equal(fin.purse_multiple_low, 5);
+  assert.equal(fin.purse_multiple_high, 5);
+  const sm06Line = fin.line_items.find((item) => item.term_id === 'SM-06');
+  assert.ok(sm06Line);
+  assert.equal(sm06Line.grade, 'Negotiable');
+  assert.equal(sm06Line.amount_low, 15000);
+  assert.equal(sm06Line.amount_high, 15000);
+  assert.match(sm06Line.note, /Open-ended duration/);
+});
+
+test('SM-06: fee marker with no stated duration keeps Negotiable with a fee-present note; 90 days + fee stays Red', () => {
+  const openEndedFee =
+    'Section 5. Fighter shall not promote any competing event or brand during the Term and thereafter, without compensation, with a $1,500 reciprocal fee.';
+  const feeRow = detectTerms(openEndedFee).find((item) => item.term_id === 'SM-06');
+  assert.ok(feeRow);
+  assert.equal(feeRow.grade, 'Negotiable');
+  assert.equal(feeRow.note, 'Duration not specified; fee present — require a cap.');
+  const feeFin = computeFinancialImpact([feeRow], { contract_id: 'SIM-F-open-ended-exclusivity' });
+  const expectedHigh =
+    FINANCIAL_MODEL.defaults.appearance_fee_usd * FINANCIAL_MODEL.defaults.horizon_high_years;
+  assert.equal(feeFin.exposure_high, expectedHigh);
+  assert.equal(feeFin.exposure_low, expectedHigh);
+  assert.equal(feeFin.recoverable_low, 10500);
+  assert.equal(feeFin.recoverable_high, 13500);
+  assert.equal(feeFin.purse_multiple_high, 5);
+
+  const ninetyDaysFee =
+    'Section 5. Fighter shall not promote any competing event for 90 days thereafter, with a $1,500 reciprocal fee.';
+  const ninetyRow = detectTerms(ninetyDaysFee).find((item) => item.term_id === 'SM-06');
+  assert.ok(ninetyRow);
+  assert.equal(ninetyRow.grade, 'Red');
+  assert.match(ninetyRow.note, /any competing/);
+
+  // The before/after pair remains 8 reds -> 0 reds.
+  assert.equal(
+    detectTerms(fixtures['SIM-D-predatory-before'].text).filter((row) => row.grade === 'Red').length,
+    8
+  );
+  assert.equal(
+    detectTerms(fixtures['SIM-D-predatory-after'].text).filter((row) => row.grade === 'Red').length,
+    0
+  );
+});
+
 /* -------------------------------------------------------------------------- */
 /* Report continuity + runnable driver                                         */
 /* -------------------------------------------------------------------------- */
@@ -435,11 +508,10 @@ test('buildReport keeps the existing ptl-legal-review-all-v1 format and appends 
   assert.equal(inactiveReport.satr_section, null);
   assert.equal('social_advertising' in inactiveReport, false);
   assert.equal('social_advertising_disclaimer' in inactiveReport, false);
-  assert.equal(inactiveReport.financial_impact.exposure_low, 0);
-  assert.equal(inactiveReport.financial_impact.exposure_high, 0);
-  assert.deepEqual(inactiveReport.financial_impact.line_items, []);
-  assert.equal(inactiveReport.financial_impact.disclaimer, FINANCIAL_DISCLAIMER);
-  assert.equal(inactiveReport.financial_disclaimer, FINANCIAL_DISCLAIMER);
+  // Inactive simulation reports match the live report shape: no
+  // financial_impact and no financial_disclaimer keys at all.
+  assert.equal('financial_impact' in inactiveReport, false);
+  assert.equal('financial_disclaimer' in inactiveReport, false);
   assert.match(inactiveReport.report_hash, /^[0-9a-f]{64}$/);
 });
 
@@ -449,13 +521,14 @@ test('simulation driver writes deterministic report files with disclaimers and t
     timeout: 60000
   });
   const lines = stdout.trim().split('\n');
-  assert.equal(lines.length, 6);
+  assert.equal(lines.length, 7);
   assert.ok(lines[0].startsWith('SIM-A-clear: active=true red=0 exposure=$0-$1000'));
   assert.ok(lines[1].startsWith('SIM-B-vague: active=true red=5 exposure=$15500-$40500'));
   assert.ok(lines[2].startsWith('SIM-C-none: active=false red=0 exposure=$0-$0'));
   assert.ok(lines[3].startsWith('SIM-D-predatory-before: active=true red=8 exposure=$29000-$97000'));
   assert.ok(lines[4].startsWith('SIM-D-predatory-after: active=true red=0 exposure=$0-$5000'));
   assert.ok(lines[5].startsWith('SIM-E-amateur-none: active=false red=0 exposure=$0-$0'));
+  assert.ok(lines[6].startsWith('SIM-F-open-ended-exclusivity: active=true red=0 exposure=$15000-$15000'));
 
   const files = (await readdir(path.join(SIM_DIR, 'out'))).sort();
   for (const id of SCENARIOS) {
@@ -466,17 +539,17 @@ test('simulation driver writes deterministic report files with disclaimers and t
     assert.equal(report.contract_id, id);
     assert.equal(report.format, 'ptl-legal-review-all-v1');
     assert.equal(report.module_active, fixtures[id].expected.module_active);
-    assert.equal(report.financial_impact.disclaimer, FINANCIAL_DISCLAIMER);
-    assert.equal(report.financial_disclaimer, FINANCIAL_DISCLAIMER);
     assert.match(report.report_hash, /^[0-9a-f]{64}$/);
     if (fixtures[id].expected.module_active) {
+      assert.equal(report.financial_impact.disclaimer, FINANCIAL_DISCLAIMER);
+      assert.equal(report.financial_disclaimer, FINANCIAL_DISCLAIMER);
       assert.equal(report.financial_impact.exposure_low, fixtures[id].expected.exposure_low);
       assert.equal(report.financial_impact.exposure_high, fixtures[id].expected.exposure_high);
     } else {
       assert.equal(report.satr, null);
       assert.equal(report.satr_section, null);
-      assert.equal(report.financial_impact.exposure_low, 0);
-      assert.equal(report.financial_impact.exposure_high, 0);
+      assert.equal('financial_impact' in report, false);
+      assert.equal('financial_disclaimer' in report, false);
     }
   }
   const summary = await readFile(path.join(SIM_DIR, 'out', 'summary.txt'), 'utf8');

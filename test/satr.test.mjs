@@ -367,11 +367,22 @@ test('SM-06 mitigator requires a short stated duration plus fee in the same wind
     'Red'
   );
 
-  // No duration stated (vague) => Negotiable rather than Red (SIM-E behavior).
-  assert.equal(
-    rowFor('SM-06', 'Section 5. Fighter shall not promote any competing event during the Term.').grade,
-    'Negotiable'
+  // No duration stated (vague) => Negotiable rather than Red (SIM-E behavior),
+  // and the note asks for a cap and fee instead of reading like a mitigation.
+  const openEnded = rowFor(
+    'SM-06',
+    'Section 5. Fighter shall not promote any competing event during the Term.'
   );
+  assert.equal(openEnded.grade, 'Negotiable');
+  assert.equal(openEnded.note, 'Duration not specified — require a cap and fee.');
+  assert.equal(openEnded.note.includes('Mitigat'), false);
+
+  const openEndedFee = rowFor(
+    'SM-06',
+    'Section 5. Fighter shall not promote any competing event during the Term, with a $1,500 reciprocal fee.'
+  );
+  assert.equal(openEndedFee.grade, 'Negotiable');
+  assert.equal(openEndedFee.note, 'Duration not specified; fee present — require a cap.');
 });
 
 test('a single weak exclusivity trigger does not activate SATR (SIM-E equivalent)', () => {

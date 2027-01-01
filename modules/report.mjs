@@ -107,17 +107,22 @@ export async function buildReport({
         }
       : null,
     satr_section: active ? reviewReport.social_advertising ?? null : null,
-    financial_impact: active
-      ? financial_impact || reviewReport.financial_impact || zeroFinancialImpact(contract_id)
-      : financial_impact || zeroFinancialImpact(contract_id),
-    financial_disclaimer: FINANCIAL_DISCLAIMER,
     disclaimer: reviewReport.disclaimer || LEGAL_REVIEW_DISCLAIMER
   };
+
+  // Match the live report path: inactive SATR reports omit financial_impact
+  // and its disclaimer entirely; the keys are added only when SATR activates.
+  if (active) {
+    report.financial_impact =
+      financial_impact || reviewReport.financial_impact || zeroFinancialImpact(contract_id);
+    report.financial_disclaimer = FINANCIAL_DISCLAIMER;
+  }
 
   // `report_hash` follows the existing canonical-JSON SHA-256 pipeline
   // (`hashReviewReport`): SHA-256 over canonicalJSON(report) with the
   // `report_hash` field omitted. It covers contract_id, contract_text,
-  // module_active, satr, satr_section, financial_impact, and disclaimers.
+  // module_active, satr, satr_section, active financial_impact/disclaimer,
+  // and disclaimers.
   const report_hash = await hashReviewReport(report);
   return { ...report, report_hash };
 }

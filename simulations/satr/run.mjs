@@ -25,7 +25,8 @@ const scenarios = [
   'SIM-C-none',
   'SIM-D-predatory-before',
   'SIM-D-predatory-after',
-  'SIM-E-amateur-none'
+  'SIM-E-amateur-none',
+  'SIM-F-open-ended-exclusivity'
 ];
 
 const outDir = path.join(HERE, 'out');

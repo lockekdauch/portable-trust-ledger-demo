@@ -217,9 +217,10 @@ function detectOneTerm(term, windows) {
     // - A soft red touchpoint (e.g. "worldwide") is downgraded only when all
     //   matched red phrases are mitigable and the same window has a scope
     //   marker or a duration at/below the library's duration cap.
-    // - A term that requires an exclusivity duration (SM-06) is downgraded
-    //   only for an unspecified duration (vague, Negotiable) or a short
-    //   duration at/below the cap together with a fee marker.
+    // - A term that requires an exclusivity duration (SM-06) is graded
+    //   Negotiable when no duration is stated (an open-ended clause needs a
+    //   cap and fee, so it is never presented as mitigation) or when a short
+    //   duration at/below the cap is paired with a fee marker in the window.
     const allRedMitigable =
       rawRedMatches.length > 0 &&
       rawRedMatches.every((phrase) => mitigableRed.has(normalizeSatrText(phrase)));
@@ -236,7 +237,14 @@ function detectOneTerm(term, windows) {
     }
     const redMatches = mitigated ? [] : rawRedMatches;
     const standardMatches = matchedPhrases(normalized, standardTriggers);
-    candidates.push({ windowText, triggerMatches, redMatches, standardMatches, mitigated });
+    candidates.push({
+      windowText,
+      triggerMatches,
+      redMatches,
+      standardMatches,
+      mitigationMatches,
+      mitigated
+    });
   }
 
   if (!candidates.length) {
@@ -274,10 +282,14 @@ function detectOneTerm(term, windows) {
   } else if (grade === 'Standard') {
     note = `Standard language matched: ${chosen.standardMatches.join(', ')}.`;
   } else if (chosen.mitigated) {
-    note =
-      term.red_requires_duration === true && maxDurationDays(chosen.windowText) === 0
-        ? `No exclusivity duration stated for ${chosen.triggerMatches.join(', ')}; graded Negotiable.`
-        : `Mitigating scope/duration and fee markers found for ${chosen.triggerMatches.join(', ')}; graded Negotiable.`;
+    if (term.red_requires_duration === true && maxDurationDays(chosen.windowText) === 0) {
+      note =
+        chosen.mitigationMatches.length > 0
+          ? 'Duration not specified; fee present — require a cap.'
+          : 'Duration not specified — require a cap and fee.';
+    } else {
+      note = `Mitigating scope/duration and fee markers found for ${chosen.triggerMatches.join(', ')}; graded Negotiable.`;
+    }
   } else {
     note = `Trigger matched (${chosen.triggerMatches.join(', ')}); no standard markers found, default Negotiable.`;
   }

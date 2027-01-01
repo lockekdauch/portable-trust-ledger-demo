@@ -271,10 +271,26 @@ export function computeFinancialImpact(detected, ctx = {}) {
     const isRed = row.grade === 'Red';
     const weight = isRed ? factor.red : factor.negotiable;
     if (!weight) continue;
-    const low = isRed
-      ? baseAmount(termId, assumptions, assumptions.horizon_low_years) * weight
-      : 0;
-    const high = baseAmount(termId, assumptions, assumptions.horizon_high_years) * weight;
+    // An open-ended SM-06 exclusivity clause has no stated duration: mirror
+    // the detector's no-duration branch here and price the tail at the high
+    // horizon rather than treating the missing duration as near-zero.
+    const openEndedSm06 =
+      termId === 'SM-06' &&
+      row.grade === 'Negotiable' &&
+      typeof row.note === 'string' &&
+      row.note.startsWith('Duration not specified');
+    let low;
+    let high;
+    if (openEndedSm06) {
+      low = baseAmount(termId, assumptions, assumptions.horizon_high_years);
+      high = low;
+    } else if (isRed) {
+      low = baseAmount(termId, assumptions, assumptions.horizon_low_years) * weight;
+      high = baseAmount(termId, assumptions, assumptions.horizon_high_years) * weight;
+    } else {
+      low = 0;
+      high = baseAmount(termId, assumptions, assumptions.horizon_high_years) * weight;
+    }
     if (low === 0 && high === 0) continue;
     rawItems.push({
       term_id: termId,
@@ -285,8 +301,10 @@ export function computeFinancialImpact(detected, ctx = {}) {
       raw_low: low,
       raw_high: high,
       is_red: isRed,
-      note:
-        row.grade === 'Red'
+      recoverable: isRed || openEndedSm06,
+      note: openEndedSm06
+        ? 'Open-ended duration: high-horizon exposure until a cap and fee are added.'
+        : row.grade === 'Red'
           ? 'Red flag: full low/high horizon exposure.'
           : 'Negotiable: high-side residual exposure only (low = $0).'
     });
@@ -317,10 +335,10 @@ export function computeFinancialImpact(detected, ctx = {}) {
   // Only Red-term exposure is treated as recoverable; Negotiable terms are
   // residual high-side risk and therefore have $0 recoverable.
   const redRawLow = rawItems
-    .filter((item) => item.is_red)
+    .filter((item) => item.recoverable)
     .reduce((sum, item) => sum + item.raw_low, 0);
   const redRawHigh = rawItems
-    .filter((item) => item.is_red)
+    .filter((item) => item.recoverable)
     .reduce((sum, item) => sum + item.raw_high, 0);
   const recoverableLow = Math.round(redRawLow * assumptions.recoverable_fraction_low);
   const recoverableHigh = Math.round(redRawHigh * assumptions.recoverable_fraction_high);

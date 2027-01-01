@@ -1,0 +1,17 @@
+{
+  "contract_id": "SIM-F-open-ended-exclusivity",
+  "module_active": true,
+  "grades": {
+    "SM-06": "Negotiable"
+  },
+  "notes": {
+    "SM-06": "Duration not specified — require a cap and fee."
+  },
+  "red_count": 0,
+  "exposure_low": 15000,
+  "exposure_high": 15000,
+  "recoverable_low": 10500,
+  "recoverable_high": 13500,
+  "purse_multiple_low": 5,
+  "purse_multiple_high": 5
+}
