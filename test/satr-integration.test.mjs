@@ -7,6 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  AOC_FOOTER,
+  AOC_HEADER,
   FINANCIAL_DISCLAIMER,
   SATR_DISCLAIMER,
   SATR_TERMS,
@@ -19,6 +21,7 @@ import {
   buildReviewReport,
   hashReviewReport,
   normalizeExternalReview,
+  reportDisplayChrome,
   runLegalReview
 } from '../public/js/legal-review.js';
 import {
@@ -40,6 +43,14 @@ const appJs = await readFile(path.join(ROOT, 'public/js/app.js'), 'utf8');
 const agentsDoc = await readFile(path.join(ROOT, 'AGENTS.md'), 'utf8');
 const readme = await readFile(path.join(ROOT, 'README.md'), 'utf8');
 const samplePdfText = (await readFile(path.join(ROOT, 'public/sample-report.pdf'))).toString('latin1');
+
+function pdfVisibleText(pdfLatin1) {
+  const lines = [...pdfLatin1.matchAll(/\(((?:\\.|[^\\)])*)\) Tj/g)].map((match) =>
+    match[1].replace(/\\([()\\])/g, '$1')
+  );
+  return lines.join(' ').replace(/\s+/g, ' ');
+}
+const samplePdfVisibleText = pdfVisibleText(samplePdfText);
 
 const likenessTemplate = library.templates.find((template) => template.id === 'ref_likeness_rights');
 
@@ -290,17 +301,66 @@ test('SATR PDF and UI surfaces are gated on the section and keep the disclaimer'
   };
 
   const activePdf = new TextDecoder().decode(buildSimpleReportPdf(record));
+  const activePdfVisible = pdfVisibleText(activePdf);
   assert.match(activePdf, /SOCIAL & ADVERTISING TERMS REVIEW/);
   assert.ok(activePdf.includes('Screening aid only - not legal advice.'));
   assert.ok(activePdf.includes('SM-03 Image and likeness licence [Standard]'));
   assert.ok(activePdf.includes('[Red]'));
   assert.ok(activePdf.includes('Suggested counter:'));
-  assert.ok(activePdf.includes('FINANCIAL IMPACT'));
+  // Part 4: manager-facing display labels only; schema keys unchanged.
+  assert.ok(activePdf.includes('EXTRACTION EXPOSURE'));
   assert.ok(activePdf.includes('USD'));
+  assert.ok(activePdf.includes('Extraction multiple = exposure / purse'));
+  assert.ok(activePdf.includes('recoverable via suggested counters'));
+  assert.equal(activePdf.includes('FINANCIAL IMPACT'), false);
+  assert.equal(activePdf.includes('purse multiple'), false);
   assert.ok(activePdf.includes('Assumptions: events/yr'));
   assert.ok(activePdf.includes(FINANCIAL_DISCLAIMER));
   assert.match(activePdf, /REQUIRED DISCLAIMER/);
 
+  // AOC header/footer are rendered on active and inactive reports; schema is unchanged.
+  assert.deepEqual(reportDisplayChrome(), { header: AOC_HEADER, footer: AOC_FOOTER });
+  assert.equal(
+    AOC_HEADER,
+    'This review applies the Architecture of Care to the whole agreement. AOC holds that extraction — shifting risk onto the party least able to carry it, or hiding asymmetry in clauses that outlast the deal — lowers coherence. PTL is the evidence layer: it makes those terms visible, grades them, and suggests counter-positions. Screening aid, not legal advice.'
+  );
+  assert.equal(
+    AOC_FOOTER,
+    'PTL is an Architecture of Care tool. It reviews whole contracts for extraction and produces a timestamped evidence record. Self-reported or model-derived findings are illustrative; not legal advice.'
+  );
+  for (const sourceFile of [
+    'public/js/legal-review.js',
+    'public/js/ui-mode.js',
+    'public/js/app.js',
+    'public/index.html'
+  ]) {
+    const source = await readFile(path.join(ROOT, sourceFile), 'utf8');
+    assert.equal(
+      source.includes('FINANCIAL IMPACT (ILLUSTRATIVE, USD)') || source.includes('FINANCIAL IMPACT'),
+      false,
+      `${sourceFile} must not carry the old display label`
+    );
+  }
+  for (const [label, text] of [
+    ['active', activePdfVisible],
+    [
+      'inactive',
+      pdfVisibleText(
+        new TextDecoder().decode(
+          buildSimpleReportPdf({
+            ...record,
+            report_hash: inactiveAggregate.report_hash,
+            review_report: inactiveAggregate.review_report
+          })
+        )
+      )
+    ]
+  ]) {
+    assert.ok(text.includes(AOC_HEADER.replace(/—/g, '-')), `${label} PDF has AOC header`);
+    assert.ok(text.includes(AOC_FOOTER), `${label} PDF has AOC footer`);
+    assert.equal('aoc_header' in record.review_report, false, `${label}: no aoc schema key`);
+    assert.equal('aoc_footer' in record.review_report, false, `${label}: no aoc schema key`);
+  }
   const inactivePdf = new TextDecoder().decode(
     buildSimpleReportPdf({
       ...record,
@@ -310,7 +370,9 @@ test('SATR PDF and UI surfaces are gated on the section and keep the disclaimer'
   );
   assert.equal(inactivePdf.includes('SOCIAL & ADVERTISING'), false);
   assert.equal(inactivePdf.includes('Screening aid only'), false);
-  assert.equal(inactivePdf.includes('FINANCIAL IMPACT'), false);
+  assert.equal(inactivePdf.includes('EXTRACTION EXPOSURE (ILLUSTRATIVE'), false);
+  assert.ok(samplePdfVisibleText.includes(AOC_HEADER.replace(/—/g, '-')));
+  assert.ok(samplePdfVisibleText.includes(AOC_FOOTER));
 
   // HTML lanes exist hidden by default and app.js renders rows safely.
   for (const id of [
@@ -321,7 +383,11 @@ test('SATR PDF and UI surfaces are gated on the section and keep the disclaimer'
     'legal-social-disclaimer',
     'legal-social-terms',
     'simple-social-financial',
-    'legal-social-financial'
+    'legal-social-financial',
+    'simple-aoc-header',
+    'simple-aoc-footer',
+    'legal-aoc-header',
+    'legal-aoc-footer'
   ]) {
     assert.match(indexHtml, new RegExp(`id="${id}"`));
   }
@@ -332,6 +398,13 @@ test('SATR PDF and UI surfaces are gated on the section and keep the disclaimer'
   assert.match(appJs, /renderSocialAdvertising\(\s*\{\s*containerId: 'simple-social'/);
   assert.match(appJs, /renderSocialAdvertising\(\s*\{\s*containerId: 'legal-social'/);
   assert.match(appJs, /SATR_DISCLAIMER/);
+  assert.match(appJs, /function setupAocChrome\(\)/);
+  assert.match(appJs, /reportDisplayChrome\(\)/);
+  assert.match(appJs, /setupAocChrome\(\);/);
+  assert.match(appJs, /EXTRACTION EXPOSURE \(ILLUSTRATIVE, USD\)/);
+  assert.equal(appJs.includes('FINANCIAL IMPACT (ILLUSTRATIVE, USD)'), false);
+  assert.match(indexHtml, /data-aoc="header"/);
+  assert.match(indexHtml, /data-aoc="footer"/);
 });
 
 /* -------------------------------------------------------------------------- */
@@ -367,7 +440,14 @@ test('SATR module.md, AGENTS.md and README document the gate, disclaimer and add
   }
   assert.match(readme, /SATR/);
   assert.match(readme, /Social & Advertising Terms/);
-  assert.ok(samplePdfText.includes('SOCIAL & ADVERTISING TERMS REVIEW'));
+  assert.match(readme, /## Framing/);
+  assert.ok(readme.includes(AOC_HEADER));
+  assert.ok(readme.includes(AOC_FOOTER));
+  assert.ok(samplePdfVisibleText.includes('SOCIAL & ADVERTISING TERMS REVIEW'));
+  assert.ok(samplePdfVisibleText.includes('EXTRACTION EXPOSURE (ILLUSTRATIVE, USD)'));
+  assert.equal(samplePdfVisibleText.includes('FINANCIAL IMPACT'), false);
+  assert.ok(samplePdfVisibleText.includes(AOC_HEADER.replace(/—/g, '-')));
+  assert.ok(samplePdfVisibleText.includes(AOC_FOOTER));
 });
 
 test('SATR library, docs and active reports avoid prohibited wording and stay plain-text deterministic', async () => {

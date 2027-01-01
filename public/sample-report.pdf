@@ -387,7 +387,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 15 0 R >>
 endobj
 15 0 obj
-<< /Length 3421 >>
+<< /Length 3477 >>
 stream
 BT
 /F1 10 Tf
@@ -416,9 +416,10 @@ T* (honored.) Tj
 T* (SM-11 Attribution and tagging [N/A] - favors promotion; severity 1) Tj
 T* (SM-12 Data and analytics [N/A] - favors promotion; severity 2) Tj
 T* () Tj
-T* (FINANCIAL IMPACT \(ILLUSTRATIVE, USD\)) Tj
-T* (default: SATR active - 5 Red / 1 Negotiable; illustrative exposure $10,929-$41,170) Tj
-T* (\(3.6-13.7? purse\).) Tj
+T* (EXTRACTION EXPOSURE \(ILLUSTRATIVE, USD\)) Tj
+T* (Extraction exposure: $10,929-$41,170 USD; recoverable via suggested counters: $7,650-$36,986) Tj
+T* (USD.) Tj
+T* (Extraction multiple = exposure / purse: 3.6-13.7x.) Tj
 T* (Illustrative exposure model; not legal advice or a valuation. Assumptions in appendix.) Tj
 T* (Assumptions: events/yr 3; post rate $300; licence $1000/yr; sponsor $2000/yr; appearance) Tj
 T* ($1500; content $500/yr; purse $3000; horizon 3-10 yrs; withheld pay probability 1;) Tj
@@ -467,5 +468,5 @@ xref
 trailer
 << /Size 16 /Root 1 0 R >>
 startxref
-28546
+28602
 %%EOF

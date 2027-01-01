@@ -369,6 +369,8 @@ export function simpleReviewBadge(record) {
 const PDF_ASCII_MAP = {
   '\u2014': '-',
   '\u2013': '-',
+  '\u00d7': 'x',
+  '\u00f7': '/',
   '\u2192': '->',
   '\u2713': '[ok]',
   '\u201c': '"',
@@ -508,13 +510,18 @@ export function buildSimpleReportPdf(record = {}) {
   }
   const financial = report.financial_impact;
   if (financial && typeof financial === 'object') {
-    push('FINANCIAL IMPACT (ILLUSTRATIVE, USD)');
-    if (financial.one_liner) push(financial.one_liner);
-    else {
-      push(
-        `Exposure: $${financial.exposure_low ?? 0}-$${financial.exposure_high ?? 0}; recoverable: $${financial.recoverable_low ?? 0}-$${financial.recoverable_high ?? 0}; purse multiple: ${financial.purse_multiple_low ?? 0}-${financial.purse_multiple_high ?? 0}x.`
-      );
-    }
+    const usd = (value) =>
+      String(Math.round(Number(value) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const currency = financial.currency || 'USD';
+    const lowMultiple = financial.purse_multiple_low ?? 0;
+    const highMultiple = financial.purse_multiple_high ?? 0;
+    const multipleText =
+      lowMultiple === highMultiple ? `${highMultiple}x` : `${lowMultiple}-${highMultiple}x`;
+    push('EXTRACTION EXPOSURE (ILLUSTRATIVE, USD)');
+    push(
+      `Extraction exposure: $${usd(financial.exposure_low)}-$${usd(financial.exposure_high)} ${currency}; recoverable via suggested counters: $${usd(financial.recoverable_low)}-$${usd(financial.recoverable_high)} ${currency}.`
+    );
+    push(`Extraction multiple = exposure / purse: ${multipleText}.`);
     push(financial.disclaimer || 'Illustrative exposure model; not legal advice or a valuation. Assumptions in appendix.');
     if (financial.assumptions && typeof financial.assumptions === 'object') {
       const a = financial.assumptions;

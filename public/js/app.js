@@ -3608,11 +3608,20 @@ function renderSocialAdvertising({ containerId, disclaimerId, listId, financialI
   }
   const impact = report.financial_impact;
   if (financial && impact && typeof impact === 'object') {
-    const parts = [];
-    if (impact.one_liner) parts.push(impact.one_liner);
+    const usd = (value) =>
+      String(Math.round(Number(value) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const currency = impact.currency || 'USD';
+    const lowMultiple = impact.purse_multiple_low ?? 0;
+    const highMultiple = impact.purse_multiple_high ?? 0;
+    const multipleText =
+      lowMultiple === highMultiple ? `${highMultiple}x` : `${lowMultiple}–${highMultiple}x`;
+    const parts = [
+      `EXTRACTION EXPOSURE (ILLUSTRATIVE, USD) — Extraction exposure: $${usd(impact.exposure_low)}–$${usd(impact.exposure_high)} ${currency}; recoverable via suggested counters: $${usd(impact.recoverable_low)}–$${usd(impact.recoverable_high)} ${currency}.`,
+      `Extraction multiple = exposure / purse: ${multipleText}.`
+    ];
     if (impact.disclaimer) parts.push(impact.disclaimer);
     financial.textContent = parts.join(' ');
-    financial.hidden = parts.length === 0;
+    financial.hidden = false;
   }
 }
 
