@@ -52,7 +52,7 @@
         "flag_count": 3,
         "suppressed": 0,
         "escalation_required": true,
-        "report_hash": "2d5a77ac40332ae1e82ec71c24fb0f32872c5268f169121b5220648e5fa40daa"
+        "report_hash": "36c3fbe01134005965ff052bbc10afac498e6800c52fc7724e42a3fcdb1fdefb"
       },
       {
         "reference_id": "ref_term_duration",
@@ -60,7 +60,7 @@
         "flag_count": 1,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "10ab05c75c7fd7502a05489f26c87aa173e42b1637f7be902b8ff3da16bb1faf"
+        "report_hash": "f5a4430aac7f2a460e2e03297c7f22eb9111e170fae8f50ee9ca399d34ebf59e"
       },
       {
         "reference_id": "ref_purse_schedule",
@@ -68,7 +68,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "8ca8ece254747d111c2685218197e48450a92fcae5ea3c7ee8b109b863cf579f"
+        "report_hash": "de6f55ff340bdd92a50ddb5dd0d754a53a54f24df55b055b6fc2a4beab52716a"
       },
       {
         "reference_id": "ref_cancellation",
@@ -76,7 +76,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "64212f915290164a9ed52735596d843fb10cd6c59dfc5f90b5e1570bd5486078"
+        "report_hash": "cc334ab349bfc0e1750b00d536deea9f2a3cb22a93c9f890b41ba279fc993bdc"
       },
       {
         "reference_id": "ref_medical_suspension",
@@ -84,7 +84,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "6f079d088aab770af23f02a70bf6ba27de8f32a70865e03a985835de95715de2"
+        "report_hash": "14acb22b10a263f2aefaba2dd475df23752c046e1a5719fa9fb3a3eca8aa2ef9"
       },
       {
         "reference_id": "ref_matchmaking",
@@ -92,7 +92,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "7a6a4f0e0efd2712e8ef626f4f9887b4345e60b36d5c7142073436ea65e08919"
+        "report_hash": "0c9a84e6cf8298ed34fcbb39cba86a75c3be1a8fdd67f0a2af2d3b9a6c2b8247"
       },
       {
         "reference_id": "ref_weight_cut",
@@ -100,7 +100,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "be2df90bd9eb0abff90f969b3498060257c8c9d966cd8dc18dff6c676b33e580"
+        "report_hash": "7c973276e66def4edb1f814fedf962d55af250986eb6bd4fe42bf2fd8d12e1a3"
       },
       {
         "reference_id": "ref_termination_cause",
@@ -108,7 +108,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "114a016a68a173f95537efd2a2e40e5c004d93861fc3575c08d9d108917fda34"
+        "report_hash": "ea4039f9d0f7f2346271627ad90755c638376a62a0a4cb9979b21151b96344a3"
       },
       {
         "reference_id": "ref_termination_asymmetric",
@@ -116,7 +116,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "b2d029a3c9180d4f5416011546b57437bf750ec1b92689cce0e8f11e3b39c795"
+        "report_hash": "dc60048cfce8b44b17d66e529876feda430724ff12048dc232fa33acf6cb5669"
       },
       {
         "reference_id": "ref_ppv_revenue",
@@ -124,7 +124,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "5cb9757d6ace10fdfdf74437ce6e2366a561890ee9a23f67590c3977ebbae98e"
+        "report_hash": "6ca1c1ec02d7c5e63a3abf17102fc2c7be2dcea2b804d539a8eb0060d9a3cc1a"
       },
       {
         "reference_id": "ref_likeness_rights",
@@ -132,7 +132,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "6e420315b35b3b5f4bf4ee801b49bd3e5fb358837ac7904adf6c6534c3943b6a"
+        "report_hash": "405d67b2d496047d78b21e215d745c041231a68c49776cd6e09ad90b7fae70c4"
       },
       {
         "reference_id": "ref_sponsorship_rights",
@@ -140,7 +140,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "13ab5ed43d4f2af31846ae3947fa6ec73d5a23881bfd59c71e8596894d48b16a"
+        "report_hash": "52895fa1fa2a64c3fd97fadaf6e3af78bc341e7d35f82630c509a726a5c1dc8a"
       },
       {
         "reference_id": "ref_champions_clause",
@@ -148,7 +148,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "1ecc7fe00045c507cb7a05d50970cac9c842ba3481bd16b5e81d16366afe325f"
+        "report_hash": "15d07e1879033779a658632be598ca2f59a67dfb0b24ac6998d25fcd86f4ec51"
       },
       {
         "reference_id": "ref_assignment_transfer",
@@ -156,7 +156,7 @@
         "flag_count": 0,
         "suppressed": 0,
         "escalation_required": false,
-        "report_hash": "235a49b76fe21ac128ce4259615a7e54f3be7f52bb5447c2c645aec6dca91dc7"
+        "report_hash": "4f7b2bfec331617d317d056ae093beaff5b174df2b52577e4ea1acb3c81cadec"
       }
     ],
     "flags": [
@@ -226,9 +226,144 @@
     ],
     "redline_draft": "1. Preamble — No guaranteed bout minimum is stated; the reference baseline is not fewer than 3 bouts during the term. Proposed reference language: \"Fighter grants Promoter exclusive rights to promote Fighter's professional mixed martial arts bouts for a period not exceeding 24 months from the date of execution, within a geographic radius not exceeding 500 miles of a designated city, subject to Promoter offering Fighter not fewer than 3 bouts during the term.\"\n2. Section 1 — Exclusivity is worldwide or has no geographic limit; the reference baseline is limited to 500 miles. Proposed reference language: \"Fighter grants Promoter exclusive rights to promote Fighter's professional mixed martial arts bouts for a period not exceeding 24 months from the date of execution, within a geographic radius not exceeding 500 miles of a designated city, subject to Promoter offering Fighter not fewer than 3 bouts during the term.\"\n3. Section 1 — Exclusivity term of 48 months exceeds the 24-month reference maximum. Proposed reference language: \"Fighter grants Promoter exclusive rights to promote Fighter's professional mixed martial arts bouts for a period not exceeding 24 months from the date of execution, within a geographic radius not exceeding 500 miles of a designated city, subject to Promoter offering Fighter not fewer than 3 bouts during the term.\"\n4. Section 2 — A fixed agreement duration is not stated. Proposed reference language: \"The agreement term should be clearly stated with a fixed duration not exceeding 24 months, a defined start date, and a defined expiration date. Any automatic extension requires the Fighter's prior written consent and agreed compensation.\"",
     "escalation_required": true,
-    "disclaimer": "This tool produces a structural comparison between a contract and reference language. It is not legal advice, not a compliance check, and not a substitute for licensed counsel. Athletic commission rules, union agreements, and jurisdiction-specific enforceability may apply and are outside the scope of this comparison. Consult a licensed attorney in the relevant jurisdiction before signing."
+    "disclaimer": "This tool produces a structural comparison between a contract and reference language. It is not legal advice, not a compliance check, and not a substitute for licensed counsel. Athletic commission rules, union agreements, and jurisdiction-specific enforceability may apply and are outside the scope of this comparison. Consult a licensed attorney in the relevant jurisdiction before signing.",
+    "social_advertising": [
+      {
+        "term_id": "SM-01",
+        "term_name": "Posting obligations",
+        "found": false,
+        "extracted_text": "",
+        "grade": "N/A",
+        "favors": "promotion",
+        "severity": 2,
+        "note": "No matching trigger found; not graded.",
+        "suggested_counter": "Cap at 3 posts per event; 48h notice; fighter approval."
+      },
+      {
+        "term_id": "SM-02",
+        "term_name": "Compensation for posts",
+        "found": true,
+        "extracted_text": "Promoter shall pay Fighter a contracted purse of $10,000 for each bout, payable 50% upon execution of the bout agreement and 50% upon completion of the bout.",
+        "grade": "Negotiable",
+        "favors": "promotion",
+        "severity": 3,
+        "note": "Trigger matched (fee, purse); no standard markers found, default Negotiable.",
+        "suggested_counter": "Flat fee per event or per-post rate; if included, cap at N posts."
+      },
+      {
+        "term_id": "SM-03",
+        "term_name": "Image and likeness licence",
+        "found": true,
+        "extracted_text": "Fighter grants Promoter a limited license to use Fighter's name, likeness, and biographical information for the promotion of events under this Agreement.",
+        "grade": "Standard",
+        "favors": "promotion",
+        "severity": 3,
+        "note": "Standard language matched: limited license, promotion of events, written consent, does not extend to merchandise.",
+        "suggested_counter": "Limit to promotion channels; cap term at 12 months; no sublicensing."
+      },
+      {
+        "term_id": "SM-04",
+        "term_name": "Content ownership",
+        "found": false,
+        "extracted_text": "",
+        "grade": "N/A",
+        "favors": "promotion",
+        "severity": 3,
+        "note": "No matching trigger found; not graded.",
+        "suggested_counter": "Fighter retains own content; promotion gets non-exclusive event licence."
+      },
+      {
+        "term_id": "SM-05",
+        "term_name": "Sponsor conflicts",
+        "found": true,
+        "extracted_text": "Fighter has the right to wear approved sponsors during bouts, subject to commission rules.",
+        "grade": "Standard",
+        "favors": "promotion",
+        "severity": 3,
+        "note": "Standard language matched: approved sponsors.",
+        "suggested_counter": "List reserved categories at signing; carve out existing fighter sponsors."
+      },
+      {
+        "term_id": "SM-06",
+        "term_name": "Exclusivity",
+        "found": true,
+        "extracted_text": "Fighter grants Promoter exclusive rights to promote Fighter's professional mixed martial arts bouts for a period of 48 months from the date of execution, with no geographic limit, and Promoter has no obligation to offer any minimum number of bouts.",
+        "grade": "Negotiable",
+        "favors": "promotion",
+        "severity": 3,
+        "note": "Trigger matched (exclusive); no standard markers found, default Negotiable.",
+        "suggested_counter": "Cap at 30 days pre/post event; require reciprocal fee."
+      },
+      {
+        "term_id": "SM-07",
+        "term_name": "Approval rights",
+        "found": true,
+        "extracted_text": "Fighter has the right to reasonable approval of opponents, which shall not be unreasonably withheld.",
+        "grade": "Standard",
+        "favors": "promotion",
+        "severity": 2,
+        "note": "Standard language matched: reasonable approval.",
+        "suggested_counter": "Approval limited to event content; 48h deemed-approved clause."
+      },
+      {
+        "term_id": "SM-08",
+        "term_name": "Account access",
+        "found": false,
+        "extracted_text": "",
+        "grade": "N/A",
+        "favors": "promotion",
+        "severity": 3,
+        "note": "No matching trigger found; not graded.",
+        "suggested_counter": "No credentials; repost/tag only with approval."
+      },
+      {
+        "term_id": "SM-09",
+        "term_name": "Conduct / moral clause",
+        "found": false,
+        "extracted_text": "",
+        "grade": "N/A",
+        "favors": "promotion",
+        "severity": 2,
+        "note": "No matching trigger found; not graded.",
+        "suggested_counter": "Define triggers; 14-day cure; no withheld earned pay."
+      },
+      {
+        "term_id": "SM-10",
+        "term_name": "Termination tail",
+        "found": true,
+        "extracted_text": "If not cured within 30 days, termination is effective on the 31st day.",
+        "grade": "Negotiable",
+        "favors": "promotion",
+        "severity": 3,
+        "note": "Trigger matched (termination); no standard markers found, default Negotiable.",
+        "suggested_counter": "Licence ends on termination; fighter may remove own posts; sponsors honored."
+      },
+      {
+        "term_id": "SM-11",
+        "term_name": "Attribution and tagging",
+        "found": false,
+        "extracted_text": "",
+        "grade": "N/A",
+        "favors": "promotion",
+        "severity": 1,
+        "note": "No matching trigger found; not graded.",
+        "suggested_counter": "Permit one fighter sponsor tag alongside promotion tag."
+      },
+      {
+        "term_id": "SM-12",
+        "term_name": "Data and analytics",
+        "found": true,
+        "extracted_text": "SIMULATED PROJECTION — NOT MEASURED DATA.",
+        "grade": "Negotiable",
+        "favors": "promotion",
+        "severity": 2,
+        "note": "Trigger matched (data); no standard markers found, default Negotiable.",
+        "suggested_counter": "Aggregate metrics only; no login or raw data."
+      }
+    ],
+    "social_advertising_disclaimer": "Screening aid only — not legal advice."
   },
-  "review_report_hash": "879448d034fdce566825cc1dc01d91b52e3f15785a5ee021cbdfdcce73779b59",
+  "review_report_hash": "cade2f17cfc81958be7693a4d801467a4bb6286d70d43ef4b5a570b22529c9d3",
   "flags_summary": {
     "total": 5,
     "major": 4,
@@ -240,14 +375,14 @@
     "version": 1,
     "bout_id": "3ab32a190b094f4f8b79e5fcc9e82be50b808161a62ca5520f81a777602c7a0f",
     "final_text_sha256": "3ab32a190b094f4f8b79e5fcc9e82be50b808161a62ca5520f81a777602c7a0f",
-    "final_signature": "p-VlsIamX3FA8KGEtnf8hzh4s6DOKli8p2CyU5YEIt6Xa2nZXwxr74bRFFefSiNRnVyyb5kV1ctuf5312b6RAw",
+    "final_signature": "ECD8tbOKYbbjTzcg9SovJknXrtJMo3oea_pjc38DOhDoaRE7U9SXdnMA5FkYY5UOgkSDgF0H9zyw-N7p249VBQ",
     "ots_ref": "mock (simulated projection — offline fixture build, no OpenTimestamps calendar contacted) · 3ab32a190b094f4f8b79e5fcc9e82be50b808161a62ca5520f81a777602c7a0f",
-    "review_report_hash": "879448d034fdce566825cc1dc01d91b52e3f15785a5ee021cbdfdcce73779b59",
+    "review_report_hash": "cade2f17cfc81958be7693a4d801467a4bb6286d70d43ef4b5a570b22529c9d3",
     "baseline_hash": "6415daa410fc63d48d87b0372b8f8a643edda76676039d823decf9f7ed53772d",
     "reference_id": "all_reference_categories",
     "reference_version": "0.2.0",
     "redline_accepted": false,
-    "final_stamped_hash": "3e9ed85dae7af640ac53c9368e82146de85a26935e23d3e45e1a8ed1994a442d",
+    "final_stamped_hash": "35efcd3f56ba917cc750f63e8a135a7db12c18eed1cb8314de639fa4014756e3",
     "stamped_at": "2026-01-14T09:32:00.000Z",
     "public_key": "9SNDxTVat10zMUHAib94q5E0Va7kHV68NwwaSlIjNTM",
     "public_key_jwk": {
@@ -264,7 +399,7 @@
       "version": 1,
       "bout_id": "3ab32a190b094f4f8b79e5fcc9e82be50b808161a62ca5520f81a777602c7a0f",
       "final_text_sha256": "3ab32a190b094f4f8b79e5fcc9e82be50b808161a62ca5520f81a777602c7a0f",
-      "review_report_hash": "879448d034fdce566825cc1dc01d91b52e3f15785a5ee021cbdfdcce73779b59",
+      "review_report_hash": "cade2f17cfc81958be7693a4d801467a4bb6286d70d43ef4b5a570b22529c9d3",
       "baseline_hash": "6415daa410fc63d48d87b0372b8f8a643edda76676039d823decf9f7ed53772d",
       "reference_id": "all_reference_categories",
       "reference_version": "0.2.0",
@@ -289,21 +424,21 @@
     "alg": "Ed25519",
     "counterparty_pubkey": "",
     "public_key": "9SNDxTVat10zMUHAib94q5E0Va7kHV68NwwaSlIjNTM",
-    "statement": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns. Simulated Final Stamp Public Proof Bundle for case-01-marcus-vale: fictional fighter Marcus Vale, fictional manager Tessa Lindqvist, fictional promoter Meridian Fight League. Failure archetype: Exclusivity overreach. Hash chain — baseline 6415daa410fc63d48d87b0372b8f8a643edda76676039d823decf9f7ed53772d; review 879448d034fdce566825cc1dc01d91b52e3f15785a5ee021cbdfdcce73779b59; final 3e9ed85dae7af640ac53c9368e82146de85a26935e23d3e45e1a8ed1994a442d.",
+    "statement": "SIMULATED PROJECTION — NOT MEASURED DATA. Fictional fighters, managers, and promoters. Cryptographic hashes, signatures, and receipts are real and verifiable; underlying scenarios are modeled from documented MMA contract failure patterns. Simulated Final Stamp Public Proof Bundle for case-01-marcus-vale: fictional fighter Marcus Vale, fictional manager Tessa Lindqvist, fictional promoter Meridian Fight League. Failure archetype: Exclusivity overreach. Hash chain — baseline 6415daa410fc63d48d87b0372b8f8a643edda76676039d823decf9f7ed53772d; review cade2f17cfc81958be7693a4d801467a4bb6286d70d43ef4b5a570b22529c9d3; final 35efcd3f56ba917cc750f63e8a135a7db12c18eed1cb8314de639fa4014756e3.",
     "timestamp": "2026-01-14T09:32:00.000Z",
     "type": "contract",
-    "signature": "cXAVjwX8zB4PVGcL85T-1UKKSTK3OrR3qcJutWJSIQfVqj6UWm9vdXaIFy80bE1jElad2HpnyEnrBs_22-M5Bw",
-    "digest_sha256": "ea97f6e2208452372dc22e7b153a0ba6583e403f9cf60a4dd98ee0da9628b547",
+    "signature": "9je2yR06--AE_kpKaBBhzqRX9jxJ_G6VVgN_78p2iOfu8FuV1QIwVdrIDs6t5ZtPRv-FBeaZwYWXPHgmAGZ5Cw",
+    "digest_sha256": "9083f9f0d8b2d42743778775ece634e66335844945183efc8fb17d2476b94948",
     "key_mode": "simulated_demo",
     "key_tag": "sim-demo-key",
     "key_note": "Deterministic demo-only Ed25519 key for simulated evidence. It is not a secret, not a user identity, and must never be used for real contracts.",
     "baseline_hash": "6415daa410fc63d48d87b0372b8f8a643edda76676039d823decf9f7ed53772d",
-    "review_report_hash": "879448d034fdce566825cc1dc01d91b52e3f15785a5ee021cbdfdcce73779b59",
-    "final_stamped_hash": "3e9ed85dae7af640ac53c9368e82146de85a26935e23d3e45e1a8ed1994a442d",
+    "review_report_hash": "cade2f17cfc81958be7693a4d801467a4bb6286d70d43ef4b5a570b22529c9d3",
+    "final_stamped_hash": "35efcd3f56ba917cc750f63e8a135a7db12c18eed1cb8314de639fa4014756e3",
     "ots_receipt": {
       "format": "ptl-mock-ots-v1",
       "mock": true,
-      "digest_sha256": "ea97f6e2208452372dc22e7b153a0ba6583e403f9cf60a4dd98ee0da9628b547",
+      "digest_sha256": "9083f9f0d8b2d42743778775ece634e66335844945183efc8fb17d2476b94948",
       "created_at": "2026-01-14T09:32:00.000Z",
       "reason": "Offline simulated fixture build; no OpenTimestamps calendar was contacted.",
       "calendar_attempts": [],

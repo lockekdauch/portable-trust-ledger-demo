@@ -21,6 +21,7 @@ import {
   isFlagOnlyTemplate,
   sanitizeFlag
 } from './legal-review.js';
+import { SATR_DISCLAIMER } from '../../modules/satr/report.mjs';
 
 export const UI_MODE_STORAGE_KEY = 'ptl_mma_ui_mode';
 export const UI_MODES = ['simple', 'advanced'];
@@ -256,6 +257,22 @@ export async function aggregateSimpleReviews(library, results = []) {
     escalation_required: flags.some((flag) => flag.escalation_recommended),
     disclaimer: LEGAL_REVIEW_DISCLAIMER
   };
+
+  // SATR is computed per category from the same contract text. Carry the
+  // gated section into the aggregate report once (inactive => no new keys).
+  const satrSource = (Array.isArray(results) ? results : []).find((entry) => {
+    const report = entry?.review_report || entry;
+    return report && Array.isArray(report.social_advertising) && report.social_advertising.length > 0;
+  });
+  if (satrSource) {
+    const report = satrSource.review_report || satrSource;
+    review_report.social_advertising = report.social_advertising;
+    review_report.social_advertising_disclaimer =
+      typeof report.social_advertising_disclaimer === 'string' && report.social_advertising_disclaimer
+        ? report.social_advertising_disclaimer
+        : SATR_DISCLAIMER;
+  }
+
   const report_hash = await hashReviewReport(review_report);
   return { review_report, report_hash };
 }
@@ -464,6 +481,22 @@ export function buildSimpleReportPdf(record = {}) {
   push('DRAFT REDLINE (text only; redline_accepted=false in Simple mode; not appended to final text)');
   push(report.redline_draft || 'No redline suggestions were generated for this comparison.');
   push('');
+  const social = Array.isArray(report.social_advertising) ? report.social_advertising : [];
+  if (social.length) {
+    push('SOCIAL & ADVERTISING TERMS REVIEW (SATR)');
+    push(report.social_advertising_disclaimer || SATR_DISCLAIMER);
+    for (const row of social) {
+      if (!row || typeof row !== 'object') continue;
+      const grade = row.found === true ? row.grade || 'Negotiable' : 'N/A';
+      push(`${row.term_id || '-'} ${row.term_name || '-'} [${grade}] - favors ${row.favors || '-'}; severity ${row.severity ?? '-'}`);
+      if (row.found === true) {
+        if (row.extracted_text) push(`   Extracted: ${row.extracted_text}`);
+        if (row.note) push(`   Note: ${row.note}`);
+        if (row.suggested_counter) push(`   Suggested counter: ${row.suggested_counter}`);
+      }
+    }
+    push('');
+  }
   push('FINAL STAMP');
   if (bundle) {
     push(`Final stamp SHA-256: ${bundle.final_stamped_hash || '-'}`);
@@ -482,7 +515,11 @@ export function buildSimpleReportPdf(record = {}) {
     push('Not stamped yet. Use Generate Final Stamp in Simple mode to sign and OTS-anchor the final text.');
   }
 
-  const linesPerPage = 52;
+  // The gated SATR appendix uses a slightly denser page only when present so
+  // reports without SATR keep their previous layout byte-for-byte.
+  const hasSatr = Array.isArray(report.social_advertising) && report.social_advertising.length > 0;
+  const linesPerPage = hasSatr ? 58 : 52;
+  const leading = hasSatr ? '12 TL' : '13 TL';
   const pages = [];
   for (let i = 0; i < Math.max(1, lines.length); i += linesPerPage) {
     pages.push(lines.slice(i, i + linesPerPage));
@@ -501,7 +538,7 @@ export function buildSimpleReportPdf(record = {}) {
     const stream = [
       'BT',
       '/F1 10 Tf',
-      '13 TL',
+      leading,
       '54 738 Td',
       ...pageLines.map((line, lineIndex) => `${lineIndex === 0 ? '' : 'T* '}(${pdfEscape(line)}) Tj`),
       'ET'

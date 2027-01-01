@@ -144,6 +144,7 @@ import {
   FULL_AUDIT_DISCLAIMER,
   runFullAudit
 } from './full-audit.js';
+import { SATR_DISCLAIMER } from '../../modules/satr/report.mjs';
 
 const $ = (id) => document.getElementById(id);
 const encoder = new TextEncoder();
@@ -3530,6 +3531,77 @@ function buildSimpleFlagItem(flag) {
   return item;
 }
 
+function buildSocialTermItem(row) {
+  const item = document.createElement('li');
+  const grade = row.found === true ? row.grade || 'Negotiable' : 'N/A';
+  item.className = 'legal-social-item';
+  item.dataset.grade = grade;
+  item.dataset.termId = row.term_id || '';
+
+  const head = document.createElement('div');
+  head.className = 'legal-social-head';
+  const chip = document.createElement('span');
+  chip.className =
+    grade === 'Red'
+      ? 'chip chip-invalid'
+      : grade === 'Standard'
+        ? 'chip chip-verified'
+        : grade === 'Negotiable'
+          ? 'chip chip-mock'
+          : 'chip chip-none';
+  chip.textContent = grade;
+  const title = document.createElement('strong');
+  title.textContent = `${row.term_id || ''} · ${row.term_name || 'SATR term'}`;
+  const tags = document.createElement('span');
+  tags.className = 'legal-flag-tags';
+  tags.textContent = `favors ${row.favors || '-'} · severity ${row.severity ?? '-'}`;
+  head.append(chip, title, tags);
+  item.append(head);
+
+  if (row.found === true) {
+    if (row.extracted_text) {
+      const p = document.createElement('p');
+      p.className = 'legal-flag-excerpt';
+      const label = document.createElement('span');
+      label.textContent = 'Extracted:';
+      p.append(label, document.createTextNode(` ${row.extracted_text}`));
+      item.append(p);
+    }
+    if (row.note) {
+      const note = document.createElement('p');
+      note.className = 'legal-social-note';
+      note.textContent = `Note: ${row.note}`;
+      item.append(note);
+    }
+    if (row.suggested_counter) {
+      const counter = document.createElement('p');
+      counter.className = 'hint';
+      counter.textContent = `Suggested counter: ${row.suggested_counter}`;
+      item.append(counter);
+    }
+  }
+  return item;
+}
+
+function renderSocialAdvertising({ containerId, disclaimerId, listId }, report) {
+  const container = $(containerId);
+  const disclaimer = $(disclaimerId);
+  const list = $(listId);
+  if (!container || !disclaimer || !list) return;
+  const rows = Array.isArray(report?.social_advertising) ? report.social_advertising : [];
+  list.replaceChildren();
+  if (!rows.length) {
+    container.hidden = true;
+    disclaimer.textContent = '';
+    return;
+  }
+  container.hidden = false;
+  disclaimer.textContent = report.social_advertising_disclaimer || SATR_DISCLAIMER;
+  for (const row of rows) {
+    if (row && typeof row === 'object') list.append(buildSocialTermItem(row));
+  }
+}
+
 function renderSimpleScreen2() {
   const review = state.simpleReview.review;
   if (!review) {
@@ -3568,6 +3640,14 @@ function renderSimpleScreen2() {
     $('simple-flags-empty').hidden = true;
     for (const flag of flags) container.append(buildSimpleFlagItem(flag));
   }
+  renderSocialAdvertising(
+    {
+      containerId: 'simple-social',
+      disclaimerId: 'simple-social-disclaimer',
+      listId: 'simple-social-terms'
+    },
+    report
+  );
 
   const escalation = $('simple-escalation');
   const escalationList = $('simple-escalation-list');
@@ -4476,6 +4556,14 @@ function renderLegalReport() {
     $('legal-flags-empty').hidden = true;
     for (const flag of flags) container.append(buildLegalFlagItem(flag));
   }
+  renderSocialAdvertising(
+    {
+      containerId: 'legal-social',
+      disclaimerId: 'legal-social-disclaimer',
+      listId: 'legal-social-terms'
+    },
+    report
+  );
 
   if (report.escalation_required) {
     $('legal-escalation').hidden = false;

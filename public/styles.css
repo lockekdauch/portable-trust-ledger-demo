@@ -2080,6 +2080,63 @@ summary:hover {
   margin-top: 6px;
 }
 
+.legal-social {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.legal-social-list {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legal-social-item {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--paper) 35%, var(--surface));
+}
+
+.legal-social-item[data-grade='Red'] {
+  border-left-color: var(--bad);
+}
+
+.legal-social-item[data-grade='Standard'] {
+  border-left-color: var(--ok);
+}
+
+.legal-social-item[data-grade='Negotiable'] {
+  border-left-color: var(--mock);
+}
+
+.legal-social-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.legal-social-head strong {
+  font-family: var(--serif);
+  font-size: 14.5px;
+}
+
+.legal-social-item p {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.legal-social-note {
+  color: var(--muted);
+}
+
 .legal-redline {
   margin-top: 18px;
 }

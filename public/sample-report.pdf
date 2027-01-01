@@ -12,11 +12,11 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
 endobj
 5 0 obj
-<< /Length 3784 >>
+<< /Length 4320 >>
 stream
 BT
 /F1 10 Tf
-13 TL
+12 TL
 54 738 Td
 (Portable Trust Ledger - MMA) Tj
 T* (Contract Review Report \(Simple mode\)) Tj
@@ -35,7 +35,7 @@ T* (relevant jurisdiction before signing.) Tj
 T* () Tj
 T* (REVIEW METADATA) Tj
 T* (Baseline SHA-256: 988fd95845f95308db748055927726f01bd9554ca7f2d948045d579d62d0726a) Tj
-T* (Review report SHA-256: 7777d053c24aa0f177a10d47d5ad3ff3e1e697fddcd5ab84b4c6ce33a7064260) Tj
+T* (Review report SHA-256: e0eb920109dd1c5f5771aa90f6f4f8c28827081ba9e5cc2a6832dcb126b095c5) Tj
 T* (Intake contract SHA-256: 704cfd4603ad8d58f3dbe93c40b5e4cbadc2fdbd29625465f726673166d6e78f) Tj
 T* (Flags: 20 \(19 major, 1 minor\) - capped at 20 \(TRUNCATED\)) Tj
 T* (Escalation required: YES - consult licensed counsel before signing) Tj
@@ -70,6 +70,12 @@ T* (Party impact: fighter \(asymmetric\)) Tj
 T* (Summary: Exclusivity term of 60 months exceeds the 24-month reference maximum.) Tj
 T* (Contract excerpt: EXCLUSIVITY. The Fighter grants the Promoter exclusive worldwide rights to) Tj
 T* (promote the Fighter's professional mixed martial arts bouts for a term of 60 months. The) Tj
+T* (Promoter has no obligation to offer any minimum number of bouts during the term, and the) Tj
+T* (exclusivity territory is worldwide with no geographic limit. The exclusivity also covers) Tj
+T* (boxing, kickboxing, and other combat sports.) Tj
+T* (Reference excerpt: Fighter grants Promoter exclusive rights to promote Fighter's) Tj
+T* (professional mixed martial arts bouts for a period not exceeding 24 months from the date of) Tj
+T* (execution, within a geographic radius not exceeding 500 miles of a designated city, subject) Tj
 ET
 endstream
 endobj
@@ -77,19 +83,13 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
 endobj
 7 0 obj
-<< /Length 3984 >>
+<< /Length 4276 >>
 stream
 BT
 /F1 10 Tf
-13 TL
+12 TL
 54 738 Td
-(Promoter has no obligation to offer any minimum number of bouts during the term, and the) Tj
-T* (exclusivity territory is worldwide with no geographic limit. The exclusivity also covers) Tj
-T* (boxing, kickboxing, and other combat sports.) Tj
-T* (Reference excerpt: Fighter grants Promoter exclusive rights to promote Fighter's) Tj
-T* (professional mixed martial arts bouts for a period not exceeding 24 months from the date of) Tj
-T* (execution, within a geographic radius not exceeding 500 miles of a designated city, subject) Tj
-T* (to Promoter offering Fighter not fewer than 3 bouts during the term.) Tj
+(to Promoter offering Fighter not fewer than 3 bouts during the term.) Tj
 T* (4. [major] Section 1 [Term / Duration]) Tj
 T* (Party impact: fighter \(asymmetric\)) Tj
 T* (Summary: Agreement term of 60 months exceeds the 24-month reference maximum.) Tj
@@ -135,20 +135,7 @@ T* (permitted expense deductions, audit rights, and payment timing. Reference st
 T* (not a formula. The percentage, thresholds, and deductions must be negotiated and stated) Tj
 T* (expressly.) Tj
 T* (8. [major] Section 10 [Sponsorship Rights]) Tj
-ET
-endstream
-endobj
-8 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
-endobj
-9 0 obj
-<< /Length 4006 >>
-stream
-BT
-/F1 10 Tf
-13 TL
-54 738 Td
-(Party impact: fighter \(asymmetric\)) Tj
+T* (Party impact: fighter \(asymmetric\)) Tj
 T* (Summary: Sponsor placement or approval by Fighter is not stated.) Tj
 T* (Contract excerpt: PAY-PER-VIEW AND REVENUE. The Promoter shall retain all pay-per-view) Tj
 T* (revenue, sponsorship revenue, and broadcast revenue. The Promoter may deduct expenses from) Tj
@@ -160,7 +147,20 @@ T* (personal endorsements.) Tj
 T* (9. [major] Section 10 [Sponsorship Rights]) Tj
 T* (Party impact: fighter \(asymmetric\)) Tj
 T* (Summary: No exclusion or process for conflicting personal sponsors is stated.) Tj
-T* (Contract excerpt: PAY-PER-VIEW AND REVENUE. The Promoter shall retain all pay-per-view) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 4616 >>
+stream
+BT
+/F1 10 Tf
+12 TL
+54 738 Td
+(Contract excerpt: PAY-PER-VIEW AND REVENUE. The Promoter shall retain all pay-per-view) Tj
 T* (revenue, sponsorship revenue, and broadcast revenue. The Promoter may deduct expenses from) Tj
 T* (revenue at its sole discretion and has no obligation to pay the Fighter any share of) Tj
 T* (revenue.) Tj
@@ -200,20 +200,7 @@ T* (survive termination of this Agreement. The Promoter may use the Fighter's li
 T* (merchandise and endorsement campaigns.) Tj
 T* (Reference excerpt: Likeness and image rights should specify the permitted uses, scope,) Tj
 T* (duration, territory, and compensation. Rights should not extend to unrelated endorsements or) Tj
-ET
-endstream
-endobj
-10 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R >>
-endobj
-11 0 obj
-<< /Length 4197 >>
-stream
-BT
-/F1 10 Tf
-13 TL
-54 738 Td
-(perpetual worldwide use without the Fighter's prior written consent.) Tj
+T* (perpetual worldwide use without the Fighter's prior written consent.) Tj
 T* (13. [major] Section 13 [Champion's Clause]) Tj
 T* (Party impact: fighter \(asymmetric\)) Tj
 T* (Summary: Champion's clause trigger, maximum extension or compensation is not clearly stated.) Tj
@@ -231,7 +218,20 @@ T* (third party without the Fighter's consent. The Fighter may not assign this A
 T* (Reference excerpt: Assignment or transfer of the agreement should require written consent) Tj
 T* (from the other party. Neither party should transfer the Fighter's personal-services) Tj
 T* (obligations or assign the agreement to an affiliate without notice and consent.) Tj
-T* (15. [major] Section 2 [One-Sided Termination]) Tj
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 4357 >>
+stream
+BT
+/F1 10 Tf
+12 TL
+54 738 Td
+(15. [major] Section 2 [One-Sided Termination]) Tj
 T* (Party impact: fighter \(asymmetric\)) Tj
 T* (Summary: Promoter has a termination right without a matching Fighter termination right.) Tj
 T* (Contract excerpt: TERM. The initial term of this Agreement is 60 months and renews) Tj
@@ -265,20 +265,7 @@ T* (Summary: Deductions, fines or withholdings are discretionary or unbounded.) 
 T* (Contract excerpt: PURSE AND PAYMENT. The Promoter shall pay the Fighter a purse of $25,000) Tj
 T* (for a winning performance. Payment is due within 90 days after the bout. The Promoter may) Tj
 T* (deduct taxes, travel, licensing, and training expenses from the purse without limit, and no) Tj
-ET
-endstream
-endobj
-12 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 13 0 R >>
-endobj
-13 0 obj
-<< /Length 3759 >>
-stream
-BT
-/F1 10 Tf
-13 TL
-54 738 Td
-(win bonus or additional compensation is provided.) Tj
+T* (win bonus or additional compensation is provided.) Tj
 T* (Reference excerpt: The agreement should state the total purse, show money, win bonus,) Tj
 T* (payment timing \(including any payment due at signing or weigh-in and the deadline after the) Tj
 T* (bout\), and payment method. Any deduction, fine, or withholding must be itemized and tied to) Tj
@@ -302,7 +289,20 @@ T* (- Preamble: No guaranteed bout minimum is stated; the reference baseline is 
 T* (bouts during the term.) Tj
 T* (- Section 1: Exclusivity is worldwide or has no geographic limit; the reference baseline is) Tj
 T* (limited to 500 miles.) Tj
-T* (- Section 1: Exclusivity term of 60 months exceeds the 24-month reference maximum.) Tj
+ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 4728 >>
+stream
+BT
+/F1 10 Tf
+12 TL
+54 738 Td
+(- Section 1: Exclusivity term of 60 months exceeds the 24-month reference maximum.) Tj
 T* (- Section 1: Agreement term of 60 months exceeds the 24-month reference maximum.) Tj
 T* (- Section 10: No audit or inspection right for Fighter is stated.) Tj
 T* (- Section 10: The revenue pool or calculation period is not expressly defined.) Tj
@@ -330,20 +330,7 @@ T* (DRAFT REDLINE \(text only; redline_accepted=false in Simple mode; not append
 T* (1. Preamble - No guaranteed bout minimum is stated; the reference baseline is not fewer than) Tj
 T* (3 bouts during the term. Proposed reference language: "Fighter grants Promoter exclusive) Tj
 T* (rights to promote Fighter's professional mixed martial arts bouts for a period not exceeding) Tj
-ET
-endstream
-endobj
-14 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 15 0 R >>
-endobj
-15 0 obj
-<< /Length 3040 >>
-stream
-BT
-/F1 10 Tf
-13 TL
-54 738 Td
-(24 months from the date of execution, within a geographic radius not exceeding 500 miles of) Tj
+T* (24 months from the date of execution, within a geographic radius not exceeding 500 miles of) Tj
 T* (a designated city, subject to Promoter offering Fighter not fewer than 3 bouts during the) Tj
 T* (term."?2. Section 1 - Exclusivity is worldwide or has no geographic limit; the reference) Tj
 T* (baseline is limited to 500 miles. Proposed reference language: "Fighter grants Promoter) Tj
@@ -365,15 +352,72 @@ T* (period, permitted expense deductions, audit rights, and payment timing. Refe
 T* (only - not a formula. The percentage, thresholds, and deductions must be negotiated and) Tj
 T* (stated expressly.") Tj
 T* () Tj
+T* (SOCIAL & ADVERTISING TERMS REVIEW \(SATR\)) Tj
+T* (Screening aid only - not legal advice.) Tj
+T* (SM-01 Posting obligations [N/A] - favors promotion; severity 2) Tj
+T* (SM-02 Compensation for posts [Standard] - favors promotion; severity 3) Tj
+T* (Extracted: The Promoter may deduct taxes, travel, licensing, and training expenses from the) Tj
+T* (purse without limit, and no win bonus or additional compensation is provided.) Tj
+T* (Note: Standard language matched: additional compensation.) Tj
+T* (Suggested counter: Flat fee per event or per-post rate; if included, cap at N posts.) Tj
+ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 15 0 R >>
+endobj
+15 0 obj
+<< /Length 3688 >>
+stream
+BT
+/F1 10 Tf
+12 TL
+54 738 Td
+(SM-03 Image and likeness licence [Red] - favors promotion; severity 3) Tj
+T* (Extracted: The Fighter grants the Promoter perpetual, worldwide, irrevocable rights to use) Tj
+T* (the Fighter's name, image, likeness, and biography in any media, now known or later) Tj
+T* (developed, without additional compensation, and those rights survive termination of this) Tj
+T* (Agreement.) Tj
+T* (Note: Red-flag language matched: worldwide.) Tj
+T* (Suggested counter: Limit to promotion channels; cap term at 12 months; no sublicensing.) Tj
+T* (SM-04 Content ownership [N/A] - favors promotion; severity 3) Tj
+T* (SM-05 Sponsor conflicts [Red] - favors promotion; severity 3) Tj
+T* (Extracted: The Promoter may deduct expenses from revenue at its sole discretion and has no) Tj
+T* (obligation to pay the Fighter any share of revenue.) Tj
+T* (Note: Red-flag language matched: sole discretion.) Tj
+T* (Suggested counter: List reserved categories at signing; carve out existing fighter sponsors.) Tj
+T* (SM-06 Exclusivity [Negotiable] - favors promotion; severity 3) Tj
+T* (Extracted: The Fighter grants the Promoter exclusive worldwide rights to promote the) Tj
+T* (Fighter's professional mixed martial arts bouts for a term of 60 months.) Tj
+T* (Note: Trigger matched \(exclusive\); no standard markers found, default Negotiable.) Tj
+T* (Suggested counter: Cap at 30 days pre/post event; require reciprocal fee.) Tj
+T* (SM-07 Approval rights [Red] - favors promotion; severity 2) Tj
+T* (Extracted: The Promoter has sole discretion to select opponents and may change the opponent) Tj
+T* (at any time without Fighter approval.) Tj
+T* (Note: Red-flag language matched: sole discretion.) Tj
+T* (Suggested counter: Approval limited to event content; 48h deemed-approved clause.) Tj
+T* (SM-08 Account access [N/A] - favors promotion; severity 3) Tj
+T* (SM-09 Conduct / moral clause [N/A] - favors promotion; severity 2) Tj
+T* (SM-10 Termination tail [Red] - favors promotion; severity 3) Tj
+T* (Extracted: The Fighter grants the Promoter perpetual, worldwide, irrevocable rights to use) Tj
+T* (the Fighter's name, image, likeness, and biography in any media, now known or later) Tj
+T* (developed, without additional compensation, and those rights survive termination of this) Tj
+T* (Agreement.) Tj
+T* (Note: Red-flag language matched: survive termination, perpetual.) Tj
+T* (Suggested counter: Licence ends on termination; fighter may remove own posts; sponsors) Tj
+T* (honored.) Tj
+T* (SM-11 Attribution and tagging [N/A] - favors promotion; severity 1) Tj
+T* (SM-12 Data and analytics [N/A] - favors promotion; severity 2) Tj
+T* () Tj
 T* (FINAL STAMP) Tj
-T* (Final stamp SHA-256: 2c308e1670265122b996ed91c2336268128f22b85d719cc654f559b9d6fc5950) Tj
+T* (Final stamp SHA-256: 758d3f6b3035195682e9dc593f22f72dd550b39edd584efe1403094daba09bc6) Tj
 T* (Final text SHA-256: 704cfd4603ad8d58f3dbe93c40b5e4cbadc2fdbd29625465f726673166d6e78f) Tj
-T* (Review report SHA-256: 7777d053c24aa0f177a10d47d5ad3ff3e1e697fddcd5ab84b4c6ce33a7064260) Tj
+T* (Review report SHA-256: e0eb920109dd1c5f5771aa90f6f4f8c28827081ba9e5cc2a6832dcb126b095c5) Tj
 T* (Baseline SHA-256: 988fd95845f95308db748055927726f01bd9554ca7f2d948045d579d62d0726a) Tj
 T* (Reference ID: all_reference_categories) Tj
 T* (redline_accepted: false) Tj
 T* (Ed25519 signature:) Tj
-T* (MMI14tfBUZ7fQgmt2rOSESOCdOqVo6QU7-5HYtkHci9OhLz6rrIRfSu-ecIugKrRCVRA1t-V6M254H3LsbdNCA) Tj
+T* (CYejNBnS_14ue4fAY_iFs9V19ZHUWVXVzRM0-Fsd6A4mfG1N4uCLVBHJFa47XPUUyJgRuhdzZQP1UiOnlZexDQ) Tj
 T* (Public key: nGVrNOVvUwIcX5l0_6ay7vdEIqLBKdGVDBjm2weMdeA) Tj
 T* (OTS reference: mock \(sample report - not submitted to OpenTimestamps calendars\) -) Tj
 T* (704cfd4603ad8d58f3dbe93c40b5e4cbadc2fdbd29625465f726673166d6e78f) Tj
@@ -391,18 +435,18 @@ xref
 0000000148 00000 n 
 0000000218 00000 n 
 0000000344 00000 n 
-0000004180 00000 n 
-0000004306 00000 n 
-0000008342 00000 n 
-0000008468 00000 n 
-0000012526 00000 n 
-0000012654 00000 n 
-0000016904 00000 n 
-0000017032 00000 n 
-0000020844 00000 n 
-0000020972 00000 n 
+0000004716 00000 n 
+0000004842 00000 n 
+0000009170 00000 n 
+0000009296 00000 n 
+0000013964 00000 n 
+0000014092 00000 n 
+0000018502 00000 n 
+0000018630 00000 n 
+0000023411 00000 n 
+0000023539 00000 n 
 trailer
 << /Size 16 /Root 1 0 R >>
 startxref
-24065
+27280
 %%EOF

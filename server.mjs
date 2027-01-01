@@ -27,6 +27,7 @@ import { runFullAudit } from './public/js/full-audit.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(ROOT, 'public');
+const SATR_MODULES_DIR = path.join(ROOT, 'modules', 'satr');
 const HOST = process.env.HOST || '0.0.0.0';
 const PORT = Number(process.env.PORT || 8787);
 const MAX_BODY = 2 * 1024 * 1024;
@@ -311,7 +312,12 @@ async function runExternalReview({ provider, template, referenceId, referenceVer
   }
 
   const detokenized = detokenizePii(parsed, redacted.tokenMap);
-  const report = normalizeExternalReview(detokenized, { template, referenceId, referenceVersion });
+  const report = normalizeExternalReview(detokenized, {
+    template,
+    referenceId,
+    referenceVersion,
+    legalText
+  });
   if (!report) return { fallback: 'external response failed validation' };
   return { report };
 }
@@ -463,6 +469,22 @@ function safeJoin(pathname) {
   return full;
 }
 
+// Browser-importable SATR modules live outside public/ and are exposed
+// read-only at /modules/satr/* (no directory listing, no traversal).
+function safeJoinSatr(pathname) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
+  if (decoded.includes('\0') || !decoded.startsWith('/modules/satr/')) return null;
+  const rel = decoded.slice('/modules/satr/'.length);
+  const full = path.resolve(SATR_MODULES_DIR, rel);
+  if (full !== SATR_MODULES_DIR && !full.startsWith(SATR_MODULES_DIR + path.sep)) return null;
+  return full;
+}
+
 // Static page routes: `/` is the marketing landing page and the app lives at
 // `/app` (all API routes and static assets stay at their existing paths).
 const STATIC_PAGE_ROUTES = {
@@ -483,7 +505,7 @@ async function serveStatic(req, res, pathname) {
     return;
   }
   const target = STATIC_PAGE_ROUTES[pathname] || pathname;
-  const full = safeJoin(target);
+  const full = target.startsWith('/modules/satr/') ? safeJoinSatr(target) : safeJoin(target);
   if (!full) return sendText(res, 403, 'Forbidden');
 
   try {

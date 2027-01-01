@@ -11,6 +11,7 @@
  * structural-comparison disclaimer.
  */
 import { canonicalJSON, bytesToHex, sha256Bytes } from './canonical.js';
+import { attachSocialAdvertising } from '../../modules/satr/report.mjs';
 
 const encoder = new TextEncoder();
 
@@ -1111,8 +1112,9 @@ export function buildReviewReport({
     escalation_required: false,
     disclaimer: LEGAL_REVIEW_DISCLAIMER
   };
+  const text = String(legalText ?? '');
 
-  if (!template) return report;
+  if (!template) return attachSocialAdvertising(report, text);
 
   if (isFlagOnlyTemplate(template)) {
     report.reference_id = template.id;
@@ -1129,10 +1131,9 @@ export function buildReviewReport({
         escalation_recommended: false
       }
     ];
-    return report;
+    return attachSocialAdvertising(report, text);
   }
 
-  const text = String(legalText ?? '');
   const clauses = parseContractClauses(text);
   const rule = HEURISTIC_RULES[template.id];
   const rawFlags = rule
@@ -1142,7 +1143,7 @@ export function buildReviewReport({
   report.flags = finalizeFlags(rawFlags, template);
   report.escalation_required = report.flags.some((flag) => flag.escalation_recommended);
   report.redline_draft = buildRedlineDraft(report.flags);
-  return report;
+  return attachSocialAdvertising(report, text);
 }
 
 export async function hashReviewReport(report) {
@@ -1522,7 +1523,10 @@ export function detokenizePii(value, tokenMap) {
  * Validate/normalise a parsed external LLM review payload. Returns null when
  * the shape is unusable (caller falls back to heuristic mode).
  */
-export function normalizeExternalReview(payload, { template, referenceId = null, referenceVersion = REFERENCE_VERSION } = {}) {
+export function normalizeExternalReview(
+  payload,
+  { template, referenceId = null, referenceVersion = REFERENCE_VERSION, legalText = '' } = {}
+) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
   const rawFlags = Array.isArray(payload.flags) ? payload.flags : null;
   if (!rawFlags) return null;
@@ -1551,12 +1555,15 @@ export function normalizeExternalReview(payload, { template, referenceId = null,
     ? payload.redline_draft.trim().slice(0, 20_000)
     : null;
 
-  return {
-    reference_id: template?.id || referenceId || null,
-    reference_version: referenceVersion || REFERENCE_VERSION,
-    flags: finalized,
-    redline_draft: redline,
-    escalation_required,
-    disclaimer: LEGAL_REVIEW_DISCLAIMER
-  };
+  return attachSocialAdvertising(
+    {
+      reference_id: template?.id || referenceId || null,
+      reference_version: referenceVersion || REFERENCE_VERSION,
+      flags: finalized,
+      redline_draft: redline,
+      escalation_required,
+      disclaimer: LEGAL_REVIEW_DISCLAIMER
+    },
+    legalText
+  );
 }
